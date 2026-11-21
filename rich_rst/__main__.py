@@ -1,6 +1,7 @@
 import argparse
 import io
 import logging
+import re
 import sys
 from typing import Tuple
 
@@ -60,6 +61,27 @@ _HTML_THEMES = {
 }
 
 
+def _positive_int(value: str) -> int:
+    """argparse type for widths: a whole number of columns, at least 1."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f'{value!r} is not a whole number') from None
+    if number < 1:
+        raise argparse.ArgumentTypeError(f'width must be at least 1, got {number}')
+    return number
+
+
+def _css_length(value: str) -> str:
+    """argparse type for --html-width: a CSS length; a bare number means pixels."""
+    text = value.strip()
+    if re.fullmatch(r'\d+(\.\d+)?', text):
+        return f'{text}px'
+    if re.fullmatch(r'\d+(\.\d+)?(px|em|rem|ch|vw|%)', text):
+        return text
+    raise argparse.ArgumentTypeError(f'{value!r} is not a CSS length such as 1200px, 80ch or 90%')
+
+
 def parse_arguments() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
@@ -91,7 +113,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         '-w',
         '--width',
-        type=int,
+        type=_positive_int,
         dest='width',
         default=None,
         help='width of output (default will auto-detect)',
@@ -99,7 +121,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         '-hw',
         '--html-width',
-        type=str,
+        type=_css_length,
         dest='html_width',
         default='1675px',
         help='width of html output (default: 1675px)',
@@ -306,6 +328,24 @@ pre {{
         if args.debug:
             log.exception('File read error')
         return 1
+    except (UnicodeDecodeError, LookupError) as e:
+        # A wrong or unknown --encoding: report it instead of a traceback.
+        console.print(
+            Panel(
+                Text.assemble(
+                    ('Error decoding file', 'bold red'),
+                    f'\n\nPath: {args.path!r}\n'
+                    f'Encoding: {args.encoding!r}\n'
+                    f'Reason: {e}\n\n'
+                    'Pass the right encoding with --encoding.',
+                ),
+                title='[bold]File Error[/bold]',
+                style='red',
+            )
+        )
+        if args.debug:
+            log.exception('File decode error')
+        return 1
 
     try:
         log.debug('Parsing reStructuredText')
@@ -323,9 +363,11 @@ pre {{
     except Exception as e:
         console.print(
             Panel(
-                Text(
-                    f'[bold red]Error parsing reStructuredText[/bold red]\n\n'
-                    f'[yellow]{type(e).__name__}[/yellow]: {e}'
+                Text.assemble(
+                    ('Error parsing reStructuredText', 'bold red'),
+                    '\n\n',
+                    (type(e).__name__, 'yellow'),
+                    f': {e}',
                 ),
                 title='[bold]Parse Error[/bold]',
                 style='red',
@@ -356,10 +398,10 @@ pre {{
     except OSError as e:
         console.print(
             Panel(
-                Text(
-                    f'[bold red]Error writing output[/bold red]\n\n'
-                    f'Path: {args.output or args.html_filename!r}\n'
-                    f'Reason: {e.strerror}'
+                Text.assemble(
+                    ('Error writing output', 'bold red'),
+                    f'\n\nPath: {args.output or args.html_filename!r}\n'
+                    f'Reason: {e.strerror}',
                 ),
                 title='[bold]Output Error[/bold]',
                 style='red',
@@ -371,9 +413,11 @@ pre {{
     except Exception as e:
         console.print(
             Panel(
-                Text(
-                    f'[bold red]Error during export[/bold red]\n\n'
-                    f'[yellow]{type(e).__name__}[/yellow]: {e}'
+                Text.assemble(
+                    ('Error during export', 'bold red'),
+                    '\n\n',
+                    (type(e).__name__, 'yellow'),
+                    f': {e}',
                 ),
                 title='[bold]Export Error[/bold]',
                 style='red',

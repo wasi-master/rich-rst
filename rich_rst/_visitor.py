@@ -11,7 +11,7 @@ from rich.align import Align
 from rich.cells import cell_len
 from rich.console import Console, Group, NewLine
 from rich.measure import Measurement
-from rich.panel import Panel
+from rich.panel import Panel as _RichPanel
 from rich.rule import Rule
 from rich.segment import Segment
 from rich.style import Style
@@ -41,6 +41,47 @@ def _span_text(text: str, style: Union[str, Style, None] = None, end: str = "") 
     result.append(text, style=style)
     return result
 
+
+
+class Panel(_RichPanel):
+    """A Rich panel that never cuts off its title.
+
+    Rich crops a title that is wider than the top border, which lost the end
+    of long Python signatures, admonition titles and the like.  When the title
+    does not fit, it is shown as the first line(s) of the body instead.
+    """
+
+    def __rich_console__(self, console: Console, options: Any) -> Any:
+        title = self.title
+        if title is not None and self.expand:
+            width = options.max_width if self.width is None else min(self.width, options.max_width)
+            title_text = console.render_str(title) if isinstance(title, str) else title
+            # "╭─ " + title + " ─╮" needs six cells besides the title.
+            if title_text.cell_len + 6 > width:
+                heading = title_text.copy()
+                heading.end = "\n"
+                border_style = console.get_style(self.border_style) if isinstance(self.border_style, str) else self.border_style
+                # Under the title's own highlighting, like the border title.
+                heading.spans.insert(0, Span(0, len(heading), border_style))
+                body = Group(heading, Text(""), self.renderable) if self.renderable != "" else heading
+                fallback = _RichPanel(
+                    body,
+                    box=self.box,
+                    title=None,
+                    subtitle=self.subtitle,
+                    subtitle_align=self.subtitle_align,
+                    safe_box=self.safe_box,
+                    expand=self.expand,
+                    style=self.style,
+                    border_style=self.border_style,
+                    width=self.width,
+                    height=None,
+                    padding=self.padding,
+                    highlight=self.highlight,
+                )
+                yield from fallback.__rich_console__(console, options)
+                return
+        yield from super().__rich_console__(console, options)
 
 
 class _BlankLine(NewLine):

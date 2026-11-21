@@ -1,7 +1,7 @@
 """The public RestructuredText renderable."""
 import io
 import threading
-from typing import Any, Dict, Iterable, List, Literal, Optional, Union
+from typing import Any, Dict, Iterable, List, Literal, Optional, Tuple, Union
 
 # Imports from the rich package for the printing
 from rich import box
@@ -127,6 +127,8 @@ class RestructuredText(JupyterMixin):
         self.filename: Optional[str] = filename
         self.admonition_style: Literal["panel", "compact"] = admonition_style
         self.allow_file_access: bool = allow_file_access
+        # (console, options key, renderables) from the last __rich_measure__.
+        self._measured: Optional[Tuple[Console, tuple, List[Any]]] = None
 
     def render_to_string(self, width: Optional[int] = None, *, force_terminal: bool = False) -> str:
         """Render the RST markup to a plain string.
@@ -218,10 +220,25 @@ class RestructuredText(JupyterMixin):
     def __rich_measure__(self, console: Console, options: ConsoleOptions) -> Measurement:
         # Without this Rich assumes the document needs the full width, so a
         # short document in a table cell or in Columns took the whole line.
-        return Measurement.get(console, options, Group(*self._build(console)))
+        renderables = self._build(console)
+        # Layouts measure and then render; keep the parse for that render.
+        self._measured = (console, self._cache_key(), renderables)
+        return Measurement.get(console, options, Group(*renderables))
+
+    def _cache_key(self) -> tuple:
+        return (
+            self.markup, self.code_theme, self.show_line_numbers, self.show_errors, self.guess_lexer,
+            self.default_lexer, self.sphinx_compat, self.filename, self.admonition_style, self.allow_file_access,
+        )
 
     def _render(self, console: Console, options: ConsoleOptions) -> Iterable[Segment]:
-        for renderable in self._build(console):
+        measured = self._measured
+        self._measured = None
+        if measured is not None and measured[0] is console and measured[1] == self._cache_key():
+            renderables = measured[2]
+        else:
+            renderables = self._build(console)
+        for renderable in renderables:
             yield from console.render(renderable, options)
 
     def _build(self, console: Console) -> List[Any]:

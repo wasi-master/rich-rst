@@ -76,13 +76,16 @@ If you already have a console instance, you can modify its theme directly:
 .. code-block:: python
 
    from rich.console import Console
+   from rich.theme import Theme
    from rich_rst import RestructuredText
    
    console = Console()
    
-   # Customize specific styles in the console's theme
-   console.push_style("restructuredtext.title.level.1", "bold magenta")
-   console.push_style("restructuredtext.note", "bold cyan on dark_blue")
+   # Layer extra styles on top of the console's current theme
+   console.push_theme(Theme({
+       "restructuredtext.title.level.1": "bold magenta",
+       "restructuredtext.note": "bold cyan on dark_blue",
+   }))
    
    rst_document = """
    Heading
@@ -98,22 +101,23 @@ If you already have a console instance, you can modify its theme directly:
 Using a Theme File
 ~~~~~~~~~~~~~~~~~~
 
-Rich supports loading themes from JSON files. This is useful for sharing themes or organizing complex style definitions:
+Rich can load a theme from an INI-style file with a ``[styles]`` section
+(``Theme.read``). This is useful for sharing themes or organizing complex style
+definitions:
 
-.. code-block:: json
+.. code-block:: ini
 
-   {
-     "restructuredtext.title.level.1": "bold #ff00ff",
-     "restructuredtext.title.level.2": "bold #00ffff",
-     "restructuredtext.title.level.3": "bold underline #ffff00",
-     "restructuredtext.note": "bold white on #0066ff",
-     "restructuredtext.warning": "bold white on #ff3300",
-     "restructuredtext.error": "bold white on #ff0000",
-     "restructuredtext.admonition": "bold #00ff00",
-     "restructuredtext.reference": "blue underline"
-   }
+   [styles]
+   restructuredtext.title.level.1 = bold #ff00ff
+   restructuredtext.title.level.2 = bold #00ffff
+   restructuredtext.title.level.3 = bold underline #ffff00
+   restructuredtext.note = bold white on #0066ff
+   restructuredtext.warning = bold white on #ff3300
+   restructuredtext.error = bold white on #ff0000
+   restructuredtext.admonition = bold #00ff00
+   restructuredtext.reference = blue underline
 
-Save this as ``my_theme.json``, then load it in your code:
+Save this as ``my_theme.ini``, then load it in your code:
 
 .. code-block:: python
 
@@ -121,8 +125,8 @@ Save this as ``my_theme.json``, then load it in your code:
    from rich.theme import Theme
    from rich_rst import RestructuredText
    
-   # Load the theme from a JSON file
-   theme = Theme.read("my_theme.json")
+   # Load the theme from the file
+   theme = Theme.read("my_theme.ini")
    console = Console(theme=theme)
    
    rst_document = "Your RST content here..."
@@ -147,6 +151,8 @@ Headings are organized by level, and rich-rst supports up to 6 levels:
    restructuredtext.title.level.4  (default: "bold")
    restructuredtext.title.level.5  (default: "underline")
    restructuredtext.title.level.6  (default: "italic")
+   restructuredtext.subtitle       (default: "bold")
+   restructuredtext.docinfo_title  (default: "bold")
 
 Admonitions
 ~~~~~~~~~~~
@@ -193,6 +199,7 @@ Hyperlinks, citations, footnotes, and substitution references:
 .. code-block:: text
 
    restructuredtext.reference            (default: "blue underline on default")
+   restructuredtext.citation             (default: "none")
    restructuredtext.citation_border      (default: "grey74")
    restructuredtext.citation_reference   (default: "grey74")
    restructuredtext.footnote_reference   (default: "grey74")
@@ -210,6 +217,7 @@ Block quotes, code blocks, figures, and horizontal rules:
    restructuredtext.blockquote_attribution_text   (default: "grey89")
    restructuredtext.literal_block_border          (default: "grey58")
    restructuredtext.figure_border                 (default: "blue")
+   restructuredtext.figure_legend                 (default: "dim")
    restructuredtext.hr                            (default: "yellow")
    restructuredtext.caption                       (default: "bold")
 
@@ -275,6 +283,9 @@ Styles used when ``sphinx_compat=True`` is set:
    restructuredtext.deprecated      (default: "bold yellow")
    restructuredtext.deprecated_removed (default: "bold red")
    restructuredtext.versionremoved  (default: "bold red")
+   restructuredtext.soft_deprecated (default: "bold bright_yellow")
+   restructuredtext.availability    (default: "bold blue")
+   restructuredtext.impl_detail     (default: "bold magenta")
    restructuredtext.glossary        (default: "bold")
 
 Other elements

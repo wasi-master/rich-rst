@@ -421,3 +421,69 @@ def test_raw_html_script_contents_are_dropped():
 def test_block_quote_in_list_item_is_separated():
     out = _text('- item\n\n    quote\n')
     assert 'item\n\n   ▌ quote' in out
+
+
+# ── round 4 ────────────────────────────────────────────────────────────────
+
+
+def test_long_panel_title_moves_into_body():
+    sig = 'connect(host: str, port: int = 5432, *, timeout: float = 30.0) -> Connection'
+    out = _text(f'.. py:function:: {sig}\n\n   Body.\n\n.. py:data:: X\n', width=50)
+    assert '-> Connection' in out
+    assert 'Body.' in out
+    assert '[data] X' in out  # short titles stay in the border
+
+
+def test_cached_measure_is_reused_for_render(monkeypatch):
+    from rich.table import Table
+
+    from rich_rst import _document
+
+    calls = []
+    original = _document.RestructuredText._build
+
+    def counting(self, console):
+        calls.append(1)
+        return original(self, console)
+
+    monkeypatch.setattr(_document.RestructuredText, '_build', counting)
+    table = Table('a')
+    table.add_row(RestructuredText('cell'))
+    Console(width=40, file=io.StringIO()).print(table)
+    assert len(calls) == 1
+
+
+def _cli(*args, input_text=None):
+    return subprocess.run(
+        [sys.executable, '-m', 'rich_rst', *args],
+        capture_output=True,
+        text=True,
+        input=input_text,
+    )
+
+
+def test_cli_rejects_non_positive_width():
+    for value in ('0', '-5', 'x'):
+        result = _cli('-', '-w', value, input_text='hi\n')
+        assert result.returncode == 2, value
+        assert '--width' in result.stderr
+
+
+def test_cli_bad_encoding_is_reported_not_traceback(tmp_path):
+    path = tmp_path / 'a.rst'
+    path.write_bytes(b'caf\xe9\n')
+    for encoding in ('bogus-enc', 'utf-8'):
+        result = _cli(str(path), '-e', encoding)
+        assert result.returncode == 1
+        assert 'Error decoding file' in result.stdout
+        assert 'Traceback' not in result.stdout + result.stderr
+
+
+def test_cli_html_width_accepts_number_and_rejects_css_injection(tmp_path):
+    src = tmp_path / 'a.rst'
+    src.write_text('hi\n')
+    html = tmp_path / 'a.html'
+    assert _cli(str(src), '-hw', '900', '-S', str(html)).returncode == 0
+    assert 'max-width: 900px' in html.read_text()
+    result = _cli(str(src), '-hw', '1px;}body{color:red', '-S', str(html))
+    assert result.returncode == 2
