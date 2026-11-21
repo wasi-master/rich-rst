@@ -83,7 +83,18 @@ This is a **test** document.
 print(RestructuredText(document))
 ```
 
-The main constructor options are `code_theme`, `show_line_numbers`, `show_errors`, `guess_lexer`, `default_lexer`, `sphinx_compat`, `admonition_style`, and `allow_file_access`.
+The main constructor options are `code_theme`, `show_line_numbers`, `show_errors`, `guess_lexer`, `default_lexer`, `sphinx_compat`, `admonition_style`, `allow_file_access`, `background` (`"dark"`, `"light"` or `"auto"`) and `section` (render one section).
+
+Render a Python object's docstring, with Google and NumPy sections converted and the signature as a header:
+
+```python
+import json
+import rich_rst
+
+rich_rst.help(json.dumps)
+```
+
+`RestructuredText.diagnostics()` lists parse problems with their source lines, and `RestructuredText.outline()` lists the section titles.
 
 Directives that read other files (`include`, `literalinclude`, and `raw`/`csv-table` with `:file:`) are disabled by default. Pass `allow_file_access=True` to enable them, but only for markup you trust. Even then, files must be inside the document's directory, and `:url:` options are never fetched.
 
@@ -101,13 +112,22 @@ Render from standard input:
 python -m rich_rst -
 ```
 
+Show a docstring, check a document for problems (exit status 1 if there are any), print its outline, or read one section in a pager:
+
+```sh
+python -m rich_rst --pydoc json.dumps
+python -m rich_rst readme.rst --check
+python -m rich_rst readme.rst --toc
+python -m rich_rst readme.rst --section Installation --pager
+```
+
 View all available options:
 
 ```sh
 python -m rich_rst --help
 ```
 
-Useful flags include ``--code-theme``, ``--show-line-numbers``, ``--guess-lexer``, ``--default-lexer``, ``--show-errors``, ``--allow-file-access``, ``--admonition-style``, ``-S/--save-html``, ``--html-theme``, ``--list-html-themes``, ``--output``, ``--debug``, and ``--version``.
+Useful flags include ``--code-theme``, ``--show-line-numbers``, ``--guess-lexer``, ``--default-lexer``, ``--show-errors``, ``--allow-file-access``, ``--admonition-style``, ``--background``, ``--pydoc``, ``--check``, ``--toc``, ``--section``, ``-p/--pager``, ``-S/--save-html``, ``--html-theme``, ``--list-html-themes``, ``--output``, ``--debug``, and ``--version``.
 
 ## Compatibility
 

@@ -1,7 +1,19 @@
 """The docutils node visitor that produces rich renderables."""
 import re
 import threading
-from typing import Any, Callable, ClassVar, Dict, List, Literal, Optional, Tuple, Type, Union
+from typing import (
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Tuple,
+    Type,
+    Union,
+)
 
 # Imports from the rich package for the printing
 from pygments.lexers import guess_lexer
@@ -23,6 +35,7 @@ from rich.text import Span, Text
 # Imports from rich_rst._vendor.docutils package for the parsing
 import rich_rst._vendor.docutils.nodes
 import rich_rst._vendor.docutils.utils  # noqa: F401
+from rich_rst import _diagnostics
 from rich_rst._nodes import py_desc
 from rich_rst._utils import _convert_math_to_unicode, _validate_default_lexer_name, strip_tags
 from rich_rst._vendor import docutils
@@ -282,6 +295,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         guess_lexer: Optional[bool] = True,
         default_lexer: Optional[str] = "python",
         admonition_style: Literal["panel", "compact"] = "panel",
+        style_defaults: Optional[Dict[str, str]] = None,
+        source_name: Optional[str] = None,
+        source_lines: Optional[Sequence[str]] = None,
     ) -> None:
         super().__init__(document)
         if self.document is not None and getattr(self.document, "reporter", None) is None:
@@ -301,8 +317,14 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         self._resolved_code_theme: Optional[Tuple[Union[str, SyntaxTheme], SyntaxTheme]] = None
         self.show_line_numbers: Optional[bool] = show_line_numbers
         self.admonition_style: Literal["panel", "compact"] = admonition_style
+        # Replacement default values for style names (the light-background
+        # palette); a style defined in the console's theme still wins.
+        self.style_defaults: Dict[str, str] = dict(style_defaults or {})
+        # The document's source, used to show the offending lines in errors.
+        self.source_name: Optional[str] = source_name
+        self.source_lines: Optional[Sequence[str]] = source_lines
         self.renderables: List[Any] = []
-        self.errors: List[Panel] = []
+        self.errors: List[_RichPanel] = []
         self.footer: List[Align] = []
         # Footnote bodies; rendered in their own "Footnotes" panel, apart from
         # the ``.. footer::`` directive's content.
@@ -365,6 +387,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if self._style_cache_console is not self.console:
             self._style_cache = {}
             self._style_cache_console = self.console
+        default = self.style_defaults.get(name, default)
         key = (name, default)
         style = self._style_cache.get(key)
         if style is None:
@@ -627,6 +650,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             guess_lexer=self.guess_lexer,
             default_lexer=self.default_lexer,
             admonition_style=self.admonition_style,
+            style_defaults=self.style_defaults,
+            source_name=self.source_name,
+            source_lines=self.source_lines,
         )
         # Share one resolved theme (and its token-style cache) and the style
         # memo across the tree.
@@ -1068,7 +1094,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         """Classify a Python-domain field-list name.
 
         Returns a tuple ``(kind, arg)`` where ``kind`` is one of:
-        ``param``, ``type``, ``returns``, ``rtype``, ``raises``, ``unknown``.
+        ``param``, ``type``, ``returns``, ``rtype``, ``yields``, ``ytype``,
+        ``raises``, ``ivar``, ``vartype``, ``unknown``.
         """
         name = field_name.strip()
         lowered = name.lower()
@@ -1077,6 +1104,16 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             return "returns", ""
         if lowered == "rtype":
             return "rtype", ""
+        if lowered in ("yields", "yield"):
+            return "yields", ""
+        if lowered == "ytype":
+            return "ytype", ""
+        if lowered.startswith("vartype "):
+            return "vartype", name[8:].strip()
+        for prefix in ("ivar", "var", "cvar"):
+            token = prefix + " "
+            if lowered.startswith(token):
+                return "ivar", name[len(token):].strip()
 
         for prefix in ("param", "parameter", "arg", "argument"):
             token = prefix + " "
@@ -1099,6 +1136,10 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         param_order = []
         returns_desc = ""
         returns_type = ""
+        yields_desc = ""
+        yields_type = ""
+        attributes: Dict[str, Dict[str, str]] = {}
+        attribute_order: List[str] = []
         raises_items = []
         unknown_items = []
 
@@ -1125,12 +1166,25 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 returns_desc = raw_value
             elif kind == "rtype":
                 returns_type = raw_value
+            elif kind == "yields":
+                yields_desc = raw_value
+            elif kind == "ytype":
+                yields_type = raw_value
+            elif kind in ("ivar", "vartype"):
+                attr_name = arg or "<unnamed>"
+                if attr_name not in attributes:
+                    attributes[attr_name] = {"type": "", "desc": ""}
+                    attribute_order.append(attr_name)
+                attributes[attr_name]["type" if kind == "vartype" else "desc"] = raw_value
             elif kind == "raises":
                 raises_items.append((arg or "Exception", raw_value))
             else:
                 unknown_items.append((raw_name, raw_value))
 
-        if not (param_order or returns_desc or returns_type or raises_items or unknown_items):
+        if not (
+            param_order or returns_desc or returns_type or yields_desc or yields_type
+            or attribute_order or raises_items or unknown_items
+        ):
             return self._render_admonition_body([field_list_node])
 
         section_style = self._get_style("restructuredtext.py_desc.section", default="bold")
@@ -1140,12 +1194,12 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
         renderables: List[Any] = []
 
-        if param_order:
-            renderables.append(Text("Parameters", style=section_style))
-            for param_name in param_order:
-                entry = params[param_name]
+        def add_named_section(title: str, order: List[str], entries: Dict[str, Dict[str, str]]) -> None:
+            renderables.append(Text(title, style=section_style))
+            for entry_name in order:
+                entry = entries[entry_name]
                 line = Text("  ")
-                line.append(param_name, style=param_name_style)
+                line.append(entry_name, style=param_name_style)
                 if entry["type"]:
                     line.append(": ")
                     line.append(entry["type"], style=param_type_style)
@@ -1154,14 +1208,23 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                     renderables.append(Text(f"    {entry['desc']}"))
             renderables.append(_BlankLine())
 
-        if returns_desc or returns_type:
-            renderables.append(Text("Returns", style=section_style))
-            if returns_type and returns_desc:
-                returns_text = f"{returns_type}: {returns_desc}"
-            else:
-                returns_text = returns_type or returns_desc
-            renderables.append(Text(f"  {returns_text}", style=return_style))
+        def add_value_section(title: str, type_: str, desc: str) -> None:
+            renderables.append(Text(title, style=section_style))
+            value_text = f"{type_}: {desc}" if type_ and desc else (type_ or desc)
+            renderables.append(Text(f"  {value_text}", style=return_style))
             renderables.append(_BlankLine())
+
+        if param_order:
+            add_named_section("Parameters", param_order, params)
+
+        if attribute_order:
+            add_named_section("Attributes", attribute_order, attributes)
+
+        if returns_desc or returns_type:
+            add_value_section("Returns", returns_type, returns_desc)
+
+        if yields_desc or yields_type:
+            add_value_section("Yields", yields_type, yields_desc)
 
         if raises_items:
             renderables.append(Text("Raises", style=section_style))
@@ -2154,15 +2217,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         raise docutils.nodes.SkipChildren()
 
     def visit_system_message(self, node) -> None:
-        self.errors.append(
-            Panel(
-                Text(node.astext()),
-                title=f"System Message: {node.attributes.get('type', '?')}/{node.attributes.get('level', '?')} ({node.attributes.get('source', '?')}, line {node.attributes.get('line', '?')});",
-                border_style={None: "none", "INFO": "bold cyan", "WARNING": "bold yellow", "ERROR": "bold red", "SEVERE": "bold magenta", "DEBUG": "bold white"}.get(
-                    node.attributes.get("type"), "bold red"
-                )
-            ),
-        )
+        diagnostic = _diagnostics.from_node(node, self.document, self.source_name, self.source_lines)
+        self.errors.append(_diagnostics.render_diagnostic(diagnostic, literal=_diagnostics.literal_text(node)))
 
         # Preserve the offending source snippet in normal output so invalid
         # markup does not silently disappear when show_errors=False.

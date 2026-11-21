@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+### Features
+
+- `RestructuredText.from_docstring(obj)` and `rich_rst.help(obj)` render the docstring of a module, class, function, method or property with its signature as a header. Google-style (`Args:`, `Returns:`) and NumPy-style (`Parameters` / `----------`) sections are converted to parameter, return, yield, attribute and exception sections; `Note:`, `Warning:`, `See Also`, `Example:` and similar sections become admonitions and rubrics. `docstring_format` picks `"auto"`, `"google"`, `"numpy"` or `"rst"`. The CLI gets `--pydoc NAME` (for example `python -m rich_rst --pydoc json.dumps`).
+- Python field lists render `:yields:`/`:ytype:` as a "Yields" section and `:ivar:`/`:var:`/`:cvar:` with `:vartype:` as an "Attributes" section (they were listed under "Other").
+- Error panels show the message, a `--> file:line` location and the offending source line with line numbers and carets under the problem, like a compiler error. The location moved out of the panel title, where long paths were cut off.
+- `RestructuredText.diagnostics()` returns the document's problems as `Diagnostic` objects (level, type, message, source, line), including those found by docutils' transforms such as unknown link targets. The CLI's `--check` prints the warnings and errors and exits with status 1 if there are any, so it can lint documentation in CI.
+- `RestructuredText.outline()` lists the section titles as `Heading(level, title, line)`, and `section="Title"` renders one section with its subsections. The CLI gets `--toc` and `--section TITLE`.
+- `--pager`/`-p` shows the CLI output in a pager, with colours.
+- `background="light"` switches to colours readable on a light terminal (inline literals, block quotes, list markers, signature types and borders) and to the `default` Pygments theme unless `code_theme` is given. `background="auto"` asks the terminal for its background colour (OSC 11, falling back to `$COLORFGBG`) via the new `rich_rst.detect_background()`. The CLI's `--background` defaults to `auto` when printing to a terminal. Styles in the console's theme still take precedence.
+
 ### Fixes
 
 - Fix `python -m rich_rst --output FILE` also printing the rendered document to stdout; the rendering now goes to the file only, as documented.

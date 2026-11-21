@@ -1,7 +1,7 @@
 """The public RestructuredText renderable."""
 import io
 import threading
-from typing import Any, Dict, Iterable, List, Literal, Optional, Tuple, Union
+from typing import Any, Dict, Iterable, List, Literal, NamedTuple, Optional, Tuple, Union
 
 # Imports from the rich package for the printing
 from rich import box
@@ -17,6 +17,8 @@ from rich.text import Text
 # Imports from rich_rst._vendor.docutils package for the parsing
 import rich_rst._vendor.docutils.core
 import rich_rst._vendor.docutils.parsers.rst.directives  # noqa: F401
+from rich_rst import _diagnostics, _docstring, _terminal
+from rich_rst._diagnostics import Diagnostic
 from rich_rst._registry import parse_scope
 from rich_rst._utils import _validate_default_lexer_name
 from rich_rst._vendor import docutils
@@ -65,6 +67,21 @@ def _get_docutils_settings(allow_file_access: bool) -> Any:
     return settings
 
 
+class Heading(NamedTuple):
+    """A section title in a document's outline (see :meth:`RestructuredText.outline`)."""
+
+    #: 0 for the document title, 1 for top-level sections, 2 below those, ...
+    level: int
+    #: The title as plain text.
+    title: str
+    #: 1-based source line of the title, when known.
+    line: Optional[int]
+
+
+def _normalise_title(title: str) -> str:
+    return " ".join(title.split()).casefold()
+
+
 class RestructuredText(JupyterMixin):
     """A reStructuredText renderable for rich.
 
@@ -73,7 +90,8 @@ class RestructuredText(JupyterMixin):
     markup : str
         A string containing reStructuredText markup.
     code_theme : Optional[Union[str, SyntaxTheme]]
-        Pygments theme for code blocks. Defaults to "monokai".
+        Pygments theme for code blocks. Defaults to "monokai" on a dark
+        background and "default" on a light one.
     show_line_numbers : Optional[bool]
         Whether to display line numbers for syntax-highlighted code blocks.
     show_errors : Optional[bool]
@@ -98,12 +116,22 @@ class RestructuredText(JupyterMixin):
         ``raw`` and ``csv-table`` with ``:file:`` or ``:url:``). Defaults to False.
         Only enable this for trusted markup: it lets the document read files
         with the permissions of the rendering process.
+    background : str
+        The terminal background the colours are chosen for: ``"dark"``
+        (default), ``"light"`` or ``"auto"``, which asks the terminal (see
+        :func:`rich_rst.detect_background`) when the object is created and
+        falls back to ``"dark"``.  Styles set in the console's theme still win.
+    section : Optional[str]
+        Render only the section with this title (case and spacing are
+        ignored), including its subsections.  Rendering raises
+        :class:`ValueError` if there is no such section; :meth:`outline`
+        lists the titles.
     """
 
     def __init__(
         self,
         markup: str,
-        code_theme: Optional[Union[str, SyntaxTheme]] = "monokai",
+        code_theme: Optional[Union[str, SyntaxTheme]] = None,
         show_line_numbers: Optional[bool] = False,
         show_errors: Optional[bool] = False,
         guess_lexer: Optional[bool] = False,
@@ -112,12 +140,17 @@ class RestructuredText(JupyterMixin):
         filename: Optional[str] = "<rst-document>",
         admonition_style: Literal["panel", "compact"] = "panel",
         allow_file_access: bool = False,
+        background: Literal["dark", "light", "auto"] = "dark",
+        section: Optional[str] = None,
     ) -> None:
         if admonition_style not in ("panel", "compact"):
             raise ValueError(
                 f"admonition_style must be 'panel' or 'compact', got {admonition_style!r}"
             )
         self.markup: str = markup
+        self.background: Literal["dark", "light"] = _terminal.resolve_background(background)  # type: ignore[assignment]
+        if code_theme is None:
+            code_theme = _terminal.LIGHT_CODE_THEME if self.background == "light" else _terminal.DARK_CODE_THEME
         self.code_theme: Optional[Union[str, SyntaxTheme]] = code_theme
         self.show_line_numbers: Optional[bool] = show_line_numbers
         self.show_errors: Optional[bool] = show_errors
@@ -127,6 +160,7 @@ class RestructuredText(JupyterMixin):
         self.filename: Optional[str] = filename
         self.admonition_style: Literal["panel", "compact"] = admonition_style
         self.allow_file_access: bool = allow_file_access
+        self.section: Optional[str] = section
         # (console, options key, renderables) from the last __rich_measure__.
         self._measured: Optional[Tuple[Console, tuple, List[Any]]] = None
 
@@ -229,6 +263,7 @@ class RestructuredText(JupyterMixin):
         return (
             self.markup, self.code_theme, self.show_line_numbers, self.show_errors, self.guess_lexer,
             self.default_lexer, self.sphinx_compat, self.filename, self.admonition_style, self.allow_file_access,
+            self.background, self.section,
         )
 
     def _render(self, console: Console, options: ConsoleOptions) -> Iterable[Segment]:
@@ -241,25 +276,131 @@ class RestructuredText(JupyterMixin):
         for renderable in renderables:
             yield from console.render(renderable, options)
 
-    def _build(self, console: Console) -> List[Any]:
-        """Parse the markup and return the renderables that make up the document."""
-        output: List[Any] = []
+    @classmethod
+    def from_docstring(
+        cls,
+        obj: Any,
+        *,
+        signature: bool = True,
+        docstring_format: Literal["auto", "google", "numpy", "rst"] = "auto",
+        **kwargs: Any,
+    ) -> "RestructuredText":
+        """Render the docstring of a Python object (or a docstring string).
 
-        # Use the full docutils publish pipeline so that all standard transforms
-        # (substitution resolution, hyperlink resolution, footnote numbering,
-        # bibliographic-field promotion, …) are applied before we walk the tree.
+        The docstring is cleaned with :func:`inspect.getdoc` (or
+        :func:`inspect.cleandoc` for a string), Google- and NumPy-style
+        sections (``Args:``, ``Returns``/``-------``, ``Note:``, ...) are
+        converted to reST, and for functions, methods and classes the
+        signature is shown as a header.
+
+        Parameters
+        ----------
+        obj : Any
+            A module, class, function, method, property, or the docstring text.
+        signature : bool
+            Show the signature header for callables. Defaults to True.
+        docstring_format : str
+            ``"auto"`` (default) recognises both Google and NumPy sections,
+            ``"google"`` or ``"numpy"`` only one style, and ``"rst"`` leaves
+            the docstring as it is.
+        **kwargs
+            Passed on to :class:`RestructuredText`.
+        """
+        sphinx_compat = kwargs.get("sphinx_compat", True)
+        markup = _docstring.docstring_to_rst(
+            obj, signature=signature, docstring_format=docstring_format, sphinx_compat=bool(sphinx_compat)
+        )
+        if "filename" not in kwargs and not isinstance(obj, str):
+            kwargs["filename"] = f"<docstring of {_docstring._qualified_name(obj)}>"
+        return cls(markup, **kwargs)
+
+    def _prepared_markup(self) -> str:
         # A byte-order mark is not content; docutils would keep it in the
         # first title or paragraph, where it shifts the alignment.
         markup = self.markup.lstrip("\ufeff")
         if "|page|" in markup and ".. |page|" not in markup:
             markup += "\n\n.. |page| replace:: 1\n"
+        return markup
 
+    def _parse(self) -> Any:
+        """Parse the markup into a docutils document tree."""
+        # Use the full docutils publish pipeline so that all standard transforms
+        # (substitution resolution, hyperlink resolution, footnote numbering,
+        # bibliographic-field promotion, …) are applied before we walk the tree.
         with parse_scope(bool(self.sphinx_compat)):
-            document = docutils.core.publish_doctree(
-                markup,
+            return docutils.core.publish_doctree(
+                self._prepared_markup(),
                 source_path=self.filename,
                 settings=_get_docutils_settings(bool(self.allow_file_access)),
             )
+
+    @staticmethod
+    def _headings(document: Any) -> List[Tuple[Heading, Any]]:
+        """``(heading, section node or document)`` for every title, in order."""
+        found: List[Tuple[Heading, Any]] = []
+        for title in document.findall(docutils.nodes.title):
+            parent = title.parent
+            if not isinstance(parent, (docutils.nodes.section, docutils.nodes.document)):
+                continue  # titles of topics, sidebars, admonitions, tables
+            level = 0
+            ancestor: Any = parent
+            while ancestor is not None:
+                if isinstance(ancestor, docutils.nodes.section):
+                    level += 1
+                ancestor = ancestor.parent
+            line = title.line
+            # docutils records the line after the title (its underline).
+            if isinstance(line, int) and line > 1:
+                line -= 1
+            heading = Heading(level, " ".join(title.astext().split()), line if isinstance(line, int) else None)
+            found.append((heading, parent))
+        return found
+
+    def outline(self) -> List[Heading]:
+        """Return the document's headings, in order.
+
+        Each :class:`Heading` has a ``level`` (0 for a document title that
+        docutils promoted from the first section, 1 for top-level sections,
+        and so on), the ``title`` text and its source ``line``.
+        """
+        return [heading for heading, _ in self._headings(self._parse())]
+
+    def diagnostics(self) -> List[Diagnostic]:
+        """Return the problems docutils reports for the document, in source order.
+
+        Includes informational messages (level 1); filter on
+        :attr:`Diagnostic.level` (``>= 2`` for warnings and errors).
+        """
+        document = self._parse()
+        source_lines = self._prepared_markup().splitlines()
+        nodes = list(document.findall(docutils.nodes.system_message))
+        seen = {id(node) for node in nodes}
+        nodes += [node for node in getattr(document, "transform_messages", []) if id(node) not in seen]
+        found = [_diagnostics.from_node(node, document, self.filename, source_lines) for node in nodes]
+        found.sort(key=lambda diagnostic: (diagnostic.source != self.filename, diagnostic.line or 0))
+        return found
+
+    def _style_defaults(self) -> Dict[str, str]:
+        return _terminal.LIGHT_STYLE_DEFAULTS if self.background == "light" else {}
+
+    def _select_section(self, document: Any) -> Any:
+        if self.section is None:
+            return document
+        wanted = _normalise_title(self.section)
+        headings = self._headings(document)
+        for heading, node in headings:
+            if _normalise_title(heading.title) == wanted:
+                return node
+        titles = ", ".join(repr(heading.title) for heading, _ in headings) or "none"
+        raise ValueError(f"no section titled {self.section!r} (sections: {titles})")
+
+    def _build(self, console: Console) -> List[Any]:
+        """Parse the markup and return the renderables that make up the document."""
+        output: List[Any] = []
+
+        document = self._parse()
+        root = self._select_section(document)
+        style_defaults = self._style_defaults()
 
         # Render the RST `document` using Rich.
         visitor = RSTVisitor(
@@ -270,8 +411,11 @@ class RestructuredText(JupyterMixin):
             guess_lexer=self.guess_lexer,
             default_lexer=self.default_lexer,
             admonition_style=self.admonition_style,
+            style_defaults=style_defaults,
+            source_name=self.filename,
+            source_lines=self._prepared_markup().splitlines(),
         )
-        document.walkabout(visitor)
+        root.walkabout(visitor)
 
         # Strip all trailing newlines and newline-like rich objects
         while visitor.renderables:
@@ -315,15 +459,18 @@ class RestructuredText(JupyterMixin):
         if visitor.errors and (self.show_errors or (nothing_rendered and self.markup.strip())):
             output.extend(visitor.errors)
 
-        citation_style = console.get_style("restructuredtext.citation", default="none")
-        citation_border_style = console.get_style("restructuredtext.citation_border", default="grey74")
+        def get_style(name: str, default: str) -> Any:
+            return console.get_style(name, default=style_defaults.get(name, default))
+
+        citation_style = get_style("restructuredtext.citation", "none")
+        citation_border_style = get_style("restructuredtext.citation_border", "grey74")
         if visitor.citations:
             output.append(
                 Panel(Group(*visitor.citations), title="citation", box=box.SQUARE, border_style=citation_border_style, style=citation_style)
             )
 
-        footnote_style = console.get_style("restructuredtext.footnote", default="none")
-        footnote_border_style = console.get_style("restructuredtext.footnote_border", default="grey74")
+        footnote_style = get_style("restructuredtext.footnote", "none")
+        footnote_border_style = get_style("restructuredtext.footnote_border", "grey74")
         if visitor.footnotes:
             output.append(
                 Panel(
@@ -335,8 +482,8 @@ class RestructuredText(JupyterMixin):
                 )
             )
 
-        style = console.get_style("restructuredtext.footer", default="none")
-        border_style = console.get_style("restructuredtext.footer_border", default="grey74")
+        style = get_style("restructuredtext.footer", "none")
+        border_style = get_style("restructuredtext.footer_border", "grey74")
         if visitor.footer:
             output.append(
                 Panel(Group(*visitor.footer), title="Footer", box=box.SQUARE, border_style=border_style, style=style)
@@ -346,3 +493,14 @@ class RestructuredText(JupyterMixin):
 
 
 RST = reST = ReStructuredText = reStructuredText = RestructuredText
+
+
+def help(obj: Any, *, console: Optional[Console] = None, **kwargs: Any) -> None:
+    """Print the documentation of ``obj``, like the builtin :func:`help`.
+
+    ``obj`` is a module, class, function, method or property (or a
+    docstring).  Keyword arguments go to
+    :meth:`RestructuredText.from_docstring`, for example
+    ``docstring_format="numpy"`` or ``background="light"``.
+    """
+    (console or Console()).print(RestructuredText.from_docstring(obj, **kwargs))

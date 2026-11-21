@@ -342,3 +342,162 @@ def test_run_main_as_module(monkeypatch):
         runpy.run_module('rich_rst.__main__', run_name='__main__')
     except SystemExit as e:
         assert e.code == 0
+
+
+# ── --check / --toc / --section / --pager / --pydoc / --background ───────────
+
+_CLI_DOC = """\
+Project
+=======
+
+Intro text.
+
+Installation
+------------
+
+Run :unknownrole:`pip`.
+
+Usage
+-----
+
+Usage text.
+"""
+
+
+def _run(monkeypatch, capsys, *argv):
+    monkeypatch.setattr(sys, 'argv', ['rich-rst', *argv])
+    code = main()
+    return code, capsys.readouterr().out
+
+
+@pytest.fixture
+def cli_doc(tmp_path):
+    path = tmp_path / 'doc.rst'
+    path.write_text(_CLI_DOC, encoding='utf-8')
+    return str(path)
+
+
+def test_check_reports_problems_and_fails(monkeypatch, capsys, cli_doc):
+    code, out = _run(monkeypatch, capsys, cli_doc, '--check', '-w', '200')
+    assert code == 1
+    assert 'Unknown interpreted text role "unknownrole".' in out
+    assert '9 │ Run :unknownrole:`pip`.' in out
+    assert '1 problem (1 error)' in out
+    # The document itself is not rendered.
+    assert 'Intro text.' not in out
+
+
+def test_check_passes_clean_document(monkeypatch, capsys, tmp_path):
+    path = tmp_path / 'ok.rst'
+    path.write_text('Title\n=====\n\nFine.\n', encoding='utf-8')
+    code, out = _run(monkeypatch, capsys, str(path), '--check', '-w', '200')
+    assert code == 0
+    assert 'no problems found' in out
+
+
+def test_check_ignores_info_messages(monkeypatch, capsys, tmp_path):
+    path = tmp_path / 'info.rst'
+    # A duplicate implicit target is only an INFO message.
+    path.write_text('A\n=\n\nx\n\nA\n=\n\ny\n', encoding='utf-8')
+    code, _ = _run(monkeypatch, capsys, str(path), '--check')
+    assert code == 0
+
+
+def test_toc_prints_outline(monkeypatch, capsys, cli_doc):
+    code, out = _run(monkeypatch, capsys, cli_doc, '--toc')
+    assert code == 0
+    lines = out.splitlines()
+    assert lines[0] == 'Project'
+    assert 'Installation' in lines[1] and 'Usage' in lines[2]
+    assert 'Intro text.' not in out
+
+
+def test_toc_without_titles(monkeypatch, capsys, tmp_path):
+    path = tmp_path / 'plain.rst'
+    path.write_text('Just text.\n', encoding='utf-8')
+    code, out = _run(monkeypatch, capsys, str(path), '--toc')
+    assert code == 0
+    assert 'no section titles' in out
+
+
+def test_check_and_toc_conflict(monkeypatch, cli_doc):
+    monkeypatch.setattr(sys, 'argv', ['rich-rst', cli_doc, '--check', '--toc'])
+    with pytest.raises(SystemExit):
+        main()
+
+
+def test_section_renders_one_section(monkeypatch, capsys, cli_doc):
+    code, out = _run(monkeypatch, capsys, cli_doc, '--section', 'usage')
+    assert code == 0
+    assert 'Usage text.' in out
+    assert 'Intro text.' not in out
+
+
+def test_unknown_section_lists_sections(monkeypatch, capsys, cli_doc):
+    code, out = _run(monkeypatch, capsys, cli_doc, '--section', 'Nope', '-w', '200')
+    assert code == 1
+    assert "No section titled 'Nope'" in out
+    assert 'Installation' in out and 'Usage' in out
+
+
+def test_pager_shows_document(monkeypatch, capsys, cli_doc):
+    shown = []
+    monkeypatch.setattr('pydoc.pager', shown.append)
+    code, out = _run(monkeypatch, capsys, cli_doc, '--pager')
+    assert code == 0
+    assert len(shown) == 1 and 'Intro text.' in shown[0]
+    assert 'Intro text.' not in out
+
+
+def test_pager_with_save_html_keeps_content(monkeypatch, capsys, cli_doc, tmp_path):
+    monkeypatch.setattr('pydoc.pager', lambda text: None)
+    html = tmp_path / 'out.html'
+    code, _ = _run(monkeypatch, capsys, cli_doc, '--pager', '-S', str(html))
+    assert code == 0
+    assert 'Intro' in html.read_text(encoding='utf-8')
+
+
+def test_pydoc_renders_docstring(monkeypatch, capsys):
+    code, out = _run(monkeypatch, capsys, '--pydoc', 'json.dumps', '-w', '120')
+    assert code == 0
+    assert 'json.dumps(obj' in out
+    assert 'Serialize' in out
+
+
+def test_pydoc_unknown_name(monkeypatch, capsys):
+    code, out = _run(monkeypatch, capsys, '--pydoc', 'no_such_module_xyz.thing')
+    assert code == 1
+    assert 'Lookup Error' in out
+
+
+def test_pydoc_import_error(monkeypatch, capsys, tmp_path):
+    (tmp_path / 'broken_mod_for_rich_rst.py').write_text('raise RuntimeError("boom")\n')
+    monkeypatch.syspath_prepend(str(tmp_path))
+    code, out = _run(monkeypatch, capsys, '--pydoc', 'broken_mod_for_rich_rst')
+    assert code == 1
+    assert 'RuntimeError' in out and 'boom' in out
+
+
+def test_pydoc_and_path_conflict(monkeypatch, cli_doc):
+    monkeypatch.setattr(sys, 'argv', ['rich-rst', cli_doc, '--pydoc', 'json'])
+    with pytest.raises(SystemExit):
+        main()
+
+
+def test_background_flag_reaches_renderer(monkeypatch, capsys, cli_doc):
+    seen = {}
+    import rich_rst.__main__ as cli
+
+    original = cli.RestructuredText
+
+    class Spy(original):
+        def __init__(self, *args, **kwargs):
+            seen['background'] = kwargs.get('background')
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(cli, 'RestructuredText', Spy)
+    _run(monkeypatch, capsys, cli_doc, '--background', 'light')
+    assert seen['background'] == 'light'
+    # Not a terminal (captured output): auto falls back to dark.
+    _run(monkeypatch, capsys, cli_doc)
+    assert seen['background'] == 'dark'

@@ -30,6 +30,71 @@ provided for convenience; they are identical:
    :members:
    :undoc-members:
 
+Docstrings
+~~~~~~~~~~
+
+:meth:`RestructuredText.from_docstring <rich_rst.RestructuredText.from_docstring>`
+renders the docstring of a module, class, function, method or property, with
+the signature as a header.  Google-style (``Args:``, ``Returns:``) and
+NumPy-style (``Parameters`` underlined with dashes) sections are converted to
+the same parameter, return and exception sections that Sphinx field lists
+(``:param x:``) produce; ``Note:``, ``Warning:``, ``See Also`` and similar
+sections become admonitions.  :func:`rich_rst.help` prints the result, like the
+builtin :func:`help`:
+
+.. code-block:: python
+
+   import json
+   import rich_rst
+
+   rich_rst.help(json.dumps)
+   rich_rst.help(my_function, docstring_format="numpy", background="light")
+
+Pass ``docstring_format="rst"`` to leave the docstring unconverted, or a string
+instead of an object to render a docstring you already have.
+
+.. autofunction:: rich_rst.help
+
+Problems in the document
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+:meth:`RestructuredText.diagnostics <rich_rst.RestructuredText.diagnostics>`
+returns the problems docutils reports as :class:`~rich_rst.Diagnostic`
+objects.  Printed with Rich, a diagnostic shows the message, its location and
+the offending source line with carets under the problem.  The panels shown
+with ``show_errors=True`` use the same format.
+
+.. code-block:: python
+
+   for problem in RestructuredText(text, filename="README.rst").diagnostics():
+       if problem.level >= 2:  # warnings and errors
+           print(problem)      # README.rst:12: (ERROR/3) Unknown target name: "docs".
+
+.. autoclass:: rich_rst.Diagnostic
+   :members: location
+
+Outline and sections
+~~~~~~~~~~~~~~~~~~~~
+
+:meth:`RestructuredText.outline <rich_rst.RestructuredText.outline>` lists the
+document's section titles as :class:`~rich_rst.Heading` tuples
+``(level, title, line)``.  Pass ``section="Installation"`` to the constructor
+to render a single section (and its subsections).
+
+.. autoclass:: rich_rst.Heading
+
+Light and dark terminals
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The default colours suit a dark terminal.  ``background="light"`` switches to
+colours that are readable on a white background (and to the ``default``
+Pygments theme unless ``code_theme`` is given).  ``background="auto"`` asks the
+terminal for its background colour with :func:`rich_rst.detect_background`;
+the CLI does this by default when it prints to a terminal.  Styles defined in
+your console's theme override both palettes.
+
+.. autofunction:: rich_rst.detect_background
+
 Command-line interface
 ----------------------
 
@@ -42,9 +107,21 @@ Usage
 .. code-block:: text
 
    python -m rich_rst PATH [options]
-   python -m rich_rst - [options]     # read from stdin
+   python -m rich_rst - [options]          # read from stdin
+   python -m rich_rst --pydoc NAME [options]
 
-``PATH`` is required unless you use ``--list-html-themes``.
+``PATH`` is required unless you use ``--pydoc`` or ``--list-html-themes``.
+
+Use ``--check`` as a linter, for example in CI or a pre-commit hook: it prints
+each warning or error with the offending source line and exits with status 1
+if there are any.
+
+.. code-block:: text
+
+   python -m rich_rst README.rst --check
+   python -m rich_rst README.rst --toc
+   python -m rich_rst README.rst --section Installation --pager
+   python -m rich_rst --pydoc json.dumps
 
 Options
 -------
@@ -69,7 +146,23 @@ Options
      - ``max-width`` applied when saving HTML output (default: ``1675px``).
    * - ``-t``, ``--code-theme``
      - Pygments theme used for syntax-highlighted code blocks (default:
-       ``monokai``).
+       ``monokai``, or ``default`` on a light background).
+   * - ``--background``
+     - Terminal background to choose colours for: ``auto``, ``dark`` or
+       ``light``. Defaults to ``auto`` (ask the terminal) when printing to a
+       terminal, and ``dark`` otherwise.
+   * - ``--pydoc NAME``
+     - Show the docstring of a Python object, such as ``json.dumps`` or
+       ``pathlib.Path``, instead of a file. This imports the module.
+   * - ``--check``
+     - Report warnings and errors instead of rendering; exit with status 1 if
+       there are any.
+   * - ``--toc``
+     - Print the outline of section titles and exit.
+   * - ``--section TITLE``
+     - Render only the section with this title (case-insensitive).
+   * - ``-p``, ``--pager``
+     - Show the output in a pager (``$PAGER``, or ``less``).
    * - ``--show-line-numbers``
      - Show line numbers in syntax-highlighted code blocks.
    * - ``-S``, ``--save-html``

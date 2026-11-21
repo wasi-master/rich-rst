@@ -7,6 +7,7 @@ There are a lot of improvements are added by me
 """
 import importlib.metadata
 
+from rich_rst._diagnostics import Diagnostic
 from rich_rst._directives import (  # noqa: F401
     _AutodocDirective,
     _AvailabilityDirective,
@@ -44,8 +45,10 @@ from rich_rst._directives import (  # noqa: F401
 )
 from rich_rst._document import (  # noqa: F401
     RST,
+    Heading,
     ReStructuredText,
     RestructuredText,
+    help,
     reST,
     reStructuredText,
 )
@@ -65,6 +68,7 @@ from rich_rst._nodes import (  # noqa: F401
     versionmodified,
 )
 from rich_rst._roles import _register_sphinx_roles  # noqa: F401
+from rich_rst._terminal import detect_background
 from rich_rst._utils import (  # noqa: F401
     MLStripper,
     _convert_math_to_unicode,
@@ -73,6 +77,18 @@ from rich_rst._utils import (  # noqa: F401
 )
 from rich_rst._visitor import RSTVisitor
 
-__all__ = ("RST", "RSTVisitor", "ReStructuredText", "RestructuredText", "reStructuredText", "rich_rst")
+# ``help`` is importable as ``rich_rst.help`` but left out of ``__all__`` so a
+# star import does not shadow the builtin.
+__all__ = (
+    "RST",
+    "Diagnostic",
+    "Heading",
+    "RSTVisitor",
+    "ReStructuredText",
+    "RestructuredText",
+    "detect_background",
+    "reStructuredText",
+    "rich_rst",
+)
 __author__ = "Arian Mollik Wasi (aka. Wasi Master)"
 __version__ = importlib.metadata.version(__package__ or __name__)
