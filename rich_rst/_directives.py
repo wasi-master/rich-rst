@@ -8,6 +8,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # Imports from rich_rst._vendor.docutils package for the parsing
 import rich_rst._vendor.docutils.nodes
+import rich_rst._vendor.docutils.parsers.rst.directives.misc
 import rich_rst._vendor.docutils.parsers.rst.directives.tables
 import rich_rst._vendor.docutils.parsers.rst.languages.en
 import rich_rst._vendor.docutils.parsers.rst.roles
@@ -81,6 +82,26 @@ class _SeeAlsoDirective(docutils.parsers.rst.Directive):
         return [node]
 
 
+def _parse_line_numbers(spec: str) -> set:
+    """Parse ``1,3-5`` into ``{1, 3, 4, 5}``; malformed parts are ignored."""
+    numbers: set = set()
+    for part in spec.split(','):
+        part = part.strip()
+        if not part:
+            continue
+        try:
+            if '-' in part:
+                start_s, end_s = part.split('-', 1)
+                start, end = int(start_s), int(end_s)
+                if start <= end:
+                    numbers.update(range(start, end + 1))
+            else:
+                numbers.add(int(part))
+        except ValueError:
+            continue
+    return numbers
+
+
 class _CodeBlockDirective(docutils.parsers.rst.Directive):
     """Handles ``.. code-block::``, ``.. sourcecode::``, ``.. code::``."""
 
@@ -150,31 +171,9 @@ class _CodeBlockDirective(docutils.parsers.rst.Directive):
             except (TypeError, ValueError):
                 pass
         # Parse emphasize-lines option into a set of integers for Syntax.highlight_lines
-        emphasize = self.options.get('emphasize-lines')
-        if emphasize:
-            highlight_lines: set[int] = set()
-            for part in emphasize.split(','):
-                part = part.strip()
-                if not part:
-                    continue
-                if '-' in part:
-                    try:
-                        start_s, end_s = part.split('-', 1)
-                        start = int(start_s)
-                        end = int(end_s)
-                        if start <= end:
-                            highlight_lines.update(range(start, end + 1))
-                    except ValueError:
-                        # ignore malformed ranges
-                        continue
-                else:
-                    try:
-                        highlight_lines.add(int(part))
-                    except ValueError:
-                        # ignore malformed numbers
-                        continue
-            if highlight_lines:
-                node['highlight_lines'] = highlight_lines
+        highlight_lines = _parse_line_numbers(self.options.get('emphasize-lines') or '')
+        if highlight_lines:
+            node['highlight_lines'] = highlight_lines
         return [node]
 
 
@@ -293,6 +292,26 @@ class _CurrentModuleDirective(docutils.parsers.rst.Directive):
         return []
 
 
+class _TodoDirective(docutils.parsers.rst.Directive):
+    """Handles ``.. todo::`` (sphinx.ext.todo) as an admonition titled "Todo"."""
+
+    required_arguments = 0
+    optional_arguments = 0
+    final_argument_whitespace = False
+    has_content = True
+    option_spec = {  # type: ignore[assignment]
+        'class': docutils.parsers.rst.directives.class_option,
+        'name': docutils.parsers.rst.directives.unchanged,
+    }
+
+    def run(self) -> List[docutils.nodes.Node]:
+        node = docutils.nodes.admonition(classes=['admonition-todo', *self.options.get('class', [])])
+        node += docutils.nodes.title('', 'Todo')
+        if self.content:
+            self.state.nested_parse(self.content, self.content_offset, node)
+        return [node]
+
+
 class _OnlyDirective(docutils.parsers.rst.Directive):
     """Handles ``.. only::`` — always renders content."""
 
@@ -370,6 +389,9 @@ class _ToctreeDirective(docutils.parsers.rst.Directive):
     }
 
     def run(self) -> List[docutils.nodes.Node]:
+        if 'hidden' in self.options:
+            # A hidden toctree only builds the navigation tree; nothing shows.
+            return []
         caption = self.options.get('caption', 'Contents')
         maxdepth = self.options.get('maxdepth', 0)
         entries = [
@@ -394,31 +416,121 @@ def _file_access_enabled(directive: docutils.parsers.rst.Directive) -> bool:
     return bool(getattr(directive.state.document.settings, 'file_insertion_enabled', False))
 
 
+def _source_dir(source_file: Optional[str]) -> str:
+    if source_file and source_file not in ('<string>', '<stdin>', '<rst-document>'):
+        return os.path.dirname(os.path.abspath(source_file))
+    return os.getcwd()
+
+
 def _resolve_confined_path(directive: docutils.parsers.rst.Directive, rel_path: str) -> Optional[str]:
-    """Resolve *rel_path* against the source document's directory.
+    """Resolve *rel_path* against the directory of the file the directive is in.
 
     Returns ``None`` when the resolved path (after following symlinks) falls
-    outside that directory.  In-memory markup resolves against the current
-    working directory.
+    outside the *root* document's directory.  Using the root rather than the
+    current file lets a nested include refer to ``../sibling.rst`` while still
+    keeping every read inside the document tree.  In-memory markup resolves
+    against the current working directory.
     """
-    source_file = directive.state_machine.get_source(directive.lineno)
-    if source_file and source_file not in ('<string>', '<stdin>', '<rst-document>'):
-        base_dir = os.path.dirname(os.path.abspath(source_file))
-    else:
-        base_dir = os.getcwd()
-
-    base_dir = os.path.realpath(base_dir)
-    abs_path = os.path.realpath(os.path.join(base_dir, rel_path))
+    current_dir = _source_dir(directive.state_machine.get_source(directive.lineno))
+    root_source = directive.state.document.get('source') or getattr(
+        directive.state.document.settings, '_source', None
+    )
+    root_dir = os.path.realpath(_source_dir(root_source))
+    abs_path = os.path.realpath(os.path.join(current_dir, rel_path))
 
     try:
-        common = os.path.commonpath([abs_path, base_dir])
+        common = os.path.commonpath([abs_path, root_dir])
     except ValueError:
         # commonpath raises ValueError on Windows when paths are on
         # different drives — treat that as a traversal attempt.
         return None
-    if common != base_dir:
+    if common != root_dir:
         return None
     return abs_path
+
+
+def _select_lines(content: str, spec: str) -> str:
+    """Apply a Sphinx ``:lines:`` spec such as ``1-5,8,10-``."""
+    all_lines = content.splitlines(keepends=True)
+    selected: List[str] = []
+    for part in spec.split(','):
+        part = part.strip()
+        if not part:
+            continue
+        if '-' in part:
+            start_s, end_s = part.split('-', 1)
+            start = int(start_s) if start_s.strip() else 1
+            end = int(end_s) if end_s.strip() else len(all_lines)
+            selected.extend(all_lines[start - 1:end])
+        else:
+            selected.append(all_lines[int(part) - 1])
+    return ''.join(selected)
+
+
+def _find_pyobject(content: str, dotted_name: str) -> Optional[Tuple[int, int]]:
+    """Return the 1-based (first, last) lines of a class/function by dotted name."""
+    import ast
+
+    try:
+        tree = ast.parse(content)
+    except SyntaxError:
+        return None
+    body: List[ast.stmt] = tree.body
+    found: Optional[ast.stmt] = None
+    for name in dotted_name.split('.'):
+        found = next(
+            (
+                node for node in body
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == name
+            ),
+            None,
+        )
+        if found is None:
+            return None
+        body = found.body
+    assert found is not None
+    first = min([found.lineno] + [d.lineno for d in getattr(found, 'decorator_list', [])])
+    return first, getattr(found, 'end_lineno', None) or found.lineno
+
+
+def _slice_between(content: str, options: Dict[str, Any]) -> Tuple[str, int]:
+    """Apply start/end markers; return the text and its first line number (1-based)."""
+    lines = content.splitlines(keepends=True)
+    first = 0
+    for option, inclusive in (('start-at', True), ('start-after', False)):
+        marker = options.get(option)
+        if marker:
+            for index, line in enumerate(lines):
+                if marker in line:
+                    first = index if inclusive else index + 1
+                    break
+            else:
+                raise ValueError(f"{option} text {marker!r} not found")
+            break
+    last = len(lines)
+    for option, inclusive in (('end-at', True), ('end-before', False)):
+        marker = options.get(option)
+        if marker:
+            for index in range(first, len(lines)):
+                if marker in lines[index]:
+                    last = index + 1 if inclusive else index
+                    break
+            else:
+                raise ValueError(f"{option} text {marker!r} not found")
+            break
+    return ''.join(lines[first:last]), first + 1
+
+
+def _dedent(content: str, amount: Optional[str]) -> str:
+    if amount is None:
+        return content
+    lines = content.splitlines(keepends=True)
+    if amount.strip() == '':
+        import textwrap
+
+        return textwrap.dedent(content)
+    width = int(amount)
+    return ''.join(line[width:] if line[:width].strip() == '' else line.lstrip() for line in lines)
 
 
 def _file_access_warning(text: str) -> docutils.nodes.warning:
@@ -455,6 +567,11 @@ class _LiteralIncludeDirective(docutils.parsers.rst.Directive):
         'append': docutils.parsers.rst.directives.unchanged,
         'force': docutils.parsers.rst.directives.flag,
         'diff': docutils.parsers.rst.directives.unchanged,
+        'pyobject': docutils.parsers.rst.directives.unchanged,
+        'emphasize-lines': docutils.parsers.rst.directives.unchanged,
+        'lineno-start': docutils.parsers.rst.directives.nonnegative_int,
+        'lineno-match': docutils.parsers.rst.directives.flag,
+        'class': docutils.parsers.rst.directives.unchanged,
     }
 
     def run(self) -> List[docutils.nodes.Node]:
@@ -476,34 +593,96 @@ class _LiteralIncludeDirective(docutils.parsers.rst.Directive):
 
         language = self.options.get('language', '')
         encoding = self.options.get('encoding', 'utf-8')
-        lines_opt = self.options.get('lines', '')
-        linenos = 'linenos' in self.options
+        linenos = 'linenos' in self.options or 'lineno-start' in self.options
 
         try:
             with open(abs_path, encoding=encoding) as fh:
                 content = fh.read()
+            if 'tab-width' in self.options:
+                content = content.expandtabs(self.options['tab-width'])
 
-            # Apply the ``lines`` option if provided (e.g., "1-5,8,10-20").
-            if lines_opt:
-                all_lines = content.splitlines(keepends=True)
-                selected = []
-                for part in lines_opt.split(','):
-                    part = part.strip()
-                    if '-' in part:
-                        start_s, end_s = part.split('-', 1)
-                        selected.extend(all_lines[int(start_s) - 1 : int(end_s)])
-                    elif part:
-                        selected.append(all_lines[int(part) - 1])
-                content = ''.join(selected)
+            first_line = 1
+            if self.options.get('pyobject'):
+                span = _find_pyobject(content, self.options['pyobject'])
+                if span is None:
+                    raise ValueError(f"Object named {self.options['pyobject']!r} not found")
+                first_line = span[0]
+                content = ''.join(content.splitlines(keepends=True)[span[0] - 1:span[1]])
+            if self.options.get('lines'):
+                spec = self.options['lines']
+                content = _select_lines(content, spec)
+                head = spec.split(',')[0].split('-')[0].strip()
+                if head.isdigit():
+                    first_line += int(head) - 1
+            content, offset = _slice_between(content, self.options)
+            first_line += offset - 1
+            content = _dedent(content, self.options.get('dedent'))
+            if self.options.get('prepend'):
+                content = self.options['prepend'] + '\n' + content
+            if self.options.get('append'):
+                content = content.rstrip('\n') + '\n' + self.options['append']
+            # The file's final newline is not a line of code.
+            if content.endswith('\n'):
+                content = content[:-1]
 
             node['content'] = content
             node['language'] = language
             node['linenos'] = linenos
-        except (OSError, ValueError, IndexError):
+            if 'lineno-start' in self.options:
+                node['start_line'] = self.options['lineno-start']
+            elif 'lineno-match' in self.options:
+                node['start_line'] = first_line
+                node['linenos'] = True
+            if self.options.get('caption'):
+                node['caption'] = self.options['caption']
+            highlight = _parse_line_numbers(self.options.get('emphasize-lines', ''))
+            if highlight:
+                node['highlight_lines'] = highlight
+        except OSError:
             # File not found or unreadable — fall back to placeholder rendering.
             pass
+        except (ValueError, IndexError, UnicodeDecodeError) as exc:
+            # The file was read but an option did not apply (marker or object
+            # not found, bad line range...): say so rather than show a stub.
+            return [_file_access_warning(f"Could not include {rel_path!r}: {exc}")]
 
         return [node]
+
+
+def _external_source_blocked(directive: docutils.parsers.rst.Directive) -> Optional[docutils.nodes.warning]:
+    """Apply the include confinement rules to ``:file:`` and ``:url:`` options.
+
+    docutils' own ``raw`` and ``csv-table`` read any path the process can
+    open, and fetch ``:url:`` over the network.  With ``allow_file_access``
+    they now follow the same rule as ``include``: files must be inside the
+    document's directory, and URLs are never fetched.
+    """
+    if 'url' in directive.options:
+        return _file_access_warning(
+            f"Fetching URLs is not supported; not reading {directive.options['url']!r}"
+        )
+    if 'file' in directive.options and _file_access_enabled(directive):
+        if _resolve_confined_path(directive, directive.options['file']) is None:
+            return _file_access_warning(
+                f"Rejected {directive.name} path outside source directory: {directive.options['file']!r}"
+            )
+    return None
+
+
+class _ConfinedRawDirective(docutils.parsers.rst.directives.misc.Raw):
+    """``.. raw::`` with ``:file:`` confined to the document tree and no ``:url:``."""
+
+    def run(self) -> List[docutils.nodes.Node]:
+        blocked = _external_source_blocked(self)
+        return [blocked] if blocked is not None else super().run()
+
+
+class _ConfinedCSVTableDirective(docutils.parsers.rst.directives.tables.CSVTable):
+    """``.. csv-table::`` with ``:file:`` confined to the document tree and no ``:url:``."""
+
+    def run(self) -> List[docutils.nodes.Node]:
+        blocked = _external_source_blocked(self)
+        return [blocked] if blocked is not None else super().run()
 
 
 class _ProductionListDirective(docutils.parsers.rst.Directive):
@@ -527,24 +706,16 @@ class _ProductionListDirective(docutils.parsers.rst.Directive):
         return [node]
 
 
-class _IncludeDirective(docutils.parsers.rst.Directive):
-    """Handles ``.. include::`` — reads an external RST file and inlines it.
+class _IncludeDirective(docutils.parsers.rst.directives.misc.Include):
+    """Handles ``.. include::`` with file-access checks.
 
-    Paths are resolved relative to the source document, and paths outside the
-    source directory (including via symlinks) are rejected.  If file access is
-    disabled or the file cannot be read, the directive emits a warning
-    admonition instead of raising an error.
+    Paths are resolved relative to the including file, and paths outside the
+    root document's directory (including via symlinks) are rejected.  If file
+    access is disabled the directive emits a warning admonition instead of
+    reading anything.  Everything else (section titles in the included file,
+    ``:literal:``, ``:code:``, ``:start-after:``, recursion protection) is
+    docutils' own ``include``.
     """
-
-    required_arguments = 1
-    optional_arguments = 0
-    final_argument_whitespace = False
-    has_content = False
-    option_spec = {  # type: ignore[assignment]
-        'encoding': docutils.parsers.rst.directives.unchanged,
-        'start-line': docutils.parsers.rst.directives.nonnegative_int,
-        'end-line': docutils.parsers.rst.directives.nonnegative_int,
-    }
 
     def run(self) -> List[docutils.nodes.Node]:
         rel_path = self.arguments[0]
@@ -552,40 +723,22 @@ class _IncludeDirective(docutils.parsers.rst.Directive):
             return [_file_access_warning(
                 f"File access is disabled; not including {rel_path!r} (see allow_file_access)"
             )]
+        if rel_path.startswith('<') and rel_path.endswith('>'):
+            # docutils' standard include files (``<isonum.txt>``) are not vendored.
+            return [_file_access_warning(f"Standard include files are not available: {rel_path!r}")]
 
         abs_path = _resolve_confined_path(self, rel_path)
         if abs_path is None:
             return [_file_access_warning(
                 f"Rejected include path outside source directory: {rel_path!r}"
             )]
-
-        encoding = self.options.get('encoding', 'utf-8')
-        start_line = self.options.get('start-line', None)
-        end_line = self.options.get('end-line', None)
-
+        encoding = self.options.get('encoding', self.state.document.settings.input_encoding or 'utf-8')
         try:
             with open(abs_path, encoding=encoding) as fh:
-                content = fh.read()
-
-            if start_line is not None or end_line is not None:
-                lines = content.splitlines()
-                content = '\n'.join(lines[start_line or 0:end_line])
-
-            # Parse the included RST content as a nested document.
-            import rich_rst._vendor.docutils.statemachine as _sm
-            content_lines = _sm.StringList(
-                content.splitlines(), source=abs_path
-            )
-            container = docutils.nodes.container()
-            self.state.nested_parse(content_lines, 0, container)
-            return container.children
-
-        except (OSError, UnicodeDecodeError):
-            stub = docutils.nodes.warning()
-            stub += docutils.nodes.paragraph(
-                text=f"Could not include file: {rel_path!r}"
-            )
-            return [stub]
+                fh.read(1)
+        except (OSError, UnicodeDecodeError, LookupError):
+            return [_file_access_warning(f"Could not include file: {rel_path!r}")]
+        return super().run()
 
 
 class _GlossaryDirective(docutils.parsers.rst.Directive):
@@ -1094,6 +1247,19 @@ class _FlatTableBuilder:
         return cspan, rspan, list(cell_item.children)
 
 
+def _register_core_directives() -> None:
+    """Register the directives rich-rst always uses, whatever ``sphinx_compat`` is.
+
+    ``include``, ``raw`` and ``csv-table`` carry the file-access guard, so they
+    must replace docutils' versions in every render, not only in Sphinx mode.
+    """
+    register = docutils.parsers.rst.directives.register_directive
+    register('parsed-literal', _ParsedLiteralDirective)
+    register('include', _IncludeDirective)
+    register('raw', _ConfinedRawDirective)
+    register('csv-table', _ConfinedCSVTableDirective)
+
+
 _sphinx_directives_registered = False
 # This lock serialises one-time directive and role registration within a
 # single Python process.  Each worker process in a multi-process build gets
@@ -1137,8 +1303,12 @@ def _register_sphinx_directives() -> None:
         docutils.parsers.rst.directives.register_directive('highlights', _Highlights)
         docutils.parsers.rst.directives.register_directive('pull-quote', _PullQuote)
         # silent no-op
-        for name in ('index', 'tabularcolumns'):
+        for name in ('index', 'tabularcolumns', 'sectionauthor', 'moduleauthor', 'codeauthor', 'todolist'):
             docutils.parsers.rst.directives.register_directive(name, _SilentDirective)
+        docutils.parsers.rst.directives.register_directive('todo', _TodoDirective)
+        # ``ifconfig`` (sphinx.ext.ifconfig): the condition cannot be evaluated
+        # here, so the content is shown, as with ``only``.
+        docutils.parsers.rst.directives.register_directive('ifconfig', _OnlyDirective)
         # current module
         for name in ('currentmodule', 'py:currentmodule'):
             docutils.parsers.rst.directives.register_directive(name, _CurrentModuleDirective)
@@ -1164,8 +1334,8 @@ def _register_sphinx_directives() -> None:
         docutils.parsers.rst.directives.register_directive('soft-deprecated', _SoftDeprecatedDirective)
         # impl-detail
         docutils.parsers.rst.directives.register_directive('impl-detail', _ImplDetailDirective)
-        # include (safe custom implementation with path-traversal guard)
-        docutils.parsers.rst.directives.register_directive('include', _IncludeDirective)
+        # ``include`` is registered for every render (see RestructuredText),
+        # not only in Sphinx mode, so its path guard always applies.
         # ``class`` and ``role`` are core docutils directives and are left alone:
         # replacing them with no-ops broke ``.. role::`` custom roles.
         # Python domain object descriptions

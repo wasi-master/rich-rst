@@ -635,8 +635,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
         Each child gets its own sub-visitor so separate blocks never merge into
         one Text.  Trailing blank lines are trimmed from each block, and a blank
-        line is kept before a paragraph that follows another block (as in the
-        source); blocks introduced by a paragraph stay attached to it.
+        line is kept before a paragraph or block quote that follows another
+        block (as in the source); other blocks introduced by a paragraph stay
+        attached to it.
         Returns ``None`` when nothing visible was produced.
         """
         parts: List[Any] = []
@@ -654,7 +655,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 # as blocks in a Group each must finish its own line.
                 if isinstance(renderable, Text):
                     renderable.end = "\n"
-            if previous is not None and isinstance(child, docutils.nodes.paragraph):
+            if previous is not None and isinstance(child, (docutils.nodes.paragraph, docutils.nodes.block_quote)):
                 parts.append(Text(""))
             parts.extend(rendered)
             previous = child
@@ -1681,6 +1682,16 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
     def depart_toctree_stub(self, node) -> None:
         pass
 
+    @staticmethod
+    def _lexer_for_filename(filename: str) -> Optional[str]:
+        """Pick a Pygments lexer from the file name (``.rs`` → rust), if any."""
+        from pygments.lexers import get_lexer_for_filename
+
+        try:
+            return get_lexer_for_filename(filename).aliases[0]
+        except (ClassNotFound, IndexError):
+            return None
+
     def visit_literalinclude_stub(self, node) -> None:
         style = self._get_style("restructuredtext.literalinclude", default="grey58")
         filename = node.get('filename', '<unknown file>')
@@ -1689,12 +1700,24 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if content is not None:
             # File was successfully read by the directive — render as a syntax-
             # highlighted code block with the filename as the panel title.
-            language = node.get('language') or self.default_lexer
-            linenos = node.get('linenos', self.show_line_numbers)
+            language = node.get('language') or self._lexer_for_filename(filename) or self.default_lexer
+            highlight = node.get('highlight_lines')
+            linenos = bool(node.get('linenos') or highlight or self.show_line_numbers)
+            start_line = int(node.get('start_line', 1))
             self.renderables.append(
                 Panel(
-                    Syntax(content, language, theme=self._syntax_theme, line_numbers=linenos, word_wrap=True),
+                    Syntax(
+                        content,
+                        language,
+                        theme=self._syntax_theme,
+                        line_numbers=linenos,
+                        start_line=start_line,
+                        # Relative to the included lines, as in Sphinx.
+                        highlight_lines={line + start_line - 1 for line in highlight} if highlight else None,
+                        word_wrap=True,
+                    ),
                     title=filename,
+                    subtitle=node.get('caption'),
                     border_style=style,
                     box=box.SQUARE,
                 )
@@ -2071,7 +2094,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         self.renderables.append(
             Panel(
                 Syntax(
-                    node.astext(),
+                    # Trailing newlines (e.g. from an included file) are not code lines.
+                    node.astext().rstrip("\n"),
                     lexer,
                     theme=self._syntax_theme,
                     line_numbers=show_linenos,
@@ -2552,7 +2576,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
     def visit_raw(self, node) -> None:
         style = self._get_style("restructuredtext.literal_block_border", default="grey58")
         lexer, _ = self._find_lexer(node)
-        text = node.astext()
+        text = node.astext().rstrip("\n")
         title = "stripped raw html" if lexer == "html" else ("raw " + lexer if lexer is not None else "raw")
 
         if lexer == "html":

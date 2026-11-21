@@ -38,6 +38,15 @@ def _register_sphinx_roles() -> None:
                 if potential_display:
                     display_text = potential_display
 
+            elif display_text.startswith('!'):
+                # ``!target``: Sphinx suppresses the link, the text stays.
+                display_text = display_text[1:]
+            elif display_text.startswith('~'):
+                # ``~pkg.mod.name``: Sphinx shows only the last component.
+                display_text = display_text[1:].rsplit('.', 1)[-1]
+            elif display_text.startswith('.') and name not in ('ref', 'doc', 'term', 'any', 'numref', 'download'):
+                # ``.name``: a relative lookup; the leading dot is not shown.
+                display_text = display_text[1:]
             node = docutils.nodes.literal(rawtext, display_text)
             return [node], []
 

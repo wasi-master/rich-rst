@@ -317,3 +317,107 @@ def test_math_environments_and_escapes():
     assert 'a = b' in out and 'c = d' in out
     assert 'begin' not in out and '&' not in out
     assert '50%' in out
+
+
+# ── round 3 ────────────────────────────────────────────────────────────────
+
+
+def _file_doc(tmp_path, markup, **kwargs):
+    doc = tmp_path / 'docs' / 'index.rst'
+    return _text(markup, width=80, allow_file_access=True, filename=str(doc), **kwargs)
+
+
+def _docs_tree(tmp_path):
+    docs = tmp_path / 'docs'
+    (docs / 'sub').mkdir(parents=True)
+    (docs / 'inc.rst').write_text('Inc para.\n\nInc Title\n---------\n\nafter title\n')
+    (docs / 'sub' / 'nested.rst').write_text('.. include:: ../inc.rst\n')
+    (docs / 'code.py').write_text(
+        'def foo():\n    return 1\n\n\nclass Bar:\n    def m(self):\n        return "M"\n\n# START\nx = 1\n# END\n'
+    )
+    (docs / 't.csv').write_text('a,b\n1,2\n')
+    (tmp_path / 'secret.txt').write_text('CANARY-SECRET\n')
+    return docs
+
+
+def test_csv_and_raw_file_are_confined(tmp_path):
+    _docs_tree(tmp_path)
+    secret = tmp_path / 'secret.txt'
+    markup = f'.. csv-table::\n   :file: {secret}\n\n.. raw:: text\n   :file: ../secret.txt\n'
+    out = _file_doc(tmp_path, markup)
+    assert 'CANARY' not in out
+    assert 'Rejected csv-table path' in out
+    assert 'Rejected raw path' in out
+    assert '1' in _file_doc(tmp_path, '.. csv-table::\n   :file: t.csv\n')
+
+
+def test_url_options_are_refused(tmp_path):
+    _docs_tree(tmp_path)
+    out = _file_doc(tmp_path, '.. raw:: html\n   :url: http://127.0.0.1:9/x\n')
+    assert 'Fetching URLs is not supported' in out
+
+
+def test_include_guarded_without_sphinx_compat(tmp_path):
+    _docs_tree(tmp_path)
+    out = _file_doc(tmp_path, '.. include:: ../secret.txt\n', sphinx_compat=False)
+    assert 'CANARY' not in out
+
+
+def test_include_keeps_sections_and_supports_options(tmp_path):
+    _docs_tree(tmp_path)
+    out = _file_doc(
+        tmp_path,
+        '.. include:: inc.rst\n\n'
+        '.. include:: code.py\n   :code: python\n   :start-after: # START\n   :end-before: # END\n\n'
+        '.. include:: code.py\n   :literal:\n\n'
+        '.. include:: sub/nested.rst\n',
+    )
+    assert 'Inc Title' in out
+    assert 'x = 1' in out and '# START' in out  # code slice and literal include
+    assert out.count('Inc para.') == 2  # nested include may reach a sibling inside the tree
+    assert 'Rejected' not in out
+
+
+def test_literalinclude_options(tmp_path):
+    _docs_tree(tmp_path)
+    out = _file_doc(
+        tmp_path,
+        '.. literalinclude:: code.py\n   :pyobject: Bar.m\n\n'
+        '.. literalinclude:: code.py\n   :start-after: # START\n   :end-before: # END\n'
+        '   :emphasize-lines: 1\n   :caption: The cap\n',
+    )
+    assert 'return "M"' in out and 'def foo' not in out
+    assert '❱ 1 x = 1' in out
+    assert 'The cap' in out
+
+
+def test_code_panels_have_no_trailing_blank_row(tmp_path):
+    _docs_tree(tmp_path)
+    out = _file_doc(tmp_path, '.. literalinclude:: code.py\n   :lines: 1-2\n')
+    rows = [line for line in out.splitlines() if line.startswith('│')]
+    assert rows[-1].strip('│ ') == 'return 1'
+
+
+def test_sphinx_role_prefixes():
+    out = _text(':func:`~pkg.mod.name` :func:`!plain` :meth:`~.short` :meth:`.rel`')
+    assert out.split() == ['name', 'plain', 'short', 'rel']
+
+
+def test_hidden_toctree_renders_nothing():
+    assert _text('.. toctree::\n   :hidden:\n\n   page\n\nafter\n').strip() == 'after'
+
+
+def test_todo_and_ifconfig():
+    out = _text('.. todo:: fix me\n\n.. ifconfig:: x\n\n   shown\n')
+    assert 'Todo' in out and 'fix me' in out
+    assert 'shown' in out and '.. ifconfig' not in out
+
+
+def test_raw_html_script_contents_are_dropped():
+    out = _text('.. raw:: html\n\n   <script>alert(1)</script><p>kept</p>\n')
+    assert 'alert' not in out and 'kept' in out
+
+
+def test_block_quote_in_list_item_is_separated():
+    out = _text('- item\n\n    quote\n')
+    assert 'item\n\n   ▌ quote' in out

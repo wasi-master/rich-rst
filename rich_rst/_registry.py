@@ -34,7 +34,13 @@ def _registries() -> List[Dict[str, Any]]:
     return registries
 
 
-# Registry contents before rich-rst registered anything.
+# The always-on directives are part of the baseline, so a
+# ``sphinx_compat=False`` render keeps them (they carry the file-access guard).
+from rich_rst._directives import _register_core_directives  # noqa: E402
+
+_register_core_directives()
+
+# Registry contents before the Sphinx-compatibility registration.
 _pristine: List[Dict[str, Any]] = [dict(registry) for registry in _registries()]
 # For each registry, the keys rich-rst's Sphinx registration added or changed,
 # mapped to the value they had before (or _MISSING).

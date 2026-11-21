@@ -17,7 +17,6 @@ from rich.text import Text
 # Imports from rich_rst._vendor.docutils package for the parsing
 import rich_rst._vendor.docutils.core
 import rich_rst._vendor.docutils.parsers.rst.directives  # noqa: F401
-from rich_rst._directives import _ParsedLiteralDirective
 from rich_rst._registry import parse_scope
 from rich_rst._utils import _validate_default_lexer_name
 from rich_rst._vendor import docutils
@@ -228,7 +227,6 @@ class RestructuredText(JupyterMixin):
     def _build(self, console: Console) -> List[Any]:
         """Parse the markup and return the renderables that make up the document."""
         output: List[Any] = []
-        docutils.parsers.rst.directives.register_directive('parsed-literal', _ParsedLiteralDirective)
 
         # Use the full docutils publish pipeline so that all standard transforms
         # (substitution resolution, hyperlink resolution, footnote numbering,

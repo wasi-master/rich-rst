@@ -34,6 +34,16 @@
 - In compact admonition style, an admonition whose body starts with a list or table puts its label on its own line instead of running into the first item.
 - Keep line breaks in the docinfo `:Address:` field.
 - Math: drop `\begin{...}`/`\end{...}` and `&` alignment marks, turn `\\` row breaks into new lines, and render escaped characters such as `\%` and `\&`.
+- Security: with `allow_file_access=True`, `csv-table` and `raw` read any file the process could open through `:file:` (for example `/etc/passwd`) and fetched `:url:` over the network. `:file:` now follows the same rule as `include` (inside the document's directory, symlinks resolved), and `:url:` is refused.
+- Security: with `sphinx_compat=False`, `include` fell back to docutils' unguarded version, which reads paths outside the document's directory. The guarded `include` is now used in every render.
+- `include` is now docutils' own directive behind the same checks, so section titles in included files are rendered (they were dropped), and `:literal:`, `:code:`, `:start-after:`, `:end-before:`, `:number-lines:` and `:tab-width:` work. Circular includes are reported instead of recursing. A nested include may reach files elsewhere inside the root document's directory.
+- `literalinclude` supports `:pyobject:`, `:start-after:`/`:end-before:`, `:start-at:`/`:end-at:`, `:dedent:`, `:prepend:`/`:append:`, `:emphasize-lines:`, `:lineno-start:`, `:lineno-match:` and `:caption:`, and picks the lexer from the file name when `:language:` is not given.
+- Code, literal and raw panels no longer end with a blank row when the content ends with a newline.
+- Sphinx cross-reference roles honour `~` (show the last name only), `!` (no link) and a leading `.`.
+- `.. toctree:: :hidden:` renders nothing.
+- Support `.. todo::` (as a "Todo" admonition) and `.. ifconfig::` (content shown); `sectionauthor`, `moduleauthor`, `codeauthor` and `todolist` are accepted silently.
+- `<script>` and `<style>` contents are dropped when raw HTML is stripped.
+- A block quote inside a list item, definition or quote gets a blank line before it.
 
 ### [0.1.0]
 

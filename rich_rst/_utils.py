@@ -3,7 +3,7 @@ import functools
 import re
 from html.parser import HTMLParser
 from io import StringIO
-from typing import Optional
+from typing import Any, Optional
 
 # Imports from the rich package for the printing
 from pygments.lexers import get_lexer_by_name
@@ -40,9 +40,20 @@ class MLStripper(HTMLParser):
         self.reset()
         self.convert_charrefs = True
         self.text = StringIO()
+        # Depth inside <script>/<style>: their contents are code, not text.
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: Any) -> None:
+        if tag in ("script", "style"):
+            self._skip_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style") and self._skip_depth:
+            self._skip_depth -= 1
 
     def handle_data(self, d: str) -> None:
-        self.text.write(d)
+        if not self._skip_depth:
+            self.text.write(d)
 
     def get_data(self) -> str:
         return self.text.getvalue()

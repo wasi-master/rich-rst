@@ -85,7 +85,7 @@ print(RestructuredText(document))
 
 The main constructor options are `code_theme`, `show_line_numbers`, `show_errors`, `guess_lexer`, `default_lexer`, `sphinx_compat`, `admonition_style`, and `allow_file_access`.
 
-Directives that read other files (`include`, `literalinclude`, and `raw`/`csv-table` with `:file:` or `:url:`) are disabled by default. Pass `allow_file_access=True` to enable them, but only for markup you trust.
+Directives that read other files (`include`, `literalinclude`, and `raw`/`csv-table` with `:file:`) are disabled by default. Pass `allow_file_access=True` to enable them, but only for markup you trust. Even then, files must be inside the document's directory, and `:url:` options are never fetched.
 
 ## Command Line Interface
 

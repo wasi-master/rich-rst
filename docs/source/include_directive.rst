@@ -37,7 +37,8 @@ written directly in the parent document.
 Path Resolution
 ---------------
 
-Paths are resolved relative to the **source document's directory**:
+Paths are resolved relative to the file that contains the directive, so an
+included file can include its own neighbours:
 
 .. code-block:: rst
 
@@ -52,8 +53,10 @@ Security: Path-Traversal Protection
 -------------------------------------
 
 The ``.. include::`` directive rejects paths that would escape outside the
-source document's directory.  For example, the following directive will produce
-a warning admonition instead of including the file:
+root document's directory.  A nested include may refer to ``../other.rst``
+as long as that file is still inside the root document's directory.  For
+example, the following directive will produce a warning admonition instead of
+including the file:
 
 .. code-block:: rst
 
@@ -61,7 +64,10 @@ a warning admonition instead of including the file:
 
 Symlinks are resolved before the check, so a link inside the source directory
 that points outside it is rejected too.  ``.. literalinclude::`` applies the
-same rule.
+same rule, and so do the ``:file:`` options of ``.. raw::`` and
+``.. csv-table::``.  Their ``:url:`` options are refused: rich-rst never
+fetches documents over the network.  The guard applies whether or not
+``sphinx_compat`` is enabled.
 
 The warning message will be rendered in place of the included content, making
 security issues visible during rendering.
@@ -109,6 +115,20 @@ Combining ``start-line`` and ``end-line`` selects a slice of the file:
    .. include:: reference.rst
       :start-line: 5
       :end-line: 15
+
+The other standard docutils options work too: ``start-after`` and
+``end-before`` (cut at the first occurrence of a text), ``literal`` (show the
+file as a literal block), ``code`` (show it as a highlighted code block in the
+given language), ``number-lines`` and ``tab-width``.
+
+.. code-block:: rst
+
+   .. include:: example.py
+      :code: python
+      :start-after: # BEGIN EXAMPLE
+      :end-before: # END EXAMPLE
+
+Section titles in the included file are rendered as headings.
 
 Error Handling
 --------------
