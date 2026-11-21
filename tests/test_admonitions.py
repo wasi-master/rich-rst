@@ -723,7 +723,7 @@ def test_compact_note_with_only_a_code_block(render_text):
     the prefix is emitted on its own line above the body."""
     rst = ".. note::\n\n   .. code-block:: python\n\n      print('hi')\n"
     out = render_text(rst, admonition_style='compact')
-    assert 'Note: ' in out
+    assert 'Note:\n' in out
     assert 'print' in out and 'hi' in out
 
 

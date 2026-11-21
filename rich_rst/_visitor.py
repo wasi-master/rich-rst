@@ -748,6 +748,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             self.renderables.append(merged)
             self.renderables.extend(body[1:])
         else:
+            # Lists, tables, code...: the prefix gets its own line.
+            prefix.rstrip()
+            prefix.end = "\n"
             self.renderables.append(prefix)
             self.renderables.extend(body)
 
@@ -1808,7 +1811,19 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         self._render_inline_with_explanation(node, "restructuredtext.acronym")
 
     def visit_image(self, node) -> None:
-        self.renderables.append(self._make_image_text(node))
+        image_text = self._make_image_text(node)
+        if isinstance(node.parent, (docutils.nodes.TextElement, docutils.nodes.Inline)):
+            # Inline image (e.g. a substitution): part of the paragraph.
+            if self.renderables and isinstance(self.renderables[-1], Text):
+                self.renderables[-1].append_text(image_text)
+            else:
+                image_text.end = ""
+                self.renderables.append(image_text)
+        else:
+            # Block-level image: its own line, with a blank line after it so
+            # the next paragraph does not run into it.
+            self.renderables.append(image_text)
+            self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def visit_figure(self, node) -> None:
@@ -2043,10 +2058,15 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         # - there are highlighted lines, or
         # - the global `show_line_numbers` is enabled.
         has_highlight = bool(node.get('highlight_lines'))
-        explicit_linenos = bool(node.get('linenos', False))
+        explicit_linenos = bool(node.get('linenos', False) or 'start_line' in node)
         show_linenos = bool(explicit_linenos or has_highlight or self.show_line_numbers)
 
         start_line = int(node.get('start_line', 1))
+        # ``:emphasize-lines:`` counts from the first line of the block (as in
+        # Sphinx), while Syntax numbers lines from ``start_line``.
+        highlight_lines = (
+            {line + start_line - 1 for line in node['highlight_lines']} if has_highlight else None
+        )
 
         self.renderables.append(
             Panel(
@@ -2056,7 +2076,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                     theme=self._syntax_theme,
                     line_numbers=show_linenos,
                     start_line=start_line,
-                    highlight_lines=node.get('highlight_lines'),
+                    highlight_lines=highlight_lines,
                     # Wrap instead of cropping: long lines must stay readable.
                     word_wrap=True,
                 ),
@@ -2176,7 +2196,13 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         raise docutils.nodes.SkipChildren()
 
     def visit_address(self, node) -> None:
-        self._add_to_field_table("Address", self._render_docinfo_value(node))
+        # ``address`` is line-oriented: keep its line breaks unless it has
+        # inline markup to preserve.
+        if any(isinstance(child, docutils.nodes.Inline) for child in node.findall()):
+            value = self._render_docinfo_value(node)
+        else:
+            value = Text(node.astext())
+        self._add_to_field_table("Address", value)
         raise docutils.nodes.SkipChildren()
 
     def visit_contact(self, node) -> None:
@@ -2433,7 +2459,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
     def visit_math(self, node) -> None:
         """Render inline math with Unicode approximations where possible."""
         style = self._get_style("restructuredtext.math", default="italic")
-        converted = _convert_math_to_unicode(node.astext().replace("\n", " "))
+        converted = _convert_math_to_unicode(node.astext()).replace("\n", " ")
         self._append_inline_text(converted, style)
         raise docutils.nodes.SkipChildren()
 
@@ -3176,12 +3202,19 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             show_lines=True,
         )
 
+        extra_header_rows: List[docutils.nodes.Node] = []
         if thead is not None and thead.children:
             header_row = thead.children[0]
+            extra_header_rows = list(thead.children[1:])
             col_idx = 0
             for entry in header_row.children:
                 morecols = entry.get("morecols", 0)
-                rich_table.add_column(entry.astext().replace("\n", " ").strip(), style=cell_style)
+                if any(isinstance(n, docutils.nodes.Inline) for n in entry.findall()):
+                    # Keep inline markup (literals, links...) in header cells.
+                    header: Any = _render_entry_content(entry)
+                else:
+                    header = entry.astext().replace("\n", " ").strip()
+                rich_table.add_column(header, style=cell_style)
                 for _ in range(morecols):
                     rich_table.add_column("", style=cell_style)
                 col_idx += 1 + morecols
@@ -3191,6 +3224,12 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         else:
             for _ in range(num_cols):
                 rich_table.add_column("", style=cell_style)
+
+        # Rich tables have one header row; render any further header rows
+        # (``:header-rows: 2`` and up) as header-styled rows above the body.
+        for index, row in enumerate(extra_header_rows):
+            cells, _ = _build_row_cells(row, set())
+            rich_table.add_row(*cells, style=header_style, end_section=index == len(extra_header_rows) - 1)
 
         rowspan_remaining: Dict[int, int] = {}
         for row in tbody.children:

@@ -243,3 +243,77 @@ def test_cli_file_error_has_no_raw_markup():
     )
     assert 'Error reading file' in result.stdout
     assert '[bold red]' not in result.stdout
+
+
+# ── round 2 ────────────────────────────────────────────────────────────────
+
+
+def test_document_measures_to_its_content():
+    from rich.columns import Columns
+    from rich.table import Table
+
+    console = Console(width=60, file=io.StringIO(), record=True)
+    console.print(Columns([RestructuredText('aa'), RestructuredText('bb')]))
+    assert console.export_text().splitlines()[0].split() == ['aa', 'bb']
+
+    table = Table('a', 'b')
+    table.add_row(RestructuredText('hi'), RestructuredText('- x'))
+    console.print(table)
+    assert max(cell_len(line) for line in console.export_text().splitlines()) < 30
+
+
+def test_all_header_rows_are_rendered():
+    markup = (
+        '.. list-table::\n   :header-rows: 2\n\n'
+        '   * - h1\n     - h2\n   * - sub1\n     - sub2\n   * - b1\n     - b2\n'
+    )
+    out = _text(markup)
+    assert 'sub1' in out and 'b1' in out
+
+
+def test_header_cells_keep_inline_markup():
+    segs = _segments('=====  =====\n``A``  B\n=====  =====\n1      2\n=====  =====\n')
+    assert _style_of(segs, 'A').bgcolor.name == 'grey7'
+
+
+def test_emphasize_lines_are_relative_to_block():
+    out = _text(
+        '.. code-block:: python\n   :lineno-start: 98\n   :emphasize-lines: 1,3\n\n   a\n   b\n   c\n'
+    )
+    lines = [line for line in out.splitlines() if '│' in line]
+    assert '❱  98 a' in lines[0]
+    assert '❱' not in lines[1]
+    assert '❱ 100 c' in lines[2]
+
+
+def test_lineno_start_shows_line_numbers():
+    assert '5 x' in _text('.. code-block:: python\n   :lineno-start: 5\n\n   x\n')
+
+
+def test_byte_order_mark_is_dropped():
+    out = _text('\ufeffTitle\n=====\n\nbody\n')
+    assert '\ufeff' not in out
+
+
+def test_block_image_does_not_run_into_next_paragraph():
+    out = _text('.. image:: c.png\n\nafter\n')
+    assert 'Imageafter' not in out
+    assert 'after' in out
+
+
+def test_compact_admonition_with_list_puts_prefix_on_own_line():
+    out = _text('.. tip::\n\n   - one\n   - two\n', admonition_style='compact')
+    assert out.splitlines()[:3] == ['Tip:', ' • one', ' • two']
+
+
+def test_docinfo_address_keeps_line_breaks():
+    out = _text('Title\n=====\n\n:Address: 123 Main St\n          City\n')
+    assert '123 Main St City' not in out
+    assert any(line.strip('│ ') == 'City' for line in out.splitlines())
+
+
+def test_math_environments_and_escapes():
+    out = _text('.. math::\n\n   \\begin{align} a &= b \\\\ c &= d \\end{align}\n\n:math:`50\\%`\n')
+    assert 'a = b' in out and 'c = d' in out
+    assert 'begin' not in out and '&' not in out
+    assert '50%' in out

@@ -1,12 +1,13 @@
 """The public RestructuredText renderable."""
 import io
 import threading
-from typing import Any, Dict, Iterable, Literal, Optional, Union
+from typing import Any, Dict, Iterable, List, Literal, Optional, Union
 
 # Imports from the rich package for the printing
 from rich import box
 from rich.console import Console, ConsoleOptions, Group, NewLine, RenderResult
 from rich.jupyter import JupyterMixin
+from rich.measure import Measurement
 from rich.panel import Panel
 from rich.segment import Segment
 from rich.syntax import SyntaxTheme
@@ -215,13 +216,26 @@ class RestructuredText(JupyterMixin):
                     segment = Segment(text, segment.style)
             yield segment
 
+    def __rich_measure__(self, console: Console, options: ConsoleOptions) -> Measurement:
+        # Without this Rich assumes the document needs the full width, so a
+        # short document in a table cell or in Columns took the whole line.
+        return Measurement.get(console, options, Group(*self._build(console)))
+
     def _render(self, console: Console, options: ConsoleOptions) -> Iterable[Segment]:
+        for renderable in self._build(console):
+            yield from console.render(renderable, options)
+
+    def _build(self, console: Console) -> List[Any]:
+        """Parse the markup and return the renderables that make up the document."""
+        output: List[Any] = []
         docutils.parsers.rst.directives.register_directive('parsed-literal', _ParsedLiteralDirective)
 
         # Use the full docutils publish pipeline so that all standard transforms
         # (substitution resolution, hyperlink resolution, footnote numbering,
         # bibliographic-field promotion, …) are applied before we walk the tree.
-        markup = self.markup
+        # A byte-order mark is not content; docutils would keep it in the
+        # first title or paragraph, where it shifts the alignment.
+        markup = self.markup.lstrip("\ufeff")
         if "|page|" in markup and ".. |page|" not in markup:
             markup += "\n\n.. |page| replace:: 1\n"
 
@@ -275,7 +289,7 @@ class RestructuredText(JupyterMixin):
                     fixed.rstrip()
                     fixed.end = trailing + fixed.end
                     renderable = fixed
-            yield from console.render(renderable, options)
+            output.append(renderable)
         # A severe error (e.g. a line over docutils' line-length limit) can
         # leave nothing to show; print the errors then, even when they are
         # hidden, rather than rendering a silently empty document.
@@ -284,20 +298,19 @@ class RestructuredText(JupyterMixin):
             for r in visitor.renderables
         )
         if visitor.errors and (self.show_errors or (nothing_rendered and self.markup.strip())):
-            for error in visitor.errors:
-                yield from console.render(error, options)
+            output.extend(visitor.errors)
 
         citation_style = console.get_style("restructuredtext.citation", default="none")
         citation_border_style = console.get_style("restructuredtext.citation_border", default="grey74")
         if visitor.citations:
-            yield from console.render(
+            output.append(
                 Panel(Group(*visitor.citations), title="citation", box=box.SQUARE, border_style=citation_border_style, style=citation_style)
             )
 
         footnote_style = console.get_style("restructuredtext.footnote", default="none")
         footnote_border_style = console.get_style("restructuredtext.footnote_border", default="grey74")
         if visitor.footnotes:
-            yield from console.render(
+            output.append(
                 Panel(
                     Group(*visitor.footnotes),
                     title="Footnotes",
@@ -310,9 +323,11 @@ class RestructuredText(JupyterMixin):
         style = console.get_style("restructuredtext.footer", default="none")
         border_style = console.get_style("restructuredtext.footer_border", default="grey74")
         if visitor.footer:
-            yield from console.render(
+            output.append(
                 Panel(Group(*visitor.footer), title="Footer", box=box.SQUARE, border_style=border_style, style=style)
             )
+
+        return output
 
 
 RST = reST = ReStructuredText = reStructuredText = RestructuredText

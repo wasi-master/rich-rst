@@ -105,6 +105,8 @@ _LATEX_TO_UNICODE = {
     r'\langle': '⟨', r'\rangle': '⟩',
     # Whitespace
     r'\quad': '  ', r'\qquad': '    ', r'\ ': ' ',
+    # Escaped characters
+    r'\&': '&', r'\%': '%', r'\#': '#', r'\$': '$', r'\_': '_',
 }
 
 # Pre-sort substitutions once so repeated conversions avoid sorting overhead.
@@ -137,6 +139,12 @@ def _convert_math_to_unicode(text: str) -> str:
     for improved readability in the terminal.  Unknown commands are left as-is.
     """
     result = text
+
+    # Environments (align, equation, cases...) only structure the layout:
+    # drop the markers, turn row breaks into newlines and drop "&" anchors.
+    result = re.sub(r'\\(?:begin|end)\s*\{[^{}]*\}', '', result)
+    result = re.sub(r'\s*\\\\\s*', '\n', result).strip()
+    result = re.sub(r'(?<!\\)&', '', result)
 
     # Strip \\left / \\right size modifiers (no terminal equivalent)
     result = re.sub(r'\\left\s*', '', result)

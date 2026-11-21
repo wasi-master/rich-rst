@@ -26,6 +26,14 @@
 - Object descriptions with no body no longer show an empty row.
 - Fix the CLI's file-error panel showing raw `[bold red]` markup.
 - Docs: the limitations page said the Python API shows errors by default; it hides them, like the CLI.
+- `RestructuredText` now reports its real width to Rich, so a short document in a table cell or in `Columns` no longer takes the whole line.
+- Fix tables dropping every header row after the first (`:header-rows: 2` and up), and keep inline markup in header cells.
+- `:emphasize-lines:` now counts from the first line of the block when `:lineno-start:` is set, as in Sphinx, and `:lineno-start:` turns on line numbers.
+- Drop a leading byte-order mark instead of rendering it inside the first title.
+- Fix a block-level image running into the following paragraph.
+- In compact admonition style, an admonition whose body starts with a list or table puts its label on its own line instead of running into the first item.
+- Keep line breaks in the docinfo `:Address:` field.
+- Math: drop `\begin{...}`/`\end{...}` and `&` alignment marks, turn `\\` row breaks into new lines, and render escaped characters such as `\%` and `\&`.
 
 ### [0.1.0]
 
