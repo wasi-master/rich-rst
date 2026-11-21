@@ -19,6 +19,12 @@ so they are insensitive to colour-name capitalisation or repr format changes.
 from rich.text import Text
 
 
+def _eff(text_obj):
+    """Effective style of the first character (base style combined with spans)."""
+    from rich.console import Console
+    return text_obj.get_style_at_offset(Console(), 0)
+
+
 def _get_paragraph_text(visitor):
     """Return the first Text renderable from the visitor."""
     return next(r for r in visitor.renderables if isinstance(r, Text))
@@ -54,7 +60,7 @@ def test_emphasis_standalone_base_style_is_italic(make_visitor):
     # When *text* is the entire paragraph the base style is italic.
     t = _get_paragraph_text(make_visitor('*hello*'))
     assert t.plain.startswith('hello'), 'Plain text must contain the word'
-    assert t.style.italic is True, 'Standalone emphasis must have italic base style'
+    assert _eff(t).italic is True, 'Standalone emphasis must have italic base style'
 
 
 def test_emphasis_in_sentence_has_italic_span(make_visitor):
@@ -68,7 +74,7 @@ def test_emphasis_in_sentence_has_italic_span(make_visitor):
 def test_emphasis_role_has_italic_span(make_visitor):
     t = _get_paragraph_text(make_visitor(':emphasis:`hello`'))
     # Could be base style (standalone) or span; either way italic must apply
-    italic_via_base = t.style.italic is True
+    italic_via_base = _eff(t).italic is True
     italic_via_span = bool(_spans_with(t, italic=True))
     assert italic_via_base or italic_via_span, ':emphasis: must apply italic formatting'
 
@@ -86,7 +92,7 @@ def test_emphasis_multiword_span_covers_full_phrase(make_visitor):
 def test_strong_standalone_base_style_is_bold(make_visitor):
     t = _get_paragraph_text(make_visitor('**bold**'))
     assert t.plain.startswith('bold')
-    assert t.style.bold is True, 'Standalone strong must have bold base style'
+    assert _eff(t).bold is True, 'Standalone strong must have bold base style'
 
 
 def test_strong_in_sentence_has_bold_span(make_visitor):
@@ -99,7 +105,7 @@ def test_strong_in_sentence_has_bold_span(make_visitor):
 
 def test_strong_role_has_bold_formatting(make_visitor):
     t = _get_paragraph_text(make_visitor(':strong:`hello`'))
-    bold_via_base = t.style.bold is True
+    bold_via_base = _eff(t).bold is True
     bold_via_span = bool(_spans_with(t, bold=True))
     assert bold_via_base or bold_via_span, ':strong: must apply bold formatting'
 
@@ -111,10 +117,10 @@ def test_inline_literal_standalone_base_style(make_visitor):
     # Standalone ``code`` paragraph: base style carries the code colours.
     t = _get_paragraph_text(make_visitor('``value``'))
     assert t.plain.startswith('value')
-    assert t.style.color is not None and t.style.color.name == 'grey78', (
+    assert _eff(t).color is not None and _eff(t).color.name == 'grey78', (
         'Inline literal base style must have grey78 foreground'
     )
-    assert t.style.bgcolor is not None and t.style.bgcolor.name == 'grey7', (
+    assert _eff(t).bgcolor is not None and _eff(t).bgcolor.name == 'grey7', (
         'Inline literal base style must have grey7 background'
     )
 
@@ -142,7 +148,7 @@ def test_code_role_in_sentence_has_code_span(make_visitor):
 def test_inline_literal_with_spaces(make_visitor):
     t = _get_paragraph_text(make_visitor('``x = 1``'))
     assert t.plain.startswith('x = 1')
-    assert t.style.color is not None and t.style.color.name == 'grey78'
+    assert _eff(t).color is not None and _eff(t).color.name == 'grey78'
 
 
 # ── Title reference ───────────────────────────────────────────────────────────
@@ -151,7 +157,7 @@ def test_inline_literal_with_spaces(make_visitor):
 def test_title_reference_standalone_base_style_is_italic(make_visitor):
     t = _get_paragraph_text(make_visitor(':title-reference:`My Book`'))
     assert t.plain.startswith('My Book')
-    assert t.style.italic is True, 'Standalone title-reference must have italic base style'
+    assert _eff(t).italic is True, 'Standalone title-reference must have italic base style'
 
 
 def test_title_reference_in_sentence_has_italic_span(make_visitor):
@@ -164,14 +170,14 @@ def test_title_reference_in_sentence_has_italic_span(make_visitor):
 
 def test_title_role_alias_is_italic(make_visitor):
     t = _get_paragraph_text(make_visitor(':title:`Dune`'))
-    italic_base = t.style.italic is True
+    italic_base = _eff(t).italic is True
     italic_span = bool(_spans_with(t, italic=True))
     assert italic_base or italic_span, ':title: alias must produce italic formatting'
 
 
 def test_t_role_alias_is_italic(make_visitor):
     t = _get_paragraph_text(make_visitor(':t:`Dune`'))
-    italic_base = t.style.italic is True
+    italic_base = _eff(t).italic is True
     italic_span = bool(_spans_with(t, italic=True))
     assert italic_base or italic_span, ':t: alias must produce italic formatting'
 
@@ -223,7 +229,7 @@ def test_superscript_translates_multiple_digits(make_visitor):
 def test_abbreviation_standalone_has_underline_style(make_visitor):
     t = _get_paragraph_text(make_visitor(':abbreviation:`HTML`'))
     assert t.plain.startswith('HTML')
-    assert t.style.underline is True, 'Standalone abbreviation must have underline base style'
+    assert _eff(t).underline is True, 'Standalone abbreviation must have underline base style'
 
 
 def test_abbreviation_in_sentence_has_underline_span(make_visitor):
@@ -249,7 +255,7 @@ def test_abbreviation_expansion_text_included_in_plain(make_visitor):
 def test_acronym_standalone_has_underline_style(make_visitor):
     t = _get_paragraph_text(make_visitor(':acronym:`API`'))
     assert t.plain.startswith('API')
-    assert t.style.underline is True, 'Standalone acronym must have underline base style'
+    assert _eff(t).underline is True, 'Standalone acronym must have underline base style'
 
 
 def test_acronym_in_sentence_has_underline_span(make_visitor):
@@ -407,7 +413,7 @@ def test_emphasis_first_element(make_visitor):
     combined = ' '.join(t.plain for t in texts)
     assert 'emphasis' in combined, 'Emphasized text must be visible'
     # The emphasis is at the start; check for italic base style or italic span
-    italic_base = any(t.style.italic is True for t in texts)
+    italic_base = any(_eff(t).italic is True for t in texts)
     italic_span = any(s.style.italic for t in texts for s in t._spans)
     assert italic_base or italic_span, '*...* at start of paragraph must produce italic formatting'
 

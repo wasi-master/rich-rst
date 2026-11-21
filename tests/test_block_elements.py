@@ -23,6 +23,7 @@ Formatting contract
   ``"Field Name"`` and ``"Field Value"``.
 """
 
+from conftest import flat_texts
 from rich.align import Align
 from rich.console import NewLine
 from rich.panel import Panel
@@ -32,13 +33,12 @@ from rich.text import Text
 
 from rich_rst._vendor import docutils
 
-
 # ── Paragraphs ────────────────────────────────────────────────────────────────
 
 
 def test_paragraph_produces_text_renderable(make_visitor):
     visitor = make_visitor('Hello world.')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     assert texts, 'A paragraph must produce at least one Text renderable'
     assert texts[0].plain.startswith('Hello world.')
 
@@ -49,7 +49,7 @@ def test_paragraph_intra_line_newline_becomes_space(render_text):
 
 def test_multiple_paragraphs_produce_multiple_texts(make_visitor):
     visitor = make_visitor('First.\n\nSecond.')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     combined = ''.join(t.plain for t in texts)
     assert 'First.' in combined
     assert 'Second.' in combined
@@ -116,7 +116,7 @@ def test_heading_body_paragraph_also_rendered(render_text):
 
 def test_block_quote_marker_text_is_bar_glyph(make_visitor):
     visitor = make_visitor('    Quoted text.\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     # The block quote renders as a single Text whose plain starts with "▌ "
     bq_texts = [t for t in texts if t.plain.startswith('▌')]
     assert bq_texts, 'Block quote must start with the ▌ bar glyph'
@@ -124,7 +124,7 @@ def test_block_quote_marker_text_is_bar_glyph(make_visitor):
 
 def test_block_quote_marker_base_style_is_bright_magenta(make_visitor):
     visitor = make_visitor('    Quoted text.\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     bq_texts = [t for t in texts if t.plain.startswith('▌')]
     assert bq_texts
     assert str(bq_texts[0].style) == 'bright_magenta', (
@@ -134,8 +134,10 @@ def test_block_quote_marker_base_style_is_bright_magenta(make_visitor):
 
 def test_block_quote_body_text_has_white_span(make_visitor):
     visitor = make_visitor('    Quoted text.\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
-    bq_text = next(t for t in texts if t.plain.startswith('▌'))
+    texts = flat_texts(visitor.renderables)
+    # The bar is the prefix of an indented body; the body is its own Text.
+    assert any(t.plain.startswith('▌') for t in texts)
+    bq_text = next(t for t in texts if 'Quoted text.' in t.plain)
     # Body text ("Quoted text.") is covered by a span with color=white
     white_spans = [s for s in bq_text._spans if s.style.color and s.style.color.name == 'white']
     assert white_spans, 'Block quote body must have a white-coloured span'
@@ -145,7 +147,7 @@ def test_block_quote_body_text_has_white_span(make_visitor):
 
 def test_block_quote_attribution_has_grey89_style(make_visitor):
     visitor = make_visitor('    Good quote.\n\n    -- The Author\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     attr_texts = [t for t in texts if '\u2014' in t.plain]
     assert attr_texts, 'Attribution must produce a Text containing an em-dash (—)'
     assert str(attr_texts[0].style) == 'grey89', (
@@ -155,7 +157,7 @@ def test_block_quote_attribution_has_grey89_style(make_visitor):
 
 def test_block_quote_attribution_plain_text_has_author(make_visitor):
     visitor = make_visitor('    Quote body.\n\n    -- The Author\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     attr_texts = [t for t in texts if '\u2014' in t.plain]
     assert attr_texts
     assert 'The Author' in attr_texts[0].plain
@@ -182,10 +184,9 @@ def test_block_quote_attribution_appears_exactly_once(render_text):
 def test_block_quote_preserves_bold_inline_markup(make_visitor):
     """Bold markup inside a block quote must produce a bold span, not be flattened."""
     visitor = make_visitor('    Text with **bold** word.\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
-    bq_texts = [t for t in texts if t.plain.startswith('▌')]
-    assert bq_texts, 'Block quote must start with ▌ marker'
-    bq = bq_texts[0]
+    texts = flat_texts(visitor.renderables)
+    assert any(t.plain.startswith('▌') for t in texts), 'Block quote must start with ▌ marker'
+    bq = next(t for t in texts if 'bold' in t.plain and not t.plain.startswith('▌'))
     bold_spans = [s for s in bq._spans if s.style.bold]
     assert bold_spans, 'Bold inline markup in a block quote must produce a bold span'
     marked = bq.plain[bold_spans[0].start : bold_spans[0].end]
@@ -195,10 +196,9 @@ def test_block_quote_preserves_bold_inline_markup(make_visitor):
 def test_block_quote_preserves_italic_inline_markup(make_visitor):
     """Italic markup inside a block quote must produce an italic span."""
     visitor = make_visitor('    Text with *italic* word.\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
-    bq_texts = [t for t in texts if t.plain.startswith('▌')]
-    assert bq_texts
-    bq = bq_texts[0]
+    texts = flat_texts(visitor.renderables)
+    assert any(t.plain.startswith('▌') for t in texts)
+    bq = next(t for t in texts if 'italic' in t.plain and not t.plain.startswith('▌'))
     italic_spans = [s for s in bq._spans if s.style.italic]
     assert italic_spans, 'Italic inline markup in a block quote must produce an italic span'
 
@@ -208,7 +208,7 @@ def test_block_quote_preserves_italic_inline_markup(make_visitor):
 
 def test_line_block_each_line_is_separate_text(make_visitor):
     visitor = make_visitor('| First\n| Second\n| Third\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     plains = [t.plain.strip() for t in texts if t.plain.strip()]
     assert 'First' in plains
     assert 'Second' in plains
@@ -218,7 +218,7 @@ def test_line_block_each_line_is_separate_text(make_visitor):
 def test_line_block_lines_are_individual_renderables(make_visitor):
     """Each | line must become its own Text, not merged into one."""
     visitor = make_visitor('| Alpha\n| Beta\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     # They must be separate Text objects (one per line), not a single combined text
     assert len([t for t in texts if t.plain.strip() in ('Alpha', 'Beta')]) == 2
 
@@ -339,14 +339,14 @@ def test_docinfo_custom_field_list(render_text):
 
 def test_bullet_list_marker_text_is_bullet_char(make_visitor):
     visitor = make_visitor('* item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.lstrip().startswith('•')]
     assert markers, "Bullet list must produce a Text starting with '•'"
 
 
 def test_bullet_list_marker_style_is_bold_yellow(make_visitor):
     visitor = make_visitor('* item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.lstrip().startswith('•')]
     assert markers
     # The marker style becomes the base style of the combined text
@@ -357,7 +357,7 @@ def test_bullet_list_marker_style_is_bold_yellow(make_visitor):
 
 def test_nested_bullet_level2_uses_open_circle_marker(make_visitor):
     visitor = make_visitor('* outer\n\n  * inner\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     l2_markers = [t for t in texts if '∘' in t.plain]
     assert l2_markers, "Level-2 bullet list must use the '∘' circle marker"
 
@@ -367,14 +367,14 @@ def test_nested_bullet_level2_uses_open_circle_marker(make_visitor):
 
 def test_enumerated_list_first_marker_is_number_one(make_visitor):
     visitor = make_visitor('#. item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.strip().startswith('1')]
     assert markers, "First enumerated item marker must contain '1'"
 
 
 def test_enumerated_list_marker_style_is_bold_yellow(make_visitor):
     visitor = make_visitor('#. item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     # Marker text is " 1." (leading space, digit, suffix)
     markers = [
         t for t in texts if t.plain.startswith(' ') and t.plain.strip().rstrip('.').isdigit()
@@ -663,7 +663,7 @@ Third block.
     assert len(rules) >= 2, (
         f"Two '----' transitions must produce at least two Rule renderables, got {len(rules)}"
     )
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     text_content = ' '.join(t.plain for t in texts)
     assert 'First' in text_content, 'Text before transitions must be visible'
     assert 'Second' in text_content, 'Text between transitions must be visible'

@@ -10,6 +10,7 @@ from rich import box
 from rich.align import Align
 from rich.cells import cell_len
 from rich.console import Console, Group, NewLine
+from rich.measure import Measurement
 from rich.panel import Panel
 from rich.rule import Rule
 from rich.segment import Segment
@@ -17,7 +18,7 @@ from rich.style import Style
 from rich.styled import Styled
 from rich.syntax import Syntax, SyntaxTheme
 from rich.table import Table
-from rich.text import Text
+from rich.text import Span, Text
 
 # Imports from rich_rst._vendor.docutils package for the parsing
 import rich_rst._vendor.docutils.nodes
@@ -25,6 +26,77 @@ import rich_rst._vendor.docutils.utils  # noqa: F401
 from rich_rst._nodes import py_desc
 from rich_rst._utils import _convert_math_to_unicode, _validate_default_lexer_name, strip_tags
 from rich_rst._vendor import docutils
+
+
+def _span_text(text: str, style: Union[str, Style, None] = None, end: str = "") -> Text:
+    """Return a Text whose *base* style is neutral and *text* carries *style* as a span.
+
+    Inline renderers start a paragraph's :class:`Text` and later fragments are
+    appended to it.  If the first fragment's style became the Text's base style
+    it would bleed into everything appended afterwards (a leading link would
+    hyperlink the whole paragraph, a leading ````literal```` would paint its
+    background over the rest).  Keeping the style in a span avoids that.
+    """
+    result = Text(end=end)
+    result.append(text, style=style)
+    return result
+
+
+
+class _BlankLine(NewLine):
+    """A :class:`NewLine` that takes no width when measured.
+
+    Plain ``NewLine`` has no ``__rich_measure__`` so Rich assumes it needs the
+    full width, which made tables containing lists or definition lists expand
+    to the whole terminal.
+    """
+
+    def __rich_measure__(self, console: Console, options: Any) -> Measurement:
+        return Measurement(0, 0)
+
+
+class _Indented:
+    """Render *renderable* with a prefix on every line (a hanging indent).
+
+    ``first`` prefixes the first line and ``rest`` every later line; they must
+    have the same cell width.  The body is laid out at the remaining width, so
+    wrapped lines, nested lists, code blocks and panels all stay aligned under
+    the first line's text instead of falling back to column 0.
+    """
+
+    def __init__(self, renderable: Any, first: Text, rest: Optional[Text] = None) -> None:
+        self.renderable = renderable
+        self.first = first
+        self.rest = rest if rest is not None else Text(" " * first.cell_len, end="")
+
+    @property
+    def _prefix_width(self) -> int:
+        return max(self.first.cell_len, self.rest.cell_len)
+
+    def __rich_console__(self, console: Console, options: Any) -> Any:
+        width = max(1, options.max_width - self._prefix_width)
+        lines = console.render_lines(
+            self.renderable, options.update(width=width, height=None), pad=False, new_lines=False
+        )
+        prefixes: List[Tuple[List[Segment], List[Segment]]] = []
+        for prefix in (self.first, self.rest):
+            trimmed = prefix.copy()
+            trimmed.rstrip()
+            prefixes.append((list(prefix.render(console, end="")), list(trimmed.render(console, end=""))))
+        for index, line in enumerate(lines):
+            full_prefix, blank_prefix = prefixes[0 if index == 0 else 1]
+            if any(segment.text.strip() for segment in line):
+                yield from full_prefix
+                yield from line
+            else:
+                # Keep blank lines free of trailing indentation.
+                yield from blank_prefix
+            yield Segment.line()
+
+    def __rich_measure__(self, console: Console, options: Any) -> Measurement:
+        width = self._prefix_width
+        inner = Measurement.get(console, options.update(width=max(1, options.max_width - width)), self.renderable)
+        return Measurement(inner.minimum + width, inner.maximum + width)
 
 
 # pylama:ignore=D,C0116
@@ -191,6 +263,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         self.renderables: List[Any] = []
         self.errors: List[Panel] = []
         self.footer: List[Align] = []
+        # Footnote bodies; rendered in their own "Footnotes" panel, apart from
+        # the ``.. footer::`` directive's content.
+        self.footnotes: List[Align] = []
         self.citations: List[Align] = []
         self.guess_lexer: Optional[bool] = guess_lexer
         self.default_lexer: Optional[str] = _validate_default_lexer_name(default_lexer)
@@ -203,6 +278,10 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         # paragraph from a sub-visitor, etc.) and avoid merging tags across
         # directive boundaries.
         self._last_paragraph_text: Optional[Text] = None
+        # Nesting depth of the list being rendered (picks the bullet glyph).
+        self._list_level = 0
+        # Set on sub-visitors that render a section title or subtitle.
+        self._heading_context = False
         # Cache node-type dispatch handlers to reduce per-node lookup cost
         # in large documents.
         self._visit_dispatch_cache: Dict[Type[docutils.nodes.Node], Callable[[docutils.nodes.Node], Any]] = {}
@@ -313,7 +392,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             parent = getattr(parent, "parent", None)
         return level
 
-    def _render_heading(self, text: str, level: int) -> None:
+    def _render_heading(self, text: Union[str, Text], level: int) -> None:
         heading_levels = [
             ("restructuredtext.title.level.1", "bold", box.DOUBLE),
             ("restructuredtext.title.level.2", "bold", box.ROUNDED),
@@ -325,11 +404,18 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         index = min(level, len(heading_levels) - 1)
         style_name, default_style, panel_box = heading_levels[index]
         style = self._get_style(style_name, default=default_style)
-        if panel_box is None:
-            self.renderables.append(Align(Text(text, style=style), "center"))
-            self.renderables.append(NewLine())
+        if isinstance(text, Text):
+            # Heading style as the base; inline markup spans sit on top of it.
+            heading = text.copy()
+            heading.style = style
+            heading.end = "\n"
         else:
-            self.renderables.append(Panel(Align(Text(text, style=style), "center"), box=panel_box, style=style, border_style=style))
+            heading = Text(text, style=style)
+        if panel_box is None:
+            self.renderables.append(Align(heading, "center"))
+            self.renderables.append(_BlankLine())
+        else:
+            self.renderables.append(Panel(Align(heading, "center"), box=panel_box, style=style, border_style=style))
 
     def _format_labelled_node(self, node: docutils.nodes.Node) -> str:
         """Return labelled nodes (footnotes/citations) as `label: body`."""
@@ -358,10 +444,14 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if len(node.children) == 1 and isinstance(node.children[0], docutils.nodes.image):
             return
         refuri = node.attributes.get("refuri")
+        if self._heading_context and not refuri:
+            # Back-link from a section title to its TOC entry: plain heading text.
+            self._append_inline_text(node.astext().replace("\n", " "), Style())
+            raise docutils.nodes.SkipChildren()
         style = self._get_style("restructuredtext.reference", default="blue underline on default")
         if refuri:
             style = style.update_link(refuri)
-        renderable = Text(node.astext().replace("\n", " "), style=style, end="")
+        renderable = _span_text(node.astext().replace("\n", " "), style=style, end="")
         if self.renderables and isinstance(self.renderables[-1], Text):
             renderable.end = " "
             start = len(self.renderables[-1])
@@ -383,6 +473,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         raise docutils.nodes.SkipChildren()
 
     def visit_target(self, node) -> None:
+        if node.children:
+            # Inline target (``_`text```): its text is part of the paragraph.
+            self._append_inline_text(node.astext().replace("\n", " "), Style())
         uri = node.get("refuri")
         if uri:
             for name in node["names"]:
@@ -411,14 +504,16 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
     def visit_title(self, node) -> None:
         level = self._section_level(node)
-        self._render_heading(node.astext(), level)
+        self._render_heading(self._render_inline_children(node, heading=True), level)
         raise docutils.nodes.SkipChildren()
 
     def visit_subtitle(self, node) -> None:
         """Render document subtitle with ROUNDED box styling."""
         style = self._get_style("restructuredtext.subtitle", default="bold")
-        self.renderables.append(Panel(Align(node.astext(), "center"), box=box.ROUNDED, style=style, border_style=style))
-        self.renderables.append(NewLine())
+        subtitle = self._render_inline_children(node, heading=True)
+        subtitle.style = style
+        self.renderables.append(Panel(Align(subtitle, "center"), box=box.ROUNDED, style=style, border_style=style))
+        self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def visit_rubric(self, node) -> None:
@@ -427,14 +522,17 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         raise docutils.nodes.SkipChildren()
 
     def visit_Text(self, node) -> None:
-        style = self._get_style(
-            "restructuredtext.text",
-            default="default not bold not italic not underline",
-        )
+        if self._heading_context:
+            style = Style()
+        else:
+            style = self._get_style(
+                "restructuredtext.text",
+                default="default not bold not italic not underline",
+            )
         if self.renderables and isinstance(self.renderables[-1], Text):
             self.renderables[-1].append_text(Text(node.astext().replace("\n", " "), style=style, end=" "))
             return
-        self.renderables.append(Text(node.astext().replace("\n", " "), end="", style=style))
+        self.renderables.append(_span_text(node.astext().replace("\n", " "), style=style, end=""))
 
     def visit_comment(self, node) -> None:
         raise docutils.nodes.SkipChildren()
@@ -476,7 +574,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if self.renderables and isinstance(self.renderables[-1], Text):
             self.renderables[-1].append_text(Text(text, style=style, end=" "))
         else:
-            self.renderables.append(Text(text, style=style, end=""))
+            self.renderables.append(_span_text(text, style=style, end=""))
 
     def _make_sub_visitor(self) -> "RSTVisitor":
         """Create a fresh sub-visitor that shares this visitor's configuration."""
@@ -492,6 +590,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         # Share one resolved theme (and its token-style cache) and the style
         # memo across the tree.
         sub_visitor._resolved_code_theme = (self.code_theme, self._syntax_theme)
+        sub_visitor._list_level = self._list_level
         if self._style_cache_console is self.console:
             sub_visitor._style_cache = self._style_cache
             sub_visitor._style_cache_console = self.console
@@ -530,6 +629,36 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         sub_visitor = self._make_sub_visitor()
         child.walkabout(sub_visitor)
         return sub_visitor.renderables
+
+    def _render_body(self, children: List[docutils.nodes.Node], *, list_level: Optional[int] = None) -> Optional[Group]:
+        """Render body *children* (block elements) into one :class:`Group`.
+
+        Each child gets its own sub-visitor so separate blocks never merge into
+        one Text.  Trailing blank lines are trimmed from each block, and a blank
+        line is kept before a paragraph that follows another block (as in the
+        source); blocks introduced by a paragraph stay attached to it.
+        Returns ``None`` when nothing visible was produced.
+        """
+        parts: List[Any] = []
+        previous: Optional[docutils.nodes.Node] = None
+        for child in children:
+            sub_visitor = self._make_sub_visitor()
+            if list_level is not None:
+                sub_visitor._list_level = list_level
+            child.walkabout(sub_visitor)
+            rendered = self._clean_body_for_panel(sub_visitor.renderables)
+            if not rendered:
+                continue
+            for renderable in rendered:
+                # Inline renderers leave ``end=""`` so fragments can be merged;
+                # as blocks in a Group each must finish its own line.
+                if isinstance(renderable, Text):
+                    renderable.end = "\n"
+            if previous is not None and isinstance(child, docutils.nodes.paragraph):
+                parts.append(Text(""))
+            parts.extend(rendered)
+            previous = child
+        return Group(*parts) if parts else None
 
     def _emit_admonition(
         self,
@@ -628,6 +757,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             "versionchanged": ("restructuredtext.versionchanged", "bold cyan"),
             "deprecated": ("restructuredtext.deprecated", "bold yellow"),
             "deprecated-removed": ("restructuredtext.deprecated_removed", "bold red"),
+            "versionremoved": ("restructuredtext.versionremoved", "bold red"),
             "availability": ("restructuredtext.availability", "bold blue"),
             "soft-deprecated": ("restructuredtext.soft_deprecated", "bold bright_yellow"),
         }
@@ -636,6 +766,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             "versionchanged": f"Changed in version {version}",
             "deprecated": f"Deprecated since version {version}",
             "deprecated-removed": f"Deprecated since version {version}",
+            "versionremoved": f"Removed in version {version}",
             "availability": f"Available since version {version}",
             "soft-deprecated": f"Soft Deprecated since version {version}",
         }
@@ -648,6 +779,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             "versionchanged": f"Changed in v{version}",
             "deprecated": f"Deprecated in v{version}",
             "deprecated-removed": f"Deprecated in v{version}",
+            "versionremoved": f"Removed in v{version}",
             "availability": f"Available in v{version}",
             "soft-deprecated": f"Soft Deprecated in v{version}",
         }
@@ -658,6 +790,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         glyph_map = {
             "deprecated": "⚠ ",
             "deprecated-removed": "✖ ",
+            "versionremoved": "✖ ",
             "soft-deprecated": "⚠ ",
         }
         style_name, default_style = style_map.get(type_, ("restructuredtext.versionadded", "bold green"))
@@ -974,7 +1107,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 renderables.append(line)
                 if entry["desc"]:
                     renderables.append(Text(f"    {entry['desc']}"))
-            renderables.append(NewLine())
+            renderables.append(_BlankLine())
 
         if returns_desc or returns_type:
             renderables.append(Text("Returns", style=section_style))
@@ -983,7 +1116,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             else:
                 returns_text = returns_type or returns_desc
             renderables.append(Text(f"  {returns_text}", style=return_style))
-            renderables.append(NewLine())
+            renderables.append(_BlankLine())
 
         if raises_items:
             renderables.append(Text("Raises", style=section_style))
@@ -994,7 +1127,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                     line.append(": ")
                     line.append(exc_desc)
                 renderables.append(line)
-            renderables.append(NewLine())
+            renderables.append(_BlankLine())
 
         if unknown_items:
             renderables.append(Text("Other", style=section_style))
@@ -1005,7 +1138,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                     line.append(": ")
                     line.append(value)
                 renderables.append(line)
-            renderables.append(NewLine())
+            renderables.append(_BlankLine())
 
         return renderables
 
@@ -1061,7 +1194,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             line.append(": ")
             line.append(property_value, style=meta_value_style)
             renderables.append(line)
-        renderables.append(NewLine())
+        renderables.append(_BlankLine())
         return renderables
 
     def _py_desc_panel_style(self, objtype: str, domain: str = "py") -> Style:
@@ -1440,7 +1573,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             renderables.append(line)
             if attr_description:
                 renderables.append(Text(f"    {attr_description}", style=value_style))
-        renderables.append(NewLine())
+        renderables.append(_BlankLine())
         return renderables
 
     def visit_py_desc(self, node) -> None:
@@ -1477,10 +1610,12 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             else:
                 body.extend(self._render_admonition_body([child]))
         body = self._clean_body_for_panel(body)
-        self.renderables.append(
-            Panel(Group(*body) if body else "", title=title,
-                  style=style, border_style=style)
-        )
+        if body:
+            panel = Panel(Group(*body), title=title, style=style, border_style=style)
+        else:
+            # No description: just the titled borders, without a blank body row.
+            panel = Panel("", title=title, style=style, border_style=style, height=2)
+        self.renderables.append(panel)
         raise docutils.nodes.SkipChildren()
 
     def depart_py_desc(self, node) -> None:
@@ -1555,7 +1690,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             linenos = node.get('linenos', self.show_line_numbers)
             self.renderables.append(
                 Panel(
-                    Syntax(content, language, theme=self._syntax_theme, line_numbers=linenos),
+                    Syntax(content, language, theme=self._syntax_theme, line_numbers=linenos, word_wrap=True),
                     title=filename,
                     border_style=style,
                     box=box.SQUARE,
@@ -1593,13 +1728,13 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         for child in node.children:
             if isinstance(child, docutils.nodes.bullet_list):
                 for item in child.children:
-                    item_renderables = self._render_admonition_body(item.children)
-                    if not item_renderables:
+                    body = self._render_body(item.children)
+                    if body is None:
                         items.append(Text(""))
-                    elif len(item_renderables) == 1:
-                        items.append(item_renderables[0])
+                    elif len(body.renderables) == 1:
+                        items.append(body.renderables[0])
                     else:
-                        items.append(Group(*item_renderables))
+                        items.append(body)
 
         if not items:
             raise docutils.nodes.SkipChildren()
@@ -1616,6 +1751,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             hlist_table.add_row(*row)
 
         self.renderables.append(hlist_table)
+        self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def depart_hlist_block(self, node) -> None:
@@ -1738,54 +1874,36 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
         return merged
 
+    def _render_list_items(
+        self,
+        node: docutils.nodes.Element,
+        markers: List[str],
+        marker_style: Style,
+        text_style: Style,
+        level: int,
+    ) -> None:
+        """Emit each list item as its marker plus a hanging-indented body."""
+        width = max((cell_len(marker) for marker in markers), default=0)
+        for list_item, marker in zip(node.children, markers):
+            body = self._render_body(list_item.children, list_level=level + 1)
+            if body is None:
+                body = Group(Text(""))
+            for renderable in body.renderables:
+                if isinstance(renderable, Text) and renderable:
+                    # Lowest-priority span: inline markup inside the item wins.
+                    renderable.spans.insert(0, Span(0, len(renderable), text_style))
+            first = Text(" " * (width - cell_len(marker)) + marker, style=marker_style, end="")
+            self.renderables.append(_Indented(body, first, Text(" " * width, end="")))
+
     def _render_bullet_list(self, node: docutils.nodes.bullet_list, level: int = 0) -> None:
-        """Recursively render a bullet list with support for unlimited nesting and any child elements."""
+        """Render a bullet list; nesting depth picks the marker glyph."""
         marker_style = self._get_style("restructuredtext.bullet_list_marker", default="bold yellow")
         text_style = self._get_style("restructuredtext.bullet_list_text", default="none")
-        indent = "  " * level
         marker = self._BULLET_LIST_MARKERS[min(level, len(self._BULLET_LIST_MARKERS) - 1)]
-        for list_item in node.children:
-            first_content = True
-            for child in list_item.children:
-                if isinstance(child, docutils.nodes.bullet_list):
-                    self._render_bullet_list(child, level + 1)
-                elif isinstance(child, docutils.nodes.enumerated_list):
-                    self._render_enumerated_list(child, level + 1)
-                elif isinstance(child, docutils.nodes.literal_block):
-                    if first_content:
-                        self.renderables.append(Text(indent + marker, end="", style=marker_style))
-                        first_content = False
-                    try:
-                        self.visit_literal_block(child)
-                    except docutils.nodes.SkipChildren:
-                        pass
-                else:
-                    # Use sub-visitor to preserve inline markup (bold, italic, links, etc.)
-                    child_renderables = self._render_child_inline(child)
-                    if first_content:
-                        # Prepend the marker directly onto the first Text
-                        # renderable so they form a single unit.  When rendered
-                        # inside a Table.grid() cell, separate renderables are
-                        # laid out independently, which would put the marker
-                        # and its text on different lines.
-                        if child_renderables and isinstance(child_renderables[0], Text):
-                            combined = Text(indent + marker, end="", style=marker_style)
-                            combined.append_text(child_renderables[0])
-                            child_renderables[0] = combined
-                            self.renderables.extend(child_renderables)
-                        else:
-                            self.renderables.append(Text(indent + marker, end="", style=marker_style))
-                            self.renderables.extend(child_renderables)
-                        first_content = False
-                    else:
-                        # Prepend continuation indent to first renderable if it's text
-                        if child_renderables:
-                            if isinstance(child_renderables[0], Text):
-                                child_renderables[0].stylize(text_style)
-                            self.renderables.extend(child_renderables)
+        self._render_list_items(node, [marker] * len(node.children), marker_style, text_style, level)
 
     def visit_bullet_list(self, node) -> None:
-        self._render_bullet_list(node, level=0)
+        self._render_bullet_list(node, level=self._list_level)
         is_toc = False
         parent = getattr(node, "parent", None)
         while parent is not None:
@@ -1794,7 +1912,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 break
             parent = getattr(parent, "parent", None)
         if not is_toc:
-            self.renderables.append(NewLine())
+            self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     @staticmethod
@@ -1813,47 +1931,21 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             return str(i)
 
     def _render_enumerated_list(self, node: docutils.nodes.enumerated_list, level: int = 0) -> None:
-        """Recursively render an enumerated list with support for unlimited nesting and any child elements."""
+        """Render an enumerated list with right-aligned markers (`` 9.`` / ``10.``)."""
         marker_style = self._get_style("restructuredtext.enumerated_list_marker", default="bold yellow")
         text_style = self._get_style("restructuredtext.enumerated_text", default="none")
-        indent = "  " * level
         enumtype = node.get("enumtype", "arabic")
         prefix = node.get("prefix", "")
         suffix = node.get("suffix", ".")
         start = node.get("start", 1)
-        for idx, list_item in enumerate(node.children):
-            i = start + idx
-            marker = f"{indent} {prefix}{self._make_enum_marker(enumtype, i)}{suffix}"
-            first_content = True
-            for child in list_item.children:
-                if isinstance(child, docutils.nodes.bullet_list):
-                    self._render_bullet_list(child, level + 1)
-                elif isinstance(child, docutils.nodes.enumerated_list):
-                    self._render_enumerated_list(child, level + 1)
-                elif isinstance(child, docutils.nodes.literal_block):
-                    if first_content:
-                        self.renderables.append(Text(marker, end=" ", style=marker_style))
-                        first_content = False
-                    try:
-                        self.visit_literal_block(child)
-                    except docutils.nodes.SkipChildren:
-                        pass
-                else:
-                    # Use sub-visitor to preserve inline markup (bold, italic, links, etc.)
-                    child_renderables = self._render_child_inline(child)
-                    if first_content:
-                        self.renderables.append(Text(marker, end=" ", style=marker_style))
-                        self.renderables.extend(child_renderables)
-                        first_content = False
-                    else:
-                        # Prepend continuation indent to first renderable if it's text
-                        if child_renderables:
-                            if isinstance(child_renderables[0], Text):
-                                child_renderables[0].stylize(text_style)
-                            self.renderables.extend(child_renderables)
+        markers = [
+            f" {prefix}{self._make_enum_marker(enumtype, start + idx)}{suffix} "
+            for idx in range(len(node.children))
+        ]
+        self._render_list_items(node, markers, marker_style, text_style, level)
 
     def visit_enumerated_list(self, node) -> None:
-        self._render_enumerated_list(node, level=0)
+        self._render_enumerated_list(node, level=self._list_level)
         is_toc = False
         parent = getattr(node, "parent", None)
         while parent is not None:
@@ -1862,7 +1954,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 break
             parent = getattr(parent, "parent", None)
         if not is_toc:
-            self.renderables.append(NewLine())
+            self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def visit_literal(self, node) -> None:
@@ -1965,10 +2057,13 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                     line_numbers=show_linenos,
                     start_line=start_line,
                     highlight_lines=node.get('highlight_lines'),
+                    # Wrap instead of cropping: long lines must stay readable.
+                    word_wrap=True,
                 ),
                 border_style=style,
                 box=box.SQUARE,
                 title=title,
+                subtitle=node.get('caption'),
             )
         )
         raise docutils.nodes.SkipChildren()
@@ -1993,12 +2088,15 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if not is_title_error:
             for child in node.children:
                 if isinstance(child, docutils.nodes.literal_block):
-                    snippet = child.astext().replace("\n", " ")
+                    # Keep the snippet as its own block with its line breaks:
+                    # flattening it onto the previous paragraph glued unrelated
+                    # source together and let the next block start mid-line.
+                    snippet = child.astext().strip("\n")
                     if snippet:
-                        if self.renderables and isinstance(self.renderables[-1], Text):
-                            self.renderables[-1].append_text(Text(snippet, end=" "))
-                        else:
-                            self.renderables.append(Text(snippet, end=""))
+                        previous = self.renderables[-1] if self.renderables else None
+                        if isinstance(previous, Text) and previous.plain and not previous.plain.endswith("\n"):
+                            previous.append("\n\n")
+                        self.renderables.append(Text(snippet + "\n\n", end=""))
         raise docutils.nodes.SkipChildren()
 
     def _render_docinfo_value(self, node: docutils.nodes.Node) -> Any:
@@ -2105,100 +2203,64 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         self._add_to_field_table("Copyright", self._render_docinfo_value(node))
         raise docutils.nodes.SkipChildren()
 
+    def _render_inline_children(self, node: docutils.nodes.Node, *, heading: bool = False) -> Text:
+        """Render the inline children of *node* (a term, classifier, ...) as one Text.
+
+        With ``heading=True`` plain text carries no reset style (so the
+        heading's own bold/underline shows through), generated section numbers
+        stay inline, and TOC back-links (``refid`` only) are not link-styled.
+        """
+        sub_visitor = self._make_sub_visitor()
+        sub_visitor._heading_context = heading
+        for child in getattr(node, "children", []):
+            child.walkabout(sub_visitor)
+        result = Text(end="")
+        for renderable in sub_visitor.renderables:
+            if isinstance(renderable, Text):
+                result.append_text(renderable)
+        result.rstrip()
+        return result
+
+    def _emit_indented_body(self, children: List[docutils.nodes.Node], style: Style, indent: int = 4) -> None:
+        body = self._render_body(children)
+        if body is None:
+            return
+        for renderable in body.renderables:
+            if isinstance(renderable, Text) and renderable:
+                renderable.spans.insert(0, Span(0, len(renderable), style))
+        self.renderables.append(_Indented(body, Text(" " * indent, end="")))
+
     def visit_definition_list(self, node) -> None:
         term_style = self._get_style("restructuredtext.term_style", default="none")
         classifier_style = self._get_style("restructuredtext.classifier_style", default="cyan")
         definitions_style = self._get_style("restructuredtext.definitions_style", default="none")
-        for child in node.children:
-            child_children = child.children
-            if not child_children:
-                continue
-
-            if len(child_children) == 3:
-                # term + one classifier + definition
-                term, classifier, definitions = child_children[:3]
-                header = (
-                    Text(term.astext(), style=term_style, end="")
-                    + Text(" : ", end="")
-                    + Text(classifier.astext(), style=classifier_style)
-                )
-                self.renderables.append(header)
-                self.renderables.append(Text("\n    ", end=""))
-                # Use a sub-visitor so inline markup inside the definition body
-                # (bold, italic, links, etc.) is preserved rather than flattened.
-                def_renderables = self._render_admonition_body(
-                    definitions.children if hasattr(definitions, 'children') else []
-                )
-                self.renderables.extend(def_renderables)
-                self.renderables.append(Text("\n", end=""))
-            elif len(child_children) >= 2:
-                term = child_children[0]
-                # The last child is always the definition; everything between
-                # term and definition are additional classifiers.
-                definition = child_children[-1]
-                if len(child_children) > 2:
-                    # Render the first classifier (child_children[1]) as part of
-                    # the term header, and handle any extra classifiers plus the
-                    # definition body.
-                    first_classifier = child_children[1]
-                    header = (
-                        Text(term.astext(), style=term_style, end="")
-                        + Text(" : ", end="")
-                        + Text(first_classifier.astext(), style=classifier_style)
-                    )
-                    self.renderables.append(header)
-                    for ch in child_children[2:]:
-                        if isinstance(ch, docutils.nodes.classifier):
-                            self.renderables.append(
-                                Text(" : " + ch.astext(), style=classifier_style)
-                            )
-                        elif isinstance(ch, docutils.nodes.definition):
-                            self.renderables.append(Text("\n    ", end=""))
-                            def_renderables = self._render_admonition_body(ch.children)
-                            self.renderables.extend(def_renderables)
-                            self.renderables.append(Text("\n", end=""))
-                        elif isinstance(ch, docutils.nodes.paragraph):
-                            self.renderables.append(Text("\n    ", end=""))
-                            self.renderables.extend(self._render_child_inline(ch))
-                            self.renderables.append(Text("\n", end=""))
-                        elif isinstance(ch, docutils.nodes.bullet_list):
-                            try:
-                                self.visit_bullet_list(ch)
-                            except docutils.nodes.SkipChildren:
-                                pass
-                        elif isinstance(ch, docutils.nodes.enumerated_list):
-                            try:
-                                self.visit_enumerated_list(ch)
-                            except docutils.nodes.SkipChildren:
-                                pass
-                        elif isinstance(ch, docutils.nodes.literal_block):
-                            try:
-                                self.visit_literal_block(ch)
-                            except docutils.nodes.SkipChildren:
-                                pass
-                        elif isinstance(ch, docutils.nodes.literal):
-                            try:
-                                self.visit_literal(ch)
-                            except docutils.nodes.SkipChildren:
-                                pass
-                        elif isinstance(ch, docutils.nodes.block_quote):
-                            try:
-                                self.visit_block_quote(ch)
-                            except docutils.nodes.SkipChildren:
-                                pass
+        for index, item in enumerate(node.children):
+            if index:
+                self.renderables.append(Text("", end="\n"))
+            header = Text(end="\n")
+            definition_children: List[docutils.nodes.Node] = []
+            for child in getattr(item, "children", []):
+                if isinstance(child, docutils.nodes.term):
+                    term = self._render_inline_children(child)
+                    term.stylize(term_style)
+                    if header:
+                        # Several terms share one definition (Sphinx glossary).
+                        header.append("\n")
+                    header.append_text(term)
+                elif isinstance(child, docutils.nodes.classifier):
+                    header.append(" : ")
+                    classifier = self._render_inline_children(child)
+                    classifier.spans.insert(0, Span(0, len(classifier), classifier_style))
+                    header.append_text(classifier)
+                elif isinstance(child, docutils.nodes.definition):
+                    definition_children.extend(child.children)
                 else:
-                    # len == 2: term + definition (no classifier).
-                    # Rename clarity: `definition` is child_children[1], NOT a
-                    # classifier — the old variable name was misleading.
-                    self.renderables.append(
-                        Text(term.astext(), style=term_style)
-                        + Text("\n    ", end="")
-                        + Text(definition.astext().replace("\n", " "), style=definitions_style)
-                        + Text("\n      ", end="")
-                    )
-            else:
-                term = child_children[0]
-                self.renderables.append(Text(term.astext(), style=term_style) + Text("\n", end=""))
+                    # Hand-built trees may put body elements straight in the item.
+                    definition_children.append(child)
+            if header:
+                self.renderables.append(header)
+            self._emit_indented_body(definition_children, definitions_style)
+        self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def visit_option_list(self, node) -> None:
@@ -2210,33 +2272,29 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         option_description_style = self._get_style("restructuredtext.option_description", default="none")
         for option_list_item in node.children:
             option_group, description = option_list_item.children
-            # option_group.child_text_separator.join(map(lambda x: x.astext(), option_group.children)))
-            option_text = Text(end="")
-            for option in option_group.children:
+            option_text = Text(end="\n")
+            for index, option in enumerate(option_group.children):
+                if index:
+                    option_text.append(option_group.child_text_separator, style=option_child_text_separator_style)
                 try:
                     option_string, option_argument = option.children
                 except ValueError:
                     option_string, option_argument = option.children[0], None
-                option_text += (
-                    Text(option_string.astext(), style=option_string_style)
-                    + (Text(option_argument.astext(), style=option_argument_style) if option_argument else Text())
-                    + (
-                        Text(option_group.child_text_separator, style=option_child_text_separator_style)
-                        if len(option_group.children) > 1
-                        else Text()
-                    )
-                )
+                option_text.append(option_string.astext(), style=option_string_style)
+                if option_argument is not None:
+                    # ``astext()`` already includes the delimiter (" " or "=").
+                    option_text.append(option_argument.astext(), style=option_argument_style)
+            self.renderables.append(option_text)
             if description:
-                option_text += Text("\n    ")
-                option_text += Text(description.astext(), style=option_description_style)
-            self.renderables.append(option_text + Text("\n"))
+                self._emit_indented_body(list(description.children), option_description_style)
+        self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def visit_doctest_block(self, node) -> None:
         style = self._get_style("restructuredtext.literal_block_border", default="grey58")
         self.renderables.append(
             Panel(
-                Syntax(node.astext(), "pycon", theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers)),
+                Syntax(node.astext(), "pycon", theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers), word_wrap=True),
                 border_style=style,
                 box=box.SQUARE,
                 title="doctest block",
@@ -2254,44 +2312,22 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         attribution = children[-1] if children and isinstance(children[-1], docutils.nodes.attribution) else None
         paragraphs = children[:-1] if attribution else children
 
-        for index, paragraph in enumerate(paragraphs):
-            if index:
-                self.renderables.append(Text("▌", style=marker_style))
-            # Use a sub-visitor so inline markup (bold, italic, links, …)
-            # inside the paragraph is preserved instead of being flattened by
-            # astext().
-            para_renderables = self._render_child_inline(paragraph)
-            para_renderables = self._merge_bullet_markers_with_text(para_renderables)
-            if para_renderables and isinstance(para_renderables[0], Text):
-                first = para_renderables[0]
-                first.rstrip()
-                # Apply the block-quote body style so tests that check for a
-                # white span still find one.
-                first.stylize(text_style, 0, len(first))
-                combined = Text("▌ ", style=marker_style)
-                combined.append_text(first)
-                self.renderables.append(combined)
-                # Prepend the same `▌ ` marker to every subsequent Text so
-                # that deeply nested block quotes accumulate the correct number
-                # of markers at every nesting level.
-                for r in para_renderables[1:]:
-                    if isinstance(r, Text):
-                        combined_r = Text("▌ ", style=marker_style)
-                        combined_r.append_text(r)
-                        self.renderables.append(combined_r)
-                    else:
-                        self.renderables.append(r)
-            else:
-                self.renderables.append(Text("▌ ", style=marker_style))
-                self.renderables.extend(para_renderables)
+        body = self._render_body(paragraphs)
+        if body is not None:
+            for renderable in body.renderables:
+                if isinstance(renderable, Text) and renderable:
+                    # Lowest-priority span so inline markup keeps its colours.
+                    renderable.spans.insert(0, Span(0, len(renderable), text_style))
+            bar = Text("▌ ", style=marker_style, end="")
+            self.renderables.append(_Indented(body, bar, bar.copy()))
 
         if attribution:
-            self.renderables.append(NewLine())
+            self.renderables.append(_BlankLine())
             self.renderables.append(
                 Text("  \u2014 " + attribution.astext(), style=author_style)
             )
         else:
-            self.renderables.append(NewLine())
+            self.renderables.append(_BlankLine())
 
         raise docutils.nodes.SkipChildren()
 
@@ -2410,7 +2446,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if self.renderables and isinstance(self.renderables[-1], Text):
             self.renderables[-1].append(node.astext().replace("\n", " "), style=style)
             raise docutils.nodes.SkipChildren()
-        self.renderables.append(Text(node.astext().replace("\n", " "), style=style, end=""))
+        self.renderables.append(_span_text(node.astext().replace("\n", " "), style=style, end=""))
         raise docutils.nodes.SkipChildren()
 
     def visit_header(self, node) -> None:
@@ -2418,7 +2454,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         body = self._render_admonition_body(node.children)
         body = self._clean_body_for_panel(body)
         content = Group(*body) if body else ""
-        self.renderables.insert(0, Panel(Align(content, "center"), title="caption", box=box.DOUBLE, style=style))
+        self.renderables.insert(0, Panel(Align(content, "center"), title="Header", box=box.DOUBLE, style=style))
         raise docutils.nodes.SkipChildren()
 
     def visit_footer(self, node) -> None:
@@ -2435,7 +2471,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if self.renderables and isinstance(self.renderables[-1], Text):
             self.renderables[-1].append(text, style=style)
             raise docutils.nodes.SkipChildren()
-        self.renderables.append(Text(text, style=style, end=""))
+        self.renderables.append(_span_text(text, style=style, end=""))
         raise docutils.nodes.SkipChildren()
 
     def visit_substitution_reference(self, node) -> None:
@@ -2444,14 +2480,18 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if self.renderables and isinstance(self.renderables[-1], Text):
             self.renderables[-1].append(text, style=style)
             raise docutils.nodes.SkipChildren()
-        self.renderables.append(Text(text, style=style, end=""))
+        self.renderables.append(_span_text(text, style=style, end=""))
         raise docutils.nodes.SkipChildren()
 
     def visit_footnote(self, node) -> None:
-        self.footer.append(Align(self._format_labelled_node(node), "left"))
+        self.footnotes.append(Align(self._format_labelled_node(node), "left"))
         raise docutils.nodes.SkipChildren()
 
     def visit_generated(self, node) -> None:
+        if self._heading_context:
+            # Section number from ``.. sectnum::``.
+            self._append_inline_text(node.astext(), Style())
+            raise docutils.nodes.SkipChildren()
         self.footer.append(Align(node.astext(), "left"))
         raise docutils.nodes.SkipChildren()
 
@@ -2472,7 +2512,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             if self.renderables and isinstance(self.renderables[-1], Text):
                 self.renderables[-1].append(problematic_text, style=problematic_style)
             else:
-                self.renderables.append(Text(problematic_text, style=problematic_style, end=""))
+                self.renderables.append(_span_text(problematic_text, style=problematic_style, end=""))
 
         self.errors.append(
             Panel(
@@ -2496,7 +2536,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
         self.renderables.append(
             Panel(
-                Syntax(text, lexer, theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers)),
+                Syntax(text, lexer, theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers), word_wrap=True),
                 border_style=style,
                 box=box.SQUARE,
                 title=title,
@@ -2888,36 +2928,25 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 for child in entry.children
             )
             if has_list:
-                # Table cells should keep list items compact: one visible line
-                # per item without paragraph/list trailing blank lines.
-                renderables = self._merge_bullet_markers_with_text(renderables)
-                renderables = [r for r in renderables if not isinstance(r, NewLine)]
+                # List items lay themselves out (hanging indent) at whatever
+                # width the cell gets; only drop the blank lines lists add.
+                renderables = self._clean_body_for_panel(
+                    [r for r in renderables if not isinstance(r, NewLine)]
+                )
+                for r in renderables:
+                    if isinstance(r, Text):
+                        r.end = "\n"
                 if not renderables:
                     return Text("", style=cell_style)
-                rendered_lines = self.console.render_lines(
-                    Group(*renderables),
-                    options=self.console.options.update(width=2048, max_width=2048),
-                    pad=False,
-                    new_lines=False,
-                )
-                compact_lines: List[Text] = []
-                for line in rendered_lines:
-                    line_text = Text.assemble(
-                        *[(seg.text, seg.style or Style()) for seg in line if not seg.control]
-                    )
-                    line_text.rstrip()
-                    if line_text.plain.strip():
-                        compact_lines.append(line_text)
-                if not compact_lines:
-                    return Text("", style=cell_style)
-                if len(compact_lines) == 1:
-                    return compact_lines[0]
-                return Group(*compact_lines)
+                return renderables[0] if len(renderables) == 1 else Group(*renderables)
             # depart_paragraph appends "\n\n" to trailing Text renderables; strip
             # it so cells don't carry extra vertical whitespace.  Also strip any
             # leading whitespace left over after span-role nodes (:cspan:/:rspan:)
             # are removed (the space between the role and the following text is
             # preserved as a leading space in the text node).
+            renderables = self._clean_body_for_panel(list(renderables))
+            if not renderables:
+                return Text("", style=cell_style)
             for i, r in enumerate(renderables):
                 if isinstance(r, Text):
                     r.rstrip()
@@ -3061,6 +3090,10 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 for line in lines:
                     for token in line.split():
                         widest = max(widest, cell_len(token))
+                if renderable is not None:
+                    # Hanging indents (list items) need their prefix on top of
+                    # the longest word, which the plain lines don't show.
+                    widest = max(widest, Measurement.get(self.console, self.console.options, renderable).minimum)
                 return min(20, widest)
 
             col_widths = [1] * num_cols

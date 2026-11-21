@@ -25,6 +25,7 @@ Formatting contract
   is rendered with a ``grey74`` coloured span.
 """
 
+from conftest import flat_texts
 from rich.align import Align
 from rich.console import Console
 from rich.panel import Panel
@@ -392,9 +393,10 @@ def test_footnote_reference_bracket_label_has_grey74_span(make_visitor):
     assert grey_spans, 'Footnote reference [1] must have a grey74 coloured span'
 
 
-def test_footnote_body_in_visitor_footer(make_visitor):
+def test_footnote_body_in_visitor_footnotes(make_visitor):
     visitor = make_visitor('Text [1]_.\n\n.. [1] Footnote body here.\n')
-    assert visitor.footer, 'Footnote body must populate visitor.footer'
+    assert visitor.footnotes, 'Footnote body must populate visitor.footnotes'
+    assert not visitor.footer, 'Footnotes must not be mixed into the footer directive content'
 
 
 def test_footnote_body_content_visible(render_text):
@@ -415,13 +417,15 @@ def test_definition_list_definition_visible(render_text):
 
 def test_definition_list_term_style_uses_term_style(make_visitor):
     visitor = make_visitor('apple\n    A fruit.\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     definition_texts = [t for t in texts if 'apple' in t.plain]
     assert definition_texts, 'Definition list output must contain the term text'
 
     term_offset = definition_texts[0].plain.index('apple')
     term_style = definition_texts[0].get_style_at_offset(visitor.console, term_offset)
-    assert term_style.color is None, 'Definition list term must use the default term_style'
+    assert term_style.color is None or term_style.color.is_default, (
+        'Definition list term must use the default term_style'
+    )
 
 
 def test_definition_list_multiple_items(render_text):
@@ -447,7 +451,7 @@ def test_plain_definition_list_uses_term_style_branch():
     document.walkabout(visitor)
 
     # The term + definition are both visible in the output.
-    all_plain = ''.join(r.plain for r in visitor.renderables if isinstance(r, Text))
+    all_plain = ''.join(t.plain for t in flat_texts(visitor.renderables))
     assert 'term' in all_plain
     assert 'definition' in all_plain
 
@@ -635,9 +639,7 @@ def test_definition_list_complex_children_branch_coverage():
         default_lexer='python',
     )
     document.walkabout(visitor)
-    plain = ''.join(
-        renderable.plain for renderable in visitor.renderables if isinstance(renderable, Text)
-    )
+    plain = ''.join(t.plain for t in flat_texts(visitor.renderables))
     assert 'term' in plain
     assert 'type-a' in plain
     assert 'type-b' in plain
@@ -1113,7 +1115,7 @@ def test_header_and_footer_preserve_markup(make_visitor):
     from rich.console import Group
     from rich.text import Text
     # Check header
-    header_panels = [r for r in visitor.renderables if isinstance(r, Panel) and r.title == 'caption']
+    header_panels = [r for r in visitor.renderables if isinstance(r, Panel) and r.title == 'Header']
     assert header_panels
     header_panel = header_panels[0]
     assert isinstance(header_panel.renderable, Align)

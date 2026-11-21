@@ -112,6 +112,23 @@ _LATEX_TO_UNICODE_SORTED = tuple(
     sorted(_LATEX_TO_UNICODE.items(), key=lambda item: -len(item[0]))
 )
 
+# One pass over all commands, longest first.  A command ending in a letter
+# must not be followed by another letter, so ``\to`` does not eat the start
+# of ``\top`` and ``\in`` does not match inside ``\index``.
+_LATEX_COMMAND_RE = re.compile(
+    "|".join(
+        re.escape(latex) + ("(?![A-Za-z])" if latex[-1].isalpha() else "")
+        for latex, _ in _LATEX_TO_UNICODE_SORTED
+    )
+)
+
+_DOUBLE_STRUCK = {
+    "C": "ℂ", "H": "ℍ", "N": "ℕ", "P": "ℙ", "Q": "ℚ", "R": "ℝ", "Z": "ℤ",
+    **{chr(c): chr(0x1D538 + c - ord("A")) for c in range(ord("A"), ord("Z") + 1) if chr(c) not in "CHNPQRZ"},
+    **{chr(c): chr(0x1D552 + c - ord("a")) for c in range(ord("a"), ord("z") + 1)},
+    **{chr(c): chr(0x1D7D8 + c - ord("0")) for c in range(ord("0"), ord("9") + 1)},
+}
+
 
 def _convert_math_to_unicode(text: str) -> str:
     """Convert common LaTeX math notation to Unicode approximations.
@@ -137,12 +154,26 @@ def _convert_math_to_unicode(text: str) -> str:
     # _{...} → keep subscript inline
     result = re.sub(r'_\{([^{}]*)\}', r'_\1', result)
 
+    # \\mathbb{R} → ℝ (double-struck letters)
+    result = re.sub(
+        r'\\mathbb\s*\{([^{}]*)\}',
+        lambda m: ''.join(_DOUBLE_STRUCK.get(ch, ch) for ch in m.group(1)),
+        result,
+    )
+    result = re.sub(r'\\mathbb\s*([A-Za-z0-9])', lambda m: _DOUBLE_STRUCK.get(m.group(1), m.group(1)), result)
+
+    # Font and text commands only change the typeface: keep their argument.
+    result = re.sub(
+        r'\\(?:mathrm|mathbf|mathit|mathsf|mathtt|mathcal|mathfrak|text|textrm|textbf|textit|operatorname)\s*\{([^{}]*)\}',
+        r'\1',
+        result,
+    )
+
     # Remove remaining braces
     result = result.replace('{', '').replace('}', '')
 
     # Apply symbol substitutions (longest first to avoid partial replacements)
-    for latex, uni in _LATEX_TO_UNICODE_SORTED:
-        result = result.replace(latex, uni)
+    result = _LATEX_COMMAND_RE.sub(lambda m: _LATEX_TO_UNICODE[m.group(0)], result)
 
     return result
 

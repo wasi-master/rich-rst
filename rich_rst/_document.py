@@ -1,12 +1,14 @@
 """The public RestructuredText renderable."""
+import io
 import threading
-from typing import Any, Dict, Literal, Optional, Union
+from typing import Any, Dict, Iterable, Literal, Optional, Union
 
 # Imports from the rich package for the printing
 from rich import box
 from rich.console import Console, ConsoleOptions, Group, NewLine, RenderResult
 from rich.jupyter import JupyterMixin
 from rich.panel import Panel
+from rich.segment import Segment
 from rich.syntax import SyntaxTheme
 from rich.terminal_theme import DEFAULT_TERMINAL_THEME, TerminalTheme
 from rich.text import Text
@@ -14,11 +16,22 @@ from rich.text import Text
 # Imports from rich_rst._vendor.docutils package for the parsing
 import rich_rst._vendor.docutils.core
 import rich_rst._vendor.docutils.parsers.rst.directives  # noqa: F401
-from rich_rst._directives import _ParsedLiteralDirective, _register_sphinx_directives
-from rich_rst._roles import _register_sphinx_roles
+from rich_rst._directives import _ParsedLiteralDirective
+from rich_rst._registry import parse_scope
 from rich_rst._utils import _validate_default_lexer_name
 from rich_rst._vendor import docutils
 from rich_rst._visitor import RSTVisitor
+
+# Terminal control characters must never reach the terminal from document
+# text: an ESC in the source (or in an included file) could clear the screen,
+# move the cursor or write to the clipboard (OSC 52).  C0 controls other than
+# tab/newline are shown as their Unicode "control picture"; DEL and C1 controls
+# (0x9b is a one-byte CSI) become U+FFFD.
+_CONTROL_CHAR_TABLE: Dict[int, str] = {
+    **{code: chr(0x2400 + code) for code in range(0x20) if chr(code) not in "\t\n"},
+    0x7F: "\u2421",
+    **dict.fromkeys(range(0x80, 0xA0), "\ufffd"),
+}
 
 # Building docutils' settings parser (optparse setup for every component plus
 # reading config files) costs as much as parsing a short document, so build it
@@ -140,6 +153,7 @@ class RestructuredText(JupyterMixin):
             width=width or 80,
             force_terminal=force_terminal,
             record=True,
+            file=io.StringIO(),
         )
         console.print(self)
         return console.export_text()
@@ -165,7 +179,7 @@ class RestructuredText(JupyterMixin):
         str
             A self-contained HTML document.
         """
-        console = Console(width=width or 80, force_terminal=True, record=True)
+        console = Console(width=width or 80, force_terminal=True, record=True, file=io.StringIO())
         console.print(self)
         return console.export_html(theme=theme or DEFAULT_TERMINAL_THEME)
 
@@ -189,15 +203,19 @@ class RestructuredText(JupyterMixin):
         str
             An SVG document as a string.
         """
-        console = Console(width=width or 80, force_terminal=True, record=True)
+        console = Console(width=width or 80, force_terminal=True, record=True, file=io.StringIO())
         console.print(self)
         return console.export_svg(title=title)
 
     def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
-        if self.sphinx_compat:
-            _register_sphinx_roles()
-            _register_sphinx_directives()
+        for segment in self._render(console, options):
+            if segment.control is None and segment.text:
+                text = segment.text.translate(_CONTROL_CHAR_TABLE)
+                if text != segment.text:
+                    segment = Segment(text, segment.style)
+            yield segment
 
+    def _render(self, console: Console, options: ConsoleOptions) -> Iterable[Segment]:
         docutils.parsers.rst.directives.register_directive('parsed-literal', _ParsedLiteralDirective)
 
         # Use the full docutils publish pipeline so that all standard transforms
@@ -207,11 +225,12 @@ class RestructuredText(JupyterMixin):
         if "|page|" in markup and ".. |page|" not in markup:
             markup += "\n\n.. |page| replace:: 1\n"
 
-        document = docutils.core.publish_doctree(
-            markup,
-            source_path=self.filename,
-            settings=_get_docutils_settings(bool(self.allow_file_access)),
-        )
+        with parse_scope(bool(self.sphinx_compat)):
+            document = docutils.core.publish_doctree(
+                markup,
+                source_path=self.filename,
+                settings=_get_docutils_settings(bool(self.allow_file_access)),
+            )
 
         # Render the RST `document` using Rich.
         visitor = RSTVisitor(
@@ -257,7 +276,14 @@ class RestructuredText(JupyterMixin):
                     fixed.end = trailing + fixed.end
                     renderable = fixed
             yield from console.render(renderable, options)
-        if self.show_errors and visitor.errors:
+        # A severe error (e.g. a line over docutils' line-length limit) can
+        # leave nothing to show; print the errors then, even when they are
+        # hidden, rather than rendering a silently empty document.
+        nothing_rendered = not any(
+            not isinstance(r, NewLine) and not (isinstance(r, Text) and not r.plain.strip())
+            for r in visitor.renderables
+        )
+        if visitor.errors and (self.show_errors or (nothing_rendered and self.markup.strip())):
             for error in visitor.errors:
                 yield from console.render(error, options)
 
@@ -266,6 +292,19 @@ class RestructuredText(JupyterMixin):
         if visitor.citations:
             yield from console.render(
                 Panel(Group(*visitor.citations), title="citation", box=box.SQUARE, border_style=citation_border_style, style=citation_style)
+            )
+
+        footnote_style = console.get_style("restructuredtext.footnote", default="none")
+        footnote_border_style = console.get_style("restructuredtext.footnote_border", default="grey74")
+        if visitor.footnotes:
+            yield from console.render(
+                Panel(
+                    Group(*visitor.footnotes),
+                    title="Footnotes",
+                    box=box.SQUARE,
+                    border_style=footnote_border_style,
+                    style=footnote_style,
+                )
             )
 
         style = console.get_style("restructuredtext.footer", default="none")

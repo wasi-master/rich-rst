@@ -602,7 +602,7 @@ class _GlossaryDirective(docutils.parsers.rst.Directive):
     def run(self) -> List[docutils.nodes.Node]:
         container = glossary_block()
         if self.content:
-            self.state.nested_parse(self.content, self.content_offset, container)
+            container += self._parse_entries()
         if 'sorted' in self.options:
             for child in container.children:
                 if isinstance(child, docutils.nodes.definition_list):
@@ -612,6 +612,50 @@ class _GlossaryDirective(docutils.parsers.rst.Directive):
                         else ""
                     )
         return [container]
+
+
+    def _parse_entries(self) -> docutils.nodes.definition_list:
+        """Parse glossary content the way Sphinx does.
+
+        Unindented lines are terms; consecutive term lines share the indented
+        definition that follows them.  Plain docutils parsing would read a
+        multi-term entry as a paragraph followed by a block quote.
+        """
+        from rich_rst._vendor.docutils.statemachine import StringList
+
+        definition_list = docutils.nodes.definition_list()
+        entries: List[Tuple[List[Tuple[str, int]], List[int]]] = []
+        for index, line in enumerate(self.content):
+            if not line.strip():
+                if entries and entries[-1][1]:
+                    entries[-1][1].append(index)
+                continue
+            if line[:1].isspace():
+                if entries:
+                    entries[-1][1].append(index)
+                continue
+            if not entries or entries[-1][1]:
+                entries.append(([], []))
+            entries[-1][0].append((line.strip(), self.content_offset + index + 1))
+
+        for terms, definition_indexes in entries:
+            item = docutils.nodes.definition_list_item()
+            for term_text, lineno in terms:
+                inline_nodes, messages = self.state.inline_text(term_text, lineno)
+                item += docutils.nodes.term(term_text, '', *inline_nodes)
+                item += messages
+            definition = docutils.nodes.definition()
+            if definition_indexes:
+                lines = [self.content[i] for i in definition_indexes]
+                indent = min(len(line) - len(line.lstrip()) for line in lines if line.strip())
+                block = StringList(
+                    [line[indent:] for line in lines],
+                    items=[self.content.items[i] for i in definition_indexes],
+                )
+                self.state.nested_parse(block, self.content_offset + definition_indexes[0], definition)
+            item += definition
+            definition_list += item
+        return definition_list
 
 
 class _DeprecatedRemovedDirective(docutils.parsers.rst.Directive):
@@ -1078,6 +1122,7 @@ def _register_sphinx_directives() -> None:
         docutils.parsers.rst.directives.register_directive('versionadded', _VersionDirective)
         docutils.parsers.rst.directives.register_directive('versionchanged', _VersionDirective)
         docutils.parsers.rst.directives.register_directive('deprecated', _VersionDirective)
+        docutils.parsers.rst.directives.register_directive('versionremoved', _VersionDirective)
         docutils.parsers.rst.directives.register_directive('seealso', _SeeAlsoDirective)
 
         # code-block
@@ -1121,10 +1166,8 @@ def _register_sphinx_directives() -> None:
         docutils.parsers.rst.directives.register_directive('impl-detail', _ImplDetailDirective)
         # include (safe custom implementation with path-traversal guard)
         docutils.parsers.rst.directives.register_directive('include', _IncludeDirective)
-        # class and role: no visual output in terminal rendering; register as no-ops
-        # to prevent "Unknown directive" errors in Sphinx-style documents.
-        for name in ('class', 'role'):
-            docutils.parsers.rst.directives.register_directive(name, _SilentDirective)
+        # ``class`` and ``role`` are core docutils directives and are left alone:
+        # replacing them with no-ops broke ``.. role::`` custom roles.
         # Python domain object descriptions
         for name in (
             'py:function', 'py:class', 'py:method', 'py:attribute', 'py:data',
@@ -1143,6 +1186,12 @@ def _register_sphinx_directives() -> None:
             # JavaScript domain
             'js:function', 'js:class', 'js:method', 'js:attribute', 'js:data',
             'js:module',
+            # Default-domain (unprefixed) forms Sphinx accepts.  ``class`` is
+            # left out: it is a core docutils directive.
+            'function', 'method', 'attribute', 'data', 'exception', 'module',
+            'decorator', 'classmethod', 'staticmethod', 'describe', 'object',
+            # Standard-domain objects
+            'option', 'envvar', 'program',
         ):
             docutils.parsers.rst.directives.register_directive(name, _PyObjectDirective)
         # autodoc

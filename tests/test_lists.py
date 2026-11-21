@@ -17,8 +17,8 @@ Formatting contract
   the last item.
 """
 
+from conftest import flat_texts
 from rich.console import NewLine
-from rich.text import Text
 
 # ── Bullet lists ─────────────────────────────────────────────────────────────
 
@@ -41,14 +41,14 @@ def test_bullet_list_items_render_without_blank_lines_between_entries(render_tex
 
 def test_bullet_list_marker_plain_text_is_bullet_char(make_visitor):
     visitor = make_visitor('* item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.lstrip().startswith('•')]
     assert markers, "Bullet list must produce a Text starting with '•'"
 
 
 def test_bullet_list_marker_style_is_bold_yellow(make_visitor):
     visitor = make_visitor('* item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.lstrip().startswith('•')]
     assert markers
     # The marker style becomes the base style of the combined text
@@ -96,7 +96,7 @@ def test_enumerated_list_items_render_without_blank_lines_between_entries(render
 
 def test_enumerated_list_first_marker_plain_text(make_visitor):
     visitor = make_visitor('#. item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     # Marker is " 1." (space + digit + suffix)
     markers = [t for t in texts if t.plain.strip() == '1.']
     assert markers, "First enumerated marker must contain '1.'"
@@ -104,7 +104,7 @@ def test_enumerated_list_first_marker_plain_text(make_visitor):
 
 def test_enumerated_list_marker_style_is_bold_yellow(make_visitor):
     visitor = make_visitor('#. item\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.strip().rstrip('.').isdigit()]
     assert markers
     assert str(markers[0].style) == 'bold yellow', (
@@ -114,7 +114,7 @@ def test_enumerated_list_marker_style_is_bold_yellow(make_visitor):
 
 def test_enumerated_list_multiple_markers_increment(make_visitor):
     visitor = make_visitor('#. one\n#. two\n#. three\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.strip().rstrip('.').isdigit()]
     nums = [int(t.plain.strip().rstrip('.')) for t in markers]
     assert sorted(nums) == [1, 2, 3], f'Markers must be 1, 2, 3; got {nums}'
@@ -150,14 +150,14 @@ def test_nested_bullet_both_levels_visible(render_text):
 
 def test_nested_bullet_level2_uses_open_circle_marker(make_visitor):
     visitor = make_visitor('* outer\n\n  * inner\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     l2_markers = [t for t in texts if '∘' in t.plain]
     assert l2_markers, "Level-2 bullet must use the '∘' open-circle marker"
 
 
 def test_nested_bullet_level1_uses_bullet_marker(make_visitor):
     visitor = make_visitor('* outer\n\n  * inner\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     l1_markers = [t for t in texts if t.plain.lstrip().startswith('•')]
     assert l1_markers, "Level-1 bullet must use the '•' filled-circle marker"
 
@@ -188,7 +188,7 @@ def test_nested_enumerated_both_levels_visible(render_text):
 
 def test_nested_enumerated_inner_marker_is_number_one(make_visitor):
     visitor = make_visitor('#. outer\n\n   #. inner\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     # Both outer and inner start from 1
     markers_1 = [t for t in texts if t.plain.strip() == '1.']
     assert len(markers_1) == 2, 'Each enumerated level starts at 1'
@@ -227,7 +227,7 @@ def test_enumerated_list_item_with_code_block(render_text):
 
 def test_enumerated_list_custom_start_index(make_visitor):
     visitor = make_visitor('3. three\n4. four\n5. five\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     markers = [t for t in texts if t.plain.strip().rstrip('.').isdigit()]
     nums = [int(t.plain.strip().rstrip('.')) for t in markers]
     assert nums == [3, 4, 5], f'List starting at 3 must render markers 3, 4, 5; got {nums}'
@@ -244,7 +244,7 @@ def test_enumerated_list_custom_start_content_visible(render_text):
 
 def test_enumerated_list_loweralpha_markers(make_visitor):
     visitor = make_visitor('a. alpha\nb. beta\nc. gamma\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     stripped = [t.plain.strip() for t in texts]
     marker_plains = [s for s in stripped if len(s) >= 2 and s[-1] == '.']
     labels = [p.rstrip('.') for p in marker_plains]
@@ -253,7 +253,7 @@ def test_enumerated_list_loweralpha_markers(make_visitor):
 
 def test_enumerated_list_upperalpha_markers(make_visitor):
     visitor = make_visitor('A. Alpha\nB. Beta\nC. Gamma\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     stripped = [t.plain.strip() for t in texts]
     marker_plains = [s for s in stripped if len(s) >= 2 and s[-1] == '.']
     labels = [p.rstrip('.') for p in marker_plains]
@@ -262,7 +262,7 @@ def test_enumerated_list_upperalpha_markers(make_visitor):
 
 def test_enumerated_list_lowerroman_markers(make_visitor):
     visitor = make_visitor('i. one\nii. two\niii. three\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     stripped = [t.plain.strip() for t in texts]
     marker_plains = [s for s in stripped if len(s) >= 2 and s[-1] == '.']
     labels = [p.rstrip('.') for p in marker_plains]
@@ -271,7 +271,7 @@ def test_enumerated_list_lowerroman_markers(make_visitor):
 
 def test_enumerated_list_upperroman_markers(make_visitor):
     visitor = make_visitor('I. ONE\nII. TWO\nIII. THREE\n')
-    texts = [r for r in visitor.renderables if isinstance(r, Text)]
+    texts = flat_texts(visitor.renderables)
     stripped = [t.plain.strip() for t in texts]
     marker_plains = [s for s in stripped if len(s) >= 2 and s[-1] == '.']
     labels = [p.rstrip('.') for p in marker_plains]

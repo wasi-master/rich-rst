@@ -24,6 +24,12 @@ Formatting contract (in-sentence context)
 from rich.text import Text
 
 
+def _eff(text_obj):
+    """Effective style of the first character (base style combined with spans)."""
+    from rich.console import Console
+    return text_obj.get_style_at_offset(Console(), 0)
+
+
 def _get_text(make_visitor, rst):
     visitor = make_visitor(rst)
     return next(r for r in visitor.renderables if isinstance(r, Text))
@@ -53,7 +59,7 @@ def _code_spans(t):
 
 def test_role_emphasis_standalone_has_italic_base_style(make_visitor):
     t = _get_text(make_visitor, ':emphasis:`italic text`')
-    italic_base = t.style.italic is True
+    italic_base = _eff(t).italic is True
     italic_span = bool(_italic_spans(t))
     assert italic_base or italic_span, ':emphasis: must produce italic formatting'
 
@@ -70,7 +76,7 @@ def test_role_emphasis_in_sentence_has_italic_span(make_visitor):
 
 def test_role_strong_standalone_has_bold_base_style(make_visitor):
     t = _get_text(make_visitor, ':strong:`bold text`')
-    bold_base = t.style.bold is True
+    bold_base = _eff(t).bold is True
     bold_span = bool(_bold_spans(t))
     assert bold_base or bold_span, ':strong: must produce bold formatting'
 
@@ -87,10 +93,10 @@ def test_role_strong_in_sentence_has_bold_span(make_visitor):
 
 def test_role_literal_standalone_has_code_style(make_visitor):
     t = _get_text(make_visitor, ':literal:`code text`')
-    assert t.style.color and t.style.color.name == 'grey78', (
+    assert _eff(t).color and _eff(t).color.name == 'grey78', (
         ':literal: standalone must have grey78 foreground'
     )
-    assert t.style.bgcolor and t.style.bgcolor.name == 'grey7', (
+    assert _eff(t).bgcolor and _eff(t).bgcolor.name == 'grey7', (
         ':literal: standalone must have grey7 background'
     )
 
@@ -107,8 +113,8 @@ def test_role_literal_in_sentence_has_code_span(make_visitor):
 
 def test_role_code_standalone_has_code_style(make_visitor):
     t = _get_text(make_visitor, ':code:`import os`')
-    assert t.style.color and t.style.color.name == 'grey78'
-    assert t.style.bgcolor and t.style.bgcolor.name == 'grey7'
+    assert _eff(t).color and _eff(t).color.name == 'grey78'
+    assert _eff(t).bgcolor and _eff(t).bgcolor.name == 'grey7'
 
 
 def test_role_code_in_sentence_has_code_span(make_visitor):
@@ -201,7 +207,7 @@ def test_role_sup_multiple_digits(make_visitor):
 
 def test_role_title_reference_standalone_italic(make_visitor):
     t = _get_text(make_visitor, ':title-reference:`My Book`')
-    italic_base = t.style.italic is True
+    italic_base = _eff(t).italic is True
     italic_span = bool(_italic_spans(t))
     assert italic_base or italic_span, ':title-reference: must produce italic formatting'
 
@@ -215,14 +221,14 @@ def test_role_title_reference_in_sentence_italic_span(make_visitor):
 
 def test_role_title_alias_is_italic(make_visitor):
     t = _get_text(make_visitor, ':title:`Dune`')
-    italic_base = t.style.italic is True
+    italic_base = _eff(t).italic is True
     italic_span = bool(_italic_spans(t))
     assert italic_base or italic_span, ':title: alias must produce italic formatting'
 
 
 def test_role_t_alias_is_italic(make_visitor):
     t = _get_text(make_visitor, ':t:`Dune`')
-    italic_base = t.style.italic is True
+    italic_base = _eff(t).italic is True
     italic_span = bool(_italic_spans(t))
     assert italic_base or italic_span, ':t: alias must produce italic formatting'
 

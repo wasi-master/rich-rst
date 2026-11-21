@@ -60,3 +60,26 @@ def render_text():
         return console.export_text()
 
     return _render
+
+
+def flat_texts(renderables):
+    """Return every Text in *renderables*, looking inside list items and groups.
+
+    List items are ``_Indented`` renderables: the marker is their ``first``
+    prefix Text and the item body is a ``Group``.
+    """
+    from rich.console import Group
+    from rich.text import Text
+
+    from rich_rst._visitor import _Indented
+
+    found = []
+    for renderable in renderables:
+        if isinstance(renderable, Text):
+            found.append(renderable)
+        elif isinstance(renderable, _Indented):
+            found.append(renderable.first)
+            found.extend(flat_texts([renderable.renderable]))
+        elif isinstance(renderable, Group):
+            found.extend(flat_texts(renderable.renderables))
+    return found

@@ -39,12 +39,12 @@ API vs CLI defaults
 
 The defaults are intentionally close, but one common difference is easy to miss:
 
-- Python API ``RestructuredText(..., show_errors=True)`` defaults to showing
-  parse/system messages.
-- CLI ``python -m rich_rst ...`` defaults to hiding parse/system messages unless
-  ``--show-errors`` is passed.
-
-If you compare API and CLI output, align this option first.
+- Both the Python API (``RestructuredText(..., show_errors=False)``) and the
+  CLI (``python -m rich_rst ...``) hide parse/system messages by default. Pass
+  ``show_errors=True`` or ``--show-errors`` to list them after the document.
+- When an error leaves nothing to render (for example a line longer than
+  docutils' 10,000-character limit), the messages are shown anyway so the
+  output is never silently empty.
 
 What is intentionally simplified
 --------------------------------

@@ -274,6 +274,7 @@ Styles used when ``sphinx_compat=True`` is set:
    restructuredtext.versionchanged  (default: "bold cyan")
    restructuredtext.deprecated      (default: "bold yellow")
    restructuredtext.deprecated_removed (default: "bold red")
+   restructuredtext.versionremoved  (default: "bold red")
    restructuredtext.glossary        (default: "bold")
 
 Other elements
@@ -286,6 +287,8 @@ Other elements
    restructuredtext.topic            (default: "bold cyan")
    restructuredtext.footer           (default: "none")
    restructuredtext.footer_border    (default: "grey74")
+   restructuredtext.footnote         (default: "none")
+   restructuredtext.footnote_border  (default: "grey74")
 
 Full Customization Example
 ---------------------------

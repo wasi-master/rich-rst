@@ -4,6 +4,28 @@
 
 - Fix `python -m rich_rst --output FILE` also printing the rendered document to stdout; the rendering now goes to the file only, as documented.
 - Fix `python -m rich_rst --output FILE --save-html FILE.html` writing an HTML file without any content, because the plain-text export cleared the recorded console output before the HTML export ran.
+- Fix a link or inline literal at the start of a paragraph styling the rest of that paragraph and every paragraph after it (the whole text became a hyperlink, or took the literal's grey background).
+- Fix `.. role::` and `.. class::` doing nothing when `sphinx_compat=True` (the default): they were replaced with no-op directives, so custom roles rendered as raw source.
+- Fix `sphinx_compat=False` still recognising Sphinx roles and directives after an earlier render had used `sphinx_compat=True`, and custom roles defined in one document leaking into the next.
+- Fix `render_to_string()`, `render_to_html()` and `render_to_svg()` also printing the document to stdout.
+- Terminal control characters in the document (such as ESC sequences that clear the screen or write to the clipboard) are now shown as visible symbols instead of being sent to the terminal.
+- Fix list items losing their indentation: wrapped lines, later paragraphs, code blocks, tables and admonitions inside an item now line up under the item text, and admonitions in list items are no longer cut off. Enumerated list markers are right-aligned.
+- Fix paragraphs in definition lists and option-list descriptions being merged onto one line; definitions and descriptions keep their inline markup and indentation.
+- Fix block quotes containing lists or code blocks losing the quote bar on those lines.
+- Fix inline targets (`` _`text` ``) disappearing from the output.
+- Long lines in literal and code blocks now wrap instead of being cut off.
+- Show the `:caption:` of `code-block` directives (as the panel subtitle).
+- When errors are hidden, invalid markup is now shown as its own block with its line breaks, instead of being flattened into the next paragraph (which could also push the following panel onto the same line and cut it off).
+- If an error leaves nothing to render (such as a line over docutils' length limit), the error is shown instead of an empty document.
+- Section titles and subtitles keep their inline markup (bold, literals, links).
+- Footnotes now appear in a "Footnotes" panel, separate from the `.. footer::` directive's "Footer" panel; the `.. header::` panel is titled "Header" instead of "caption".
+- Fix option lists ending each option group with a stray separator (`-x, --extra, `).
+- Support `\mathbb{...}` and font commands such as `\mathrm{...}` and `\text{...}` in math, and stop symbol names matching inside longer commands (`\to` in `\top`).
+- Support `.. versionremoved::` and the unprefixed Sphinx object directives (`.. function::`, `.. describe::`, `.. option::`, `.. envvar::` and others).
+- Glossary entries with several terms are parsed like Sphinx: each term gets its own line above the shared definition.
+- Object descriptions with no body no longer show an empty row.
+- Fix the CLI's file-error panel showing raw `[bold red]` markup.
+- Docs: the limitations page said the Python API shows errors by default; it hides them, like the CLI.
 
 ### [0.1.0]
 

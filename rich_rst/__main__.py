@@ -291,11 +291,13 @@ pre {{
     except OSError as e:
         console.print(
             Panel(
-                Text(
-                    f'[bold red]Error reading file[/bold red]\n\n'
-                    f'Path: {args.path!r}\n'
+                Text.assemble(
+                    # Text() does not parse console markup, so style the
+                    # heading explicitly; the path stays literal text.
+                    ('Error reading file', 'bold red'),
+                    f'\n\nPath: {args.path!r}\n'
                     f'Reason: {e.strerror}\n\n'
-                    'Check that the file exists and you have read permission.'
+                    'Check that the file exists and you have read permission.',
                 ),
                 title='[bold]File Error[/bold]',
                 style='red',
