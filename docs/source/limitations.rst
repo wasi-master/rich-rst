@@ -26,8 +26,9 @@ Important caveats:
 - ``.. literalinclude::`` only reads files when ``allow_file_access=True``;
   otherwise it renders a stub panel showing the referenced file name.  Paths
   outside the source document's directory are always rejected.
-- ``.. only::`` always renders content; the expression is accepted but not
-  evaluated.
+- ``.. only::`` renders its content unless you pass ``tags`` (CLI:
+  ``--tag``). With tags, expressions such as ``html and not latex`` are
+  evaluated against them.
 - ``.. hlist::`` accepts ``:columns:``, but terminal output is rendered as a
   regular bullet list.
 - ``.. highlight::`` is accepted silently and has no direct visual output.

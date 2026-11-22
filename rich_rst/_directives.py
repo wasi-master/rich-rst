@@ -312,8 +312,40 @@ class _TodoDirective(docutils.parsers.rst.Directive):
         return [node]
 
 
+def _evaluate_only(expression: str, tags: Any) -> bool:
+    """Evaluate a Sphinx ``only`` expression (``html and not latex``) against *tags*.
+
+    Only names, ``and``, ``or``, ``not`` and parentheses are allowed; anything
+    else raises :class:`ValueError`.
+    """
+    import ast
+
+    try:
+        tree = ast.parse(expression.strip(), mode="eval")
+    except SyntaxError:
+        raise ValueError(f"invalid only expression: {expression!r}") from None
+
+    def evaluate(node: ast.AST) -> bool:
+        if isinstance(node, ast.Expression):
+            return evaluate(node.body)
+        if isinstance(node, ast.Name):
+            return node.id in tags
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            return not evaluate(node.operand)
+        if isinstance(node, ast.BoolOp):
+            values = [evaluate(value) for value in node.values]
+            return all(values) if isinstance(node.op, ast.And) else any(values)
+        raise ValueError(f"invalid only expression: {expression!r}")
+
+    return evaluate(tree)
+
+
 class _OnlyDirective(docutils.parsers.rst.Directive):
-    """Handles ``.. only::`` — always renders content."""
+    """Handles ``.. only::``.
+
+    Without tags (the ``tags`` option of :class:`~rich_rst.RestructuredText`)
+    the content is always rendered.  With tags, the expression decides.
+    """
 
     required_arguments = 1
     optional_arguments = 0
@@ -322,6 +354,20 @@ class _OnlyDirective(docutils.parsers.rst.Directive):
     option_spec = {}  # type: ignore[assignment,var-annotated]
 
     def run(self) -> List[docutils.nodes.Node]:
+        tags = getattr(self.state.document.settings, "rich_rst_only_tags", None)
+        if tags is not None:
+            try:
+                included = _evaluate_only(self.arguments[0], tags)
+            except ValueError as error:
+                message = self.state.document.reporter.warning(
+                    f"{error}; the content is shown", line=self.lineno
+                )
+                return [message, *self._parse_content()]
+            if not included:
+                return []
+        return self._parse_content()
+
+    def _parse_content(self) -> List[docutils.nodes.Node]:
         container = docutils.nodes.container()
         if self.content:
             self.state.nested_parse(self.content, self.content_offset, container)

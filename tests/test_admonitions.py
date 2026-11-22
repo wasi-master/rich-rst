@@ -32,7 +32,8 @@ import pytest
 from rich.console import Console
 from rich.panel import Panel
 
-from rich_rst import RestructuredText, _register_sphinx_directives
+from rich_rst import RestructuredText
+from rich_rst._directives import _register_sphinx_directives
 
 
 def _first_panel(make_visitor, directive):

@@ -8,7 +8,16 @@
 - `RestructuredText.diagnostics()` returns the document's problems as `Diagnostic` objects (level, type, message, source, line), including those found by docutils' transforms such as unknown link targets. The CLI's `--check` prints the warnings and errors and exits with status 1 if there are any, so it can lint documentation in CI.
 - `RestructuredText.outline()` lists the section titles as `Heading(level, title, line)`, and `section="Title"` renders one section with its subsections. The CLI gets `--toc` and `--section TITLE`.
 - `--pager`/`-p` shows the CLI output in a pager, with colours.
-- `background="light"` switches to colours readable on a light terminal (inline literals, block quotes, list markers, signature types and borders) and to the `default` Pygments theme unless `code_theme` is given. `background="auto"` asks the terminal for its background colour (OSC 11, falling back to `$COLORFGBG`) via the new `rich_rst.detect_background()`. The CLI's `--background` defaults to `auto` when printing to a terminal. Styles in the console's theme still take precedence.
+- `rich_rst.inline(text)` renders a short piece of reST (CLI help, a table cell) as one `Text`: inline markup is styled, plain text is unstyled so it takes the surrounding style, and there are no panels or trailing newline.
+- `--watch`/`-W` renders the file again each time it is saved, until Ctrl-C.
+- `RSTVisitor.renders(NodeClass, depart=...)` registers a handler as a decorator, and `RSTVisitor.registered(...)` registers handlers for a `with` block and restores the previous ones afterwards.
+- `rich_rst.DEFAULT_STYLES` / `DEFAULT_THEME` list every style name with its default value (`LIGHT_STYLES` / `LIGHT_THEME` for light backgrounds).
+- `tags=` (CLI: `--tag`) evaluates `.. only::` expressions such as `html and not latex`; without tags every `only` block is still shown.
+- `background="light"` switches to colours readable on a light terminal (inline literals, block quotes, list markers, signature types and borders) and to the `default` Pygments theme unless `code_theme` is given. `background="auto"` asks the terminal for its background colour (OSC 11, falling back to `$COLORFGBG`) via the new `rich_rst.detect_background()`. The CLI's `--background` defaults to `auto` when printing to a terminal. Styles in the console's theme still take precedence. Styles whose names are built while rendering (object descriptions, admonitions) get light colours too.
+
+### Deprecations
+
+- The package root no longer imports dozens of internal names (directive classes, node classes, `strip_tags`, `MLStripper`, `_register_sphinx_*` and others). Accessing them through `rich_rst.` still works but emits a `DeprecationWarning` naming the module to import from; they will be removed from the root in a future release. `__all__` no longer lists the undefined name `rich_rst`, and `dir(rich_rst)` shows only the public API.
 
 ### Fixes
 

@@ -20,7 +20,7 @@ from rich.style import Style
 from rich.table import Table
 from rich.text import Text
 
-from rich_rst import _register_sphinx_directives
+from rich_rst._directives import _register_sphinx_directives
 
 # ── Basic table structure ─────────────────────────────────────────────────────
 
@@ -1170,7 +1170,7 @@ def test_flat_table_stub_columns(make_visitor):
 
 def test_flat_table_col_widths_tuple(monkeypatch, make_visitor):
     # Mock get_column_widths to return a tuple instead of list
-    from rich_rst import _FlatTableDirective
+    from rich_rst._directives import _FlatTableDirective
 
     def mock_get_widths(self, max_cols):
         return (None, [50, 50])
@@ -1261,7 +1261,7 @@ def test_flat_table_invalid_rspan_negative(render_text):
 
 def test_flat_table_empty_parsed_row_mock(monkeypatch, make_visitor):
     # Mock _parse_row_item to return an empty list only on the second row (row_num == 1)
-    from rich_rst import _FlatTableBuilder
+    from rich_rst._directives import _FlatTableBuilder
 
     original_parse = _FlatTableBuilder._parse_row_item
 

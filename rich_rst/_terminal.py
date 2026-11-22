@@ -10,7 +10,7 @@ import os
 import re
 import sys
 import time
-from typing import Dict, Optional, Tuple
+from typing import Dict, Literal, Optional, Tuple
 
 #: Code theme used for code blocks on a light background.
 LIGHT_CODE_THEME = "default"
@@ -46,6 +46,33 @@ LIGHT_STYLE_DEFAULTS: Dict[str, str] = {
     "restructuredtext.js_desc.signature.number": "dark_green",
 }
 
+#: Dark-background default values and their light-background replacements,
+#: for style names not listed in :data:`LIGHT_STYLE_DEFAULTS` (including
+#: names built at render time, such as ``restructuredtext.py_desc.function``).
+LIGHT_VALUE_SWAPS: Dict[str, str] = {
+    "white": "default",
+    "bold white": "bold",
+    "yellow": "dark_orange3",
+    "bold yellow": "bold dark_orange3",
+    "bold bright_yellow": "bold dark_orange3",
+    "cyan": "dark_cyan",
+    "bold cyan": "bold dark_cyan",
+    "bright_cyan": "dark_cyan",
+    "bright_magenta": "magenta",
+    "green": "dark_green",
+    "bold green": "bold dark_green",
+    "grey89": "grey35",
+    "grey78 on grey7": "grey15 on grey89",
+    "grey74": "grey42",
+    "grey58": "grey50",
+}
+
+
+def light_default(value: str) -> str:
+    """The light-background replacement for a dark-background default value."""
+    return LIGHT_VALUE_SWAPS.get(value, value)
+
+
 BACKGROUNDS = ("dark", "light", "auto")
 
 _OSC11_REPLY = re.compile(rb"\]11;rgb:([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})")
@@ -68,7 +95,7 @@ def parse_osc11_reply(reply: bytes) -> Optional[Tuple[float, float, float]]:
     return red, green, blue
 
 
-def background_from_colorfgbg(value: Optional[str]) -> Optional[str]:
+def background_from_colorfgbg(value: Optional[str]) -> Optional[Literal["dark", "light"]]:
     """Read the background from ``$COLORFGBG`` (``"fg;bg"``, set by some terminals)."""
     if not value:
         return None
@@ -133,7 +160,7 @@ def _query_osc11(timeout: float) -> Optional[bytes]:
         os.close(fd)
 
 
-def detect_background(timeout: float = 0.25) -> Optional[str]:
+def detect_background(timeout: float = 0.25) -> Optional[Literal["dark", "light"]]:
     """Guess whether the terminal has a ``"dark"`` or ``"light"`` background.
 
     Asks the terminal with the OSC 11 escape sequence (supported by most
@@ -148,10 +175,10 @@ def detect_background(timeout: float = 0.25) -> Optional[str]:
     return background_from_colorfgbg(os.environ.get("COLORFGBG"))
 
 
-def resolve_background(background: str) -> str:
+def resolve_background(background: str) -> Literal["dark", "light"]:
     """Turn ``"auto"`` into ``"dark"`` or ``"light"``; validate the others."""
     if background not in BACKGROUNDS:
         raise ValueError(f"background must be 'dark', 'light' or 'auto', got {background!r}")
     if background == "auto":
         return detect_background() or "dark"
-    return background
+    return "light" if background == "light" else "dark"

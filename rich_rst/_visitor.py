@@ -1,4 +1,5 @@
 """The docutils node visitor that produces rich renderables."""
+import contextlib
 import re
 import threading
 from typing import (
@@ -6,6 +7,7 @@ from typing import (
     Callable,
     ClassVar,
     Dict,
+    Iterator,
     List,
     Literal,
     Optional,
@@ -153,6 +155,10 @@ class _Indented:
         return Measurement(inner.minimum + width, inner.maximum + width)
 
 
+def _no_op_handler(visitor: Any, node: Any) -> None:
+    """Visit handler used when ``registered()`` is given only a departure."""
+
+
 # pylama:ignore=D,C0116
 class RSTVisitor(docutils.nodes.SparseNodeVisitor):
     """A visitor that produces rich renderables.
@@ -257,6 +263,54 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             cls._custom_visitors.pop(node_class, None)
 
     @classmethod
+    def renders(
+        cls, node_class: Type[docutils.nodes.Node], *, depart: Optional[Callable[..., Any]] = None
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        """Decorator: register the decorated function as the visit handler for *node_class*.
+
+        ::
+
+            @RSTVisitor.renders(MyNode)
+            def render_my_node(visitor, node):
+                visitor.renderables.append(Text(node.astext()))
+                raise docutils.nodes.SkipChildren()
+
+        Pass ``depart=`` to also register a departure handler.  The function
+        is returned unchanged.
+        """
+        def decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
+            cls.register_visitor(node_class, visit_fn=fn, depart_fn=depart)
+            return fn
+        return decorator
+
+    @classmethod
+    @contextlib.contextmanager
+    def registered(
+        cls,
+        node_class: Type[docutils.nodes.Node],
+        visit_fn: Optional[Callable[..., Any]] = None,
+        depart_fn: Optional[Callable[..., Any]] = None,
+    ) -> Iterator[None]:
+        """Register handlers for *node_class* for the duration of a ``with`` block.
+
+        Whatever was registered for *node_class* before is restored afterwards,
+        which suits tests and one-off renders::
+
+            with RSTVisitor.registered(MyNode, render_my_node):
+                console.print(RestructuredText(text))
+        """
+        own = cls.__dict__.get("_custom_visitors")
+        previous = own.get(node_class) if own is not None else None
+        cls.register_visitor(node_class, visit_fn=visit_fn or _no_op_handler, depart_fn=depart_fn)
+        try:
+            yield
+        finally:
+            if previous is None:
+                cls.unregister_visitor(node_class)
+            else:
+                cls._custom_visitors[node_class] = previous
+
+    @classmethod
     def list_registered_visitors(cls) -> Dict[Type[docutils.nodes.Node], Tuple[Optional[Callable[..., Any]], Optional[Callable[..., Any]]]]:
         """Return a snapshot of the current custom-visitor registry.
 
@@ -296,6 +350,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         default_lexer: Optional[str] = "python",
         admonition_style: Literal["panel", "compact"] = "panel",
         style_defaults: Optional[Dict[str, str]] = None,
+        style_value_swaps: Optional[Dict[str, str]] = None,
         source_name: Optional[str] = None,
         source_lines: Optional[Sequence[str]] = None,
     ) -> None:
@@ -320,6 +375,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         # Replacement default values for style names (the light-background
         # palette); a style defined in the console's theme still wins.
         self.style_defaults: Dict[str, str] = dict(style_defaults or {})
+        # Replacement default *values*, for names not in ``style_defaults``.
+        self.style_value_swaps: Dict[str, str] = dict(style_value_swaps or {})
         # The document's source, used to show the offending lines in errors.
         self.source_name: Optional[str] = source_name
         self.source_lines: Optional[Sequence[str]] = source_lines
@@ -387,7 +444,11 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if self._style_cache_console is not self.console:
             self._style_cache = {}
             self._style_cache_console = self.console
-        default = self.style_defaults.get(name, default)
+        override = self.style_defaults.get(name)
+        if override is not None:
+            default = override
+        elif isinstance(default, str):
+            default = self.style_value_swaps.get(default, default)
         key = (name, default)
         style = self._style_cache.get(key)
         if style is None:
@@ -651,6 +712,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             default_lexer=self.default_lexer,
             admonition_style=self.admonition_style,
             style_defaults=self.style_defaults,
+            style_value_swaps=self.style_value_swaps,
             source_name=self.source_name,
             source_lines=self.source_lines,
         )

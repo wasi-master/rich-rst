@@ -21,7 +21,9 @@ import pytest
 from rich.console import Console
 from rich.text import Text
 
-from rich_rst import RestructuredText, _register_sphinx_directives, _register_sphinx_roles
+from rich_rst import RestructuredText
+from rich_rst._directives import _register_sphinx_directives
+from rich_rst._roles import _register_sphinx_roles
 
 
 @pytest.fixture(autouse=True)

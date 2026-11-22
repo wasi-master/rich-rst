@@ -197,7 +197,7 @@ def test_raw_html_tags_stripped_content_visible(render_text):
 
 def test_raw_html_falls_back_when_tag_stripping_fails(render_text, monkeypatch):
     monkeypatch.setattr(
-        'rich_rst.MLStripper.feed', lambda self, html: (_ for _ in ()).throw(ValueError('boom'))
+        'rich_rst._utils.MLStripper.feed', lambda self, html: (_ for _ in ()).throw(ValueError('boom'))
     )
 
     out = render_text('.. raw:: html\n\n   <b>bold</b>\n')
@@ -304,12 +304,12 @@ def test_code_block_dedent_option_applies(make_visitor):
 
 
 def test_validate_default_lexer_name_accepts_none():
-    assert rich_rst._validate_default_lexer_name(None) is None
+    assert rich_rst._utils._validate_default_lexer_name(None) is None
 
 
 def test_validate_default_lexer_name_rejects_unknown():
     with pytest.raises(ValueError):
-        rich_rst._validate_default_lexer_name('definitely-not-a-lexer')
+        rich_rst._utils._validate_default_lexer_name('definitely-not-a-lexer')
 
 
 def test_guess_lexer_with_unknown_language(render_text):
@@ -501,7 +501,7 @@ def test_code_block_dedent_invalid(make_visitor):
 
 
 def test_code_block_lineno_start_invalid(monkeypatch, make_visitor):
-    from rich_rst import _CodeBlockDirective
+    from rich_rst._directives import _CodeBlockDirective
 
     monkeypatch.setitem(
         _CodeBlockDirective.option_spec, 'lineno-start', docutils.parsers.rst.directives.unchanged
@@ -531,7 +531,7 @@ def test_code_block_number_lines_valid(make_visitor):
 
 
 def test_code_block_number_lines_invalid(monkeypatch, make_visitor):
-    from rich_rst import _CodeBlockDirective
+    from rich_rst._directives import _CodeBlockDirective
 
     monkeypatch.setitem(
         _CodeBlockDirective.option_spec, 'number-lines', docutils.parsers.rst.directives.unchanged

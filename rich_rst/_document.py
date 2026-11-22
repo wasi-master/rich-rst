@@ -1,7 +1,7 @@
 """The public RestructuredText renderable."""
 import io
 import threading
-from typing import Any, Dict, Iterable, List, Literal, NamedTuple, Optional, Tuple, Union
+from typing import Any, Dict, FrozenSet, Iterable, List, Literal, NamedTuple, Optional, Tuple, Union
 
 # Imports from the rich package for the printing
 from rich import box
@@ -126,6 +126,11 @@ class RestructuredText(JupyterMixin):
         ignored), including its subsections.  Rendering raises
         :class:`ValueError` if there is no such section; :meth:`outline`
         lists the titles.
+    tags : Optional[Iterable[str]]
+        Tags for Sphinx's ``.. only::`` directive, such as ``{"html"}``.
+        With tags, ``.. only:: html and not latex`` shows its content only
+        when the expression is true. ``None`` (default) shows every
+        ``only`` block.
     """
 
     def __init__(
@@ -142,13 +147,14 @@ class RestructuredText(JupyterMixin):
         allow_file_access: bool = False,
         background: Literal["dark", "light", "auto"] = "dark",
         section: Optional[str] = None,
+        tags: Optional[Iterable[str]] = None,
     ) -> None:
         if admonition_style not in ("panel", "compact"):
             raise ValueError(
                 f"admonition_style must be 'panel' or 'compact', got {admonition_style!r}"
             )
         self.markup: str = markup
-        self.background: Literal["dark", "light"] = _terminal.resolve_background(background)  # type: ignore[assignment]
+        self.background: Literal["dark", "light"] = _terminal.resolve_background(background)
         if code_theme is None:
             code_theme = _terminal.LIGHT_CODE_THEME if self.background == "light" else _terminal.DARK_CODE_THEME
         self.code_theme: Optional[Union[str, SyntaxTheme]] = code_theme
@@ -161,6 +167,9 @@ class RestructuredText(JupyterMixin):
         self.admonition_style: Literal["panel", "compact"] = admonition_style
         self.allow_file_access: bool = allow_file_access
         self.section: Optional[str] = section
+        self.tags: Optional[FrozenSet[str]] = None if tags is None else frozenset(
+            [tags] if isinstance(tags, str) else tags
+        )
         # (console, options key, renderables) from the last __rich_measure__.
         self._measured: Optional[Tuple[Console, tuple, List[Any]]] = None
 
@@ -263,7 +272,7 @@ class RestructuredText(JupyterMixin):
         return (
             self.markup, self.code_theme, self.show_line_numbers, self.show_errors, self.guess_lexer,
             self.default_lexer, self.sphinx_compat, self.filename, self.admonition_style, self.allow_file_access,
-            self.background, self.section,
+            self.background, self.section, self.tags,
         )
 
     def _render(self, console: Console, options: ConsoleOptions) -> Iterable[Segment]:
@@ -327,11 +336,14 @@ class RestructuredText(JupyterMixin):
         # Use the full docutils publish pipeline so that all standard transforms
         # (substitution resolution, hyperlink resolution, footnote numbering,
         # bibliographic-field promotion, …) are applied before we walk the tree.
+        settings = _get_docutils_settings(bool(self.allow_file_access))
+        # Read by the ``only`` directive.
+        settings.rich_rst_only_tags = None if self.tags is None else frozenset(self.tags)
         with parse_scope(bool(self.sphinx_compat)):
             return docutils.core.publish_doctree(
                 self._prepared_markup(),
                 source_path=self.filename,
-                settings=_get_docutils_settings(bool(self.allow_file_access)),
+                settings=settings,
             )
 
     @staticmethod
@@ -394,6 +406,21 @@ class RestructuredText(JupyterMixin):
         titles = ", ".join(repr(heading.title) for heading, _ in headings) or "none"
         raise ValueError(f"no section titled {self.section!r} (sections: {titles})")
 
+    def _make_visitor(self, document: Any, console: Console) -> RSTVisitor:
+        return RSTVisitor(
+            document,
+            console=console,
+            code_theme=self.code_theme or "monokai",
+            show_line_numbers=self.show_line_numbers,
+            guess_lexer=self.guess_lexer,
+            default_lexer=self.default_lexer,
+            admonition_style=self.admonition_style,
+            style_defaults=self._style_defaults(),
+            style_value_swaps=_terminal.LIGHT_VALUE_SWAPS if self.background == "light" else None,
+            source_name=self.filename,
+            source_lines=self._prepared_markup().splitlines(),
+        )
+
     def _build(self, console: Console) -> List[Any]:
         """Parse the markup and return the renderables that make up the document."""
         output: List[Any] = []
@@ -403,18 +430,7 @@ class RestructuredText(JupyterMixin):
         style_defaults = self._style_defaults()
 
         # Render the RST `document` using Rich.
-        visitor = RSTVisitor(
-            document,
-            console=console,
-            code_theme=self.code_theme or "monokai",
-            show_line_numbers=self.show_line_numbers,
-            guess_lexer=self.guess_lexer,
-            default_lexer=self.default_lexer,
-            admonition_style=self.admonition_style,
-            style_defaults=style_defaults,
-            source_name=self.filename,
-            source_lines=self._prepared_markup().splitlines(),
-        )
+        visitor = self._make_visitor(document, console)
         root.walkabout(visitor)
 
         # Strip all trailing newlines and newline-like rich objects
@@ -460,6 +476,8 @@ class RestructuredText(JupyterMixin):
             output.extend(visitor.errors)
 
         def get_style(name: str, default: str) -> Any:
+            if name not in style_defaults and self.background == "light":
+                default = _terminal.light_default(default)
             return console.get_style(name, default=style_defaults.get(name, default))
 
         citation_style = get_style("restructuredtext.citation", "none")
@@ -504,3 +522,43 @@ def help(obj: Any, *, console: Optional[Console] = None, **kwargs: Any) -> None:
     ``docstring_format="numpy"`` or ``background="light"``.
     """
     (console or Console()).print(RestructuredText.from_docstring(obj, **kwargs))
+
+
+def inline(markup: str, *, console: Optional[Console] = None, **kwargs: Any) -> Text:
+    """Render a short piece of reST as a single :class:`~rich.text.Text`.
+
+    Meant for one-line strings such as CLI help text, table cells or log
+    messages: inline markup (``**bold**``, ````code````, links, Sphinx roles
+    such as ``:func:`x```) is styled, and there are no panels, blank lines or
+    trailing newline.  Several paragraphs are joined with a newline; other
+    blocks (lists, code blocks, ...) contribute their plain text.
+
+    Parameters
+    ----------
+    markup : str
+        The reST text.
+    console : rich.console.Console, optional
+        The console whose theme supplies the ``restructuredtext.*`` styles.
+        Defaults to a new :class:`~rich.console.Console`.
+    **kwargs
+        Passed on to :class:`RestructuredText` (``sphinx_compat``,
+        ``background``, ...).
+    """
+    rst = RestructuredText(markup, **kwargs)
+    console = console or Console()
+    document = rst._parse()
+    visitor = rst._make_visitor(document, console)
+    parts: List[Text] = []
+    for child in document.children:
+        if isinstance(child, (docutils.nodes.system_message, docutils.nodes.comment,
+                              docutils.nodes.target, docutils.nodes.substitution_definition)):
+            continue
+        if isinstance(child, docutils.nodes.paragraph):
+            # Heading mode leaves plain text unstyled, so the text takes on
+            # the style of wherever it is embedded (a dim help panel, say).
+            parts.append(visitor._render_inline_children(child, heading=True))
+        else:
+            text = child.astext().strip()
+            if text:
+                parts.append(Text(text))
+    return Text("\n", end="").join(parts)

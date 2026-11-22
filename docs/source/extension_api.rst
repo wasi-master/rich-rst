@@ -90,6 +90,28 @@ Public methods
       def my_visit(visitor, node):
           ...
 
+``RSTVisitor.renders(node_class, *, depart=None)``
+   Decorator that registers the decorated function as the visit handler, and
+   ``depart`` (if given) as the departure handler. The function is returned
+   unchanged.
+
+   .. code-block:: python
+
+      @RSTVisitor.renders(MyNode, depart=my_depart)
+      def render_my_node(visitor, node):
+          ...
+
+``RSTVisitor.registered(node_class, visit_fn=None, depart_fn=None)``
+   Context manager that registers handlers for the ``with`` block and then
+   restores whatever was registered for ``node_class`` before. Use it in tests
+   and one-off renders instead of pairing ``register_visitor`` with
+   ``unregister_visitor``.
+
+   .. code-block:: python
+
+      with RSTVisitor.registered(MyNode, my_visit):
+          console.print(RestructuredText(text))
+
 ``RSTVisitor.unregister_visitor(node_class)``
    Remove a registration. Calling this for a class that is not registered is
    safe and does nothing.
@@ -224,7 +246,8 @@ Troubleshooting
   If your visit handler fully handles content, raise
   ``docutils.nodes.SkipChildren``.
 - Tests affect each other:
-  Unregister handlers in test teardown/fixtures.
+  Register handlers with ``RSTVisitor.registered(...)`` in a ``with`` block,
+  or unregister them in test teardown/fixtures.
 - Registry changes do not stick:
   ``list_registered_visitors()`` returns a snapshot copy, not a live dict.
 

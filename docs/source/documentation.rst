@@ -30,6 +30,22 @@ provided for convenience; they are identical:
    :members:
    :undoc-members:
 
+Inline text
+~~~~~~~~~~~
+
+:func:`rich_rst.inline` renders a short string such as a CLI help line or a
+table cell as one :class:`~rich.text.Text`: inline markup is styled, plain
+text is left unstyled (so it takes on the surrounding style), and there are no
+panels, blank lines or trailing newline.
+
+.. code-block:: python
+
+   from rich_rst import inline
+
+   table.add_row("--fast", inline("Skip the ``slow`` checks; see :func:`run`."))
+
+.. autofunction:: rich_rst.inline
+
 Docstrings
 ~~~~~~~~~~
 
@@ -95,6 +111,30 @@ your console's theme override both palettes.
 
 .. autofunction:: rich_rst.detect_background
 
+Sphinx ``only`` blocks
+~~~~~~~~~~~~~~~~~~~~~~
+
+By default every ``.. only::`` block is shown. Pass ``tags`` (for example
+``tags={"html"}``) to evaluate the expressions the way Sphinx does: names,
+``and``, ``or``, ``not`` and parentheses. An expression that is not valid is
+reported as a warning and its content is shown.
+
+Style names
+~~~~~~~~~~~
+
+``rich_rst.DEFAULT_STYLES`` maps every style name to its default value, and
+``rich_rst.DEFAULT_THEME`` is the same as a :class:`rich.theme.Theme`;
+``LIGHT_STYLES``/``LIGHT_THEME`` hold the light-background values. See
+:doc:`styling`.
+
+Internal names
+~~~~~~~~~~~~~~
+
+Older versions re-exported many internal helpers (directive classes,
+``strip_tags``, node classes, ...) from ``rich_rst``. They still resolve but
+emit a :class:`DeprecationWarning`, and will be removed from the package root
+in a future release. The warning names the module to import them from.
+
 Command-line interface
 ----------------------
 
@@ -121,6 +161,7 @@ if there are any.
    python -m rich_rst README.rst --check
    python -m rich_rst README.rst --toc
    python -m rich_rst README.rst --section Installation --pager
+   python -m rich_rst README.rst --watch
    python -m rich_rst --pydoc json.dumps
 
 Options
@@ -161,6 +202,12 @@ Options
      - Print the outline of section titles and exit.
    * - ``--section TITLE``
      - Render only the section with this title (case-insensitive).
+   * - ``-W``, ``--watch``
+     - Render again whenever the file changes, until Ctrl-C. Needs a file
+       ``PATH``; cannot be combined with ``--output`` or ``--pager``.
+   * - ``--tag NAME``
+     - Tag for ``.. only::`` blocks; repeat for several. With tags, only
+       blocks whose expression matches are shown.
    * - ``-p``, ``--pager``
      - Show the output in a pager (``$PAGER``, or ``less``).
    * - ``--show-line-numbers``

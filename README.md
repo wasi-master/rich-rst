@@ -83,7 +83,7 @@ This is a **test** document.
 print(RestructuredText(document))
 ```
 
-The main constructor options are `code_theme`, `show_line_numbers`, `show_errors`, `guess_lexer`, `default_lexer`, `sphinx_compat`, `admonition_style`, `allow_file_access`, `background` (`"dark"`, `"light"` or `"auto"`) and `section` (render one section).
+The main constructor options are `code_theme`, `show_line_numbers`, `show_errors`, `guess_lexer`, `default_lexer`, `sphinx_compat`, `admonition_style`, `allow_file_access`, `background` (`"dark"`, `"light"` or `"auto"`), `section` (render one section) and `tags` (for `.. only::`). Style names and their defaults are in `rich_rst.DEFAULT_STYLES`.
 
 Render a Python object's docstring, with Google and NumPy sections converted and the signature as a header:
 
@@ -93,6 +93,8 @@ import rich_rst
 
 rich_rst.help(json.dumps)
 ```
+
+For one-line strings such as CLI help text, `rich_rst.inline("Use ``--fast``")` returns a single styled `Text` with no panels or trailing newline.
 
 `RestructuredText.diagnostics()` lists parse problems with their source lines, and `RestructuredText.outline()` lists the section titles.
 
@@ -119,6 +121,7 @@ python -m rich_rst --pydoc json.dumps
 python -m rich_rst readme.rst --check
 python -m rich_rst readme.rst --toc
 python -m rich_rst readme.rst --section Installation --pager
+python -m rich_rst readme.rst --watch
 ```
 
 View all available options:
@@ -127,7 +130,7 @@ View all available options:
 python -m rich_rst --help
 ```
 
-Useful flags include ``--code-theme``, ``--show-line-numbers``, ``--guess-lexer``, ``--default-lexer``, ``--show-errors``, ``--allow-file-access``, ``--admonition-style``, ``--background``, ``--pydoc``, ``--check``, ``--toc``, ``--section``, ``-p/--pager``, ``-S/--save-html``, ``--html-theme``, ``--list-html-themes``, ``--output``, ``--debug``, and ``--version``.
+Useful flags include ``--code-theme``, ``--show-line-numbers``, ``--guess-lexer``, ``--default-lexer``, ``--show-errors``, ``--allow-file-access``, ``--admonition-style``, ``--background``, ``--pydoc``, ``--check``, ``--toc``, ``--section``, ``--tag``, ``-W/--watch``, ``-p/--pager``, ``-S/--save-html``, ``--html-theme``, ``--list-html-themes``, ``--output``, ``--debug``, and ``--version``.
 
 ## Compatibility
 

@@ -408,7 +408,7 @@ def test_generated_node_handling(render_text):
 
 
 def test_sphinx_registration_guard():
-    from rich_rst import _sphinx_registration_guard
+    from rich_rst._directives import _sphinx_registration_guard
 
     called = []
 

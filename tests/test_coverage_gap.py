@@ -5,9 +5,8 @@ from pygments.util import ClassNotFound
 from rich.console import Console
 from rich.text import Text
 
-from rich_rst import (
-    RestructuredText,
-    RSTVisitor,
+from rich_rst import RestructuredText, RSTVisitor
+from rich_rst._nodes import (
     _colSpan,
     _rowSpan,
     availability,
@@ -677,8 +676,8 @@ def test_sphinx_registration_no_roles_attr():
         try:
             rich_rst._roles._sphinx_roles_registered = False
             rich_rst._directives._sphinx_directives_registered = False
-            rich_rst._register_sphinx_roles()
-            rich_rst._register_sphinx_directives()
+            rich_rst._roles._register_sphinx_roles()
+            rich_rst._directives._register_sphinx_directives()
         finally:
             _en.roles = orig_roles
 
@@ -926,7 +925,7 @@ def test_visit_generated():
 def test_math_directive_empty_run():
     from unittest.mock import MagicMock
 
-    from rich_rst import _MathDirective
+    from rich_rst._directives import _MathDirective
 
     directive = MagicMock(spec=_MathDirective)
     directive.arguments = ['   ']

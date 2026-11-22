@@ -34,7 +34,8 @@ from rich.style import Style
 from rich.table import Table
 from rich.text import Text
 
-from rich_rst import _register_sphinx_directives, _register_sphinx_roles
+from rich_rst._directives import _register_sphinx_directives
+from rich_rst._roles import _register_sphinx_roles
 
 
 @pytest.fixture(autouse=True)
@@ -1275,7 +1276,7 @@ def test_toctree_directive_options_and_rendering(make_visitor):
 
 
 def test_toctree_parse_numbered_edge_cases():
-    from rich_rst import _parse_toctree_numbered
+    from rich_rst._directives import _parse_toctree_numbered
 
     assert _parse_toctree_numbered(None) == 0
     assert _parse_toctree_numbered('  ') == 0
@@ -1296,7 +1297,7 @@ def test_hlist_directive_rendering(make_visitor):
 
 
 def test_py_desc_without_colon(make_visitor):
-    from rich_rst import _PyObjectDirective
+    from rich_rst._directives import _PyObjectDirective
     from rich_rst._vendor import docutils
 
     # Register under a name without a colon
@@ -1331,7 +1332,7 @@ def test_js_sig_unmatched_closing_bracket(make_visitor):
 
 
 def test_py_desc_extra_styles_and_signatures(make_visitor):
-    from rich_rst import _PyObjectDirective
+    from rich_rst._directives import _PyObjectDirective
     from rich_rst._vendor import docutils
 
     # Register directives for other domains

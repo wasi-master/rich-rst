@@ -5,7 +5,8 @@ import os
 import pydoc
 import re
 import sys
-from typing import Any, List, Optional, Tuple
+import time
+from typing import Any, Callable, List, Literal, Optional, Tuple
 
 from rich.console import Console
 from rich.panel import Panel
@@ -21,8 +22,13 @@ from rich.traceback import install
 from rich.tree import Tree
 
 from rich_rst import Diagnostic, Heading, RestructuredText, __version__
+from rich_rst._terminal import resolve_background
 
 log = logging.getLogger(__name__)
+
+
+#: A resolved terminal background.
+_Background = Literal['dark', 'light']
 
 
 def rgb(r: int, g: int, b: int) -> Tuple[int, int, int]:
@@ -253,6 +259,22 @@ def parse_arguments() -> argparse.Namespace:
         help='render only the section with this title (case-insensitive)',
     )
     parser.add_argument(
+        '--tag',
+        metavar='NAME',
+        dest='tags',
+        action='append',
+        default=None,
+        help='tag for ".. only::" blocks (repeatable); with tags, only blocks whose '
+        'expression matches are shown',
+    )
+    parser.add_argument(
+        '-W',
+        '--watch',
+        action='store_true',
+        dest='watch',
+        help='render again whenever the file changes (Ctrl-C to stop)',
+    )
+    parser.add_argument(
         '-p',
         '--pager',
         action='store_true',
@@ -283,6 +305,11 @@ def parse_arguments() -> argparse.Namespace:
         parser.error('the following arguments are required: PATH')
     if args.check and args.toc:
         parser.error('--check cannot be combined with --toc')
+    if args.watch:
+        if args.pydoc is not None or args.path == '-':
+            parser.error('--watch needs a file PATH')
+        if args.output or args.pager:
+            parser.error('--watch cannot be combined with --output or --pager')
 
     return args
 
@@ -383,10 +410,12 @@ pre {{
     ).replace('HTML_WIDTH_PLACEHOLDER', args.html_width)
 
     # Pick colours for the terminal only when the document is shown on one.
-    background = args.background
-    if background is None:
+    requested = args.background
+    if requested is None:
         to_terminal = sys.stdout.isatty() and not args.output and not args.html_filename
-        background = 'auto' if to_terminal else 'dark'
+        requested = 'auto' if to_terminal else 'dark'
+    # Ask the terminal once, not on every --watch reload.
+    background = resolve_background(requested)
 
     record = bool(args.html_filename) or bool(args.output)
     # ``console`` reports diagnostics (error panels) and, unless ``--output``
@@ -432,6 +461,7 @@ pre {{
                 admonition_style=args.admonition_style,
                 background=background,
                 section=args.section,
+                tags=args.tags,
             )
         except Exception as e:
             console.print(_error_panel('Error building the documentation', f'{type(e).__name__}: {e}', 'Parse Error'))
@@ -440,6 +470,17 @@ pre {{
             return 1
         return _show(args, rst, console, document_console, html_format, args.pydoc)
 
+    name = args.path if args.path != '-' else '<stdin>'
+    if args.watch:
+        return _watch(args, console, document_console, html_format, background)
+    document = _load_file(args, console, background)
+    if document is None:
+        return 1
+    return _show(args, document, console, document_console, html_format, name)
+
+
+def _load_file(args: argparse.Namespace, console: Console, background: _Background) -> Optional[RestructuredText]:
+    """Read ``args.path`` and build the document; print an error panel and return None on failure."""
     try:
         if args.path == '-':
             log.debug('Reading from stdin')
@@ -465,7 +506,7 @@ pre {{
         )
         if args.debug:
             log.exception('File read error')
-        return 1
+        return None
     except (UnicodeDecodeError, LookupError) as e:
         # A wrong or unknown --encoding: report it instead of a traceback.
         console.print(
@@ -483,7 +524,7 @@ pre {{
         )
         if args.debug:
             log.exception('File decode error')
-        return 1
+        return None
 
     try:
         log.debug('Parsing reStructuredText')
@@ -499,6 +540,7 @@ pre {{
             allow_file_access=args.allow_file_access,
             background=background,
             section=args.section,
+            tags=args.tags,
         )
     except Exception as e:
         console.print(
@@ -515,9 +557,56 @@ pre {{
         )
         if args.debug:
             log.exception('Parse error')
-        return 1
+        return None
 
-    return _show(args, rst, console, document_console, html_format, args.path if args.path != '-' else '<stdin>')
+    return rst
+
+
+
+
+def _file_state(path: str) -> Optional[Tuple[int, int]]:
+    try:
+        stat = os.stat(path)
+    except OSError:
+        return None  # Editors that save by replacing the file briefly remove it.
+    return stat.st_mtime_ns, stat.st_size
+
+
+def _watch(
+    args: argparse.Namespace,
+    console: Console,
+    document_console: Console,
+    html_format: str,
+    background: _Background,
+    *,
+    interval: float = 0.3,
+    sleep: Callable[[float], None] = time.sleep,
+    max_renders: Optional[int] = None,
+) -> int:
+    """Render ``args.path``, then render it again each time it changes, until Ctrl-C."""
+    renders = 0
+    try:
+        while True:
+            state = _file_state(args.path)
+            if console.is_terminal:
+                console.clear()
+            rst = _load_file(args, console, background)
+            if rst is not None:
+                _show(args, rst, console, document_console, html_format, args.path)
+            renders += 1
+            console.print(
+                Text(f'\nWatching {args.path} for changes; press Ctrl-C to stop.', style='dim'),
+            )
+            if max_renders is not None and renders >= max_renders:
+                return 0
+            # Wait for a change, ignoring the moment the file is missing.
+            while True:
+                sleep(interval)
+                current = _file_state(args.path)
+                if current is not None and current != state:
+                    break
+    except KeyboardInterrupt:
+        return 0
 
 
 def _show(

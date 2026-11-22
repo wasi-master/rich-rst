@@ -135,8 +135,21 @@ Save this as ``my_theme.ini``, then load it in your code:
 Customizable Style Names
 ------------------------
 
-Below is a comprehensive list of **all** style names that rich-rst uses.
-You can customize any of these by defining them in your console's theme.
+Below is a list of the style names rich-rst uses. You can customize any of
+these by defining them in your console's theme.
+
+The same names and their default values are available in code as
+``rich_rst.DEFAULT_STYLES`` (a dict) and ``rich_rst.DEFAULT_THEME`` (a
+:class:`rich.theme.Theme`), with ``LIGHT_STYLES`` / ``LIGHT_THEME`` holding the
+values used for ``background="light"``. Start a theme of your own from them:
+
+.. code-block:: python
+
+   from rich.theme import Theme
+   from rich_rst import DEFAULT_STYLES
+
+   print(sorted(DEFAULT_STYLES))  # every name
+   theme = Theme({**DEFAULT_STYLES, "restructuredtext.inline_codeblock": "bold cyan"})
 
 Headings
 ~~~~~~~~
