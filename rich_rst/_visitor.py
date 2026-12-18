@@ -39,7 +39,12 @@ import rich_rst._vendor.docutils.nodes
 import rich_rst._vendor.docutils.utils  # noqa: F401
 from rich_rst import _diagnostics
 from rich_rst._nodes import py_desc
-from rich_rst._utils import _convert_math_to_unicode, _validate_default_lexer_name, strip_tags
+from rich_rst._utils import (
+    _convert_math_to_unicode,
+    _validate_default_lexer_name,
+    strip_tags,
+    syntax_lexer,
+)
 from rich_rst._vendor import docutils
 
 
@@ -1911,7 +1916,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 Panel(
                     Syntax(
                         content,
-                        language,
+                        syntax_lexer(language),
                         theme=self._syntax_theme,
                         line_numbers=linenos,
                         start_line=start_line,
@@ -2299,7 +2304,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 Syntax(
                     # Trailing newlines (e.g. from an included file) are not code lines.
                     node.astext().rstrip("\n"),
-                    lexer,
+                    syntax_lexer(lexer),
                     theme=self._syntax_theme,
                     line_numbers=show_linenos,
                     start_line=start_line,
@@ -2540,7 +2545,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         style = self._get_style("restructuredtext.literal_block_border", default="grey58")
         self.renderables.append(
             Panel(
-                Syntax(node.astext(), "pycon", theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers), word_wrap=True),
+                Syntax(node.astext(), syntax_lexer("pycon"), theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers), word_wrap=True),
                 border_style=style,
                 box=box.SQUARE,
                 title="doctest block",
@@ -2762,7 +2767,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
         self.errors.append(
             Panel(
-                Syntax(node.astext(), lexer="rst", theme=self._syntax_theme),
+                Syntax(node.astext(), lexer=syntax_lexer("rst"), theme=self._syntax_theme),
                 title="System Message: Problematic Element",
                 border_style="bold red",
             ),
@@ -2782,7 +2787,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
         self.renderables.append(
             Panel(
-                Syntax(text, lexer, theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers), word_wrap=True),
+                Syntax(text, syntax_lexer(lexer), theme=self._syntax_theme, line_numbers=bool(self.show_line_numbers), word_wrap=True),
                 border_style=style,
                 box=box.SQUARE,
                 title=title,

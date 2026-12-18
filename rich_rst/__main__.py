@@ -2,7 +2,6 @@ import argparse
 import io
 import logging
 import os
-import pydoc
 import re
 import sys
 import time
@@ -18,10 +17,9 @@ from rich.terminal_theme import (
     TerminalTheme,
 )
 from rich.text import Text
-from rich.traceback import install
 from rich.tree import Tree
 
-from rich_rst import Diagnostic, Heading, RestructuredText, __version__
+from rich_rst import Diagnostic, Heading, RestructuredText
 from rich_rst._terminal import resolve_background
 
 log = logging.getLogger(__name__)
@@ -91,12 +89,30 @@ def _css_length(value: str) -> str:
     raise argparse.ArgumentTypeError(f'{value!r} is not a CSS length such as 1200px, 80ch or 90%')
 
 
+class _VersionAction(argparse.Action):
+    """``--version``, which looks the version up only when it is asked for.
+
+    argparse's own ``version`` action needs the string when the parser is
+    built, and reading package metadata slows every start of the CLI.
+    """
+
+    def __init__(self, option_strings: List[str], dest: str = argparse.SUPPRESS, **kwargs: Any) -> None:
+        kwargs.setdefault('help', "show program's version number and exit")
+        super().__init__(option_strings, dest, nargs=0, default=argparse.SUPPRESS, **kwargs)
+
+    def __call__(self, parser: argparse.ArgumentParser, namespace: Any, values: Any, option_string: Any = None) -> None:
+        import rich_rst
+
+        parser._print_message(f'{parser.prog} {rich_rst.__version__}\n', sys.stdout)
+        parser.exit()
+
+
 def parse_arguments() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
         description='Render reStructuredText to the console with rich-rst'
     )
-    parser.add_argument('--version', action='version', version=f'%(prog)s {__version__}')
+    parser.add_argument('--version', action=_VersionAction)
     parser.add_argument(
         'path',
         metavar='PATH',
@@ -351,6 +367,8 @@ def _check_summary(problems: List[Diagnostic], name: str) -> Text:
 
 def _locate(name: str) -> Tuple[Optional[Any], Optional[str]]:
     """Import ``name`` (``package.module.attribute``); return ``(object, error)``."""
+    import pydoc
+
     try:
         obj = pydoc.locate(name)
     except pydoc.ErrorDuringImport as e:
@@ -665,6 +683,8 @@ def _show(
             document_console.print(rst, soft_wrap=args.soft_wrap)
             # Let less show the colours instead of the raw escape codes.
             os.environ.setdefault('LESS', '-R')
+            import pydoc
+
             pydoc.pager(document_console.file.getvalue())  # type: ignore[attr-defined]
         else:
             document_console.print(rst, soft_wrap=args.soft_wrap)
@@ -711,5 +731,7 @@ def _show(
 
 
 if __name__ == '__main__':
+    from rich.traceback import install
+
     install()
     sys.exit(main())

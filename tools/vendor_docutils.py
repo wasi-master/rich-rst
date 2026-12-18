@@ -104,6 +104,27 @@ def add_vendored_header(content):
     return ''.join(lines[:index]) + header + ''.join(lines[index:])
 
 
+_URLLIB_REQUEST_IMPORT_RE = re.compile(r'^from urllib\.request import (\w+)[ \t]*$', re.MULTILINE)
+
+_LAZY_URLLIB_REQUEST_TEMPLATE = '''\
+def {name}(*args, **kwargs):  # rich-rst: load urllib.request on first use
+    from urllib.request import {name} as _{name}
+    return _{name}(*args, **kwargs)'''
+
+
+def defer_urllib_request(content):
+    """Turn ``from urllib.request import f`` into a stub that imports on first call.
+
+    urllib.request pulls in http.client, ssl and email, a sixth of the time it
+    takes to import rich_rst, yet only the ``:url:`` options and image paths
+    use it.  Running this on already-patched code is a no-op.
+    """
+    return _URLLIB_REQUEST_IMPORT_RE.sub(
+        lambda match: _LAZY_URLLIB_REQUEST_TEMPLATE.format(name=match.group(1)),
+        content,
+    )
+
+
 def iter_python_files(base_dir, exclude_dirs=None):
     """Yield Python file paths under base_dir, excluding selected subdirectories."""
     exclude_dirs = exclude_dirs or set()
@@ -177,7 +198,7 @@ for src_path in files:
     with open(src_path) as f:
         content = f.read()
 
-    content = rewrite_vendored_source(content)
+    content = defer_urllib_request(rewrite_vendored_source(content))
     if rel.replace(os.sep, '/') == 'docutils/__init__.py':
         content = add_vendored_header(content)
 
@@ -230,9 +251,11 @@ zero-dependency package (aside from `rich` itself).
 **PyPI:** https://pypi.org/project/docutils/0.23/
 **Vendored into:** `rich_rst/_vendor/docutils/`
 
-The following 42 Python modules were copied verbatim (aside from rewriting internal
-`from docutils` / `import docutils` references to point at the vendored path
-`rich_rst._vendor.docutils`):
+The following 42 Python modules were copied verbatim, with two exceptions. Internal
+`from docutils` / `import docutils` references now point at the vendored path
+`rich_rst._vendor.docutils`, and each `from urllib.request import ...` became a
+small function that imports `urllib.request` on its first call, which keeps that
+module (with `http.client` and `ssl`) out of rich-rst's import time:
 
 | Module | License |
 |---|---|

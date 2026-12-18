@@ -7,10 +7,10 @@ the :class:`Diagnostic` and :class:`Heading` results, and the style tables in
 private modules.
 """
 import importlib
-import importlib.metadata
 import warnings
 from typing import Any, List
 
+from rich_rst import _docutils_speedups
 from rich_rst._diagnostics import Diagnostic
 from rich_rst._document import (
     RST,
@@ -27,6 +27,8 @@ from rich_rst._document import help as help
 from rich_rst._styles import DEFAULT_STYLES, DEFAULT_THEME, LIGHT_STYLES, LIGHT_THEME
 from rich_rst._terminal import detect_background
 from rich_rst._visitor import RSTVisitor
+
+_docutils_speedups.install()
 
 # ``help`` is importable as ``rich_rst.help`` but left out of ``__all__`` so a
 # star import does not shadow the builtin.
@@ -47,7 +49,9 @@ __all__ = (
     "reStructuredText",
 )
 __author__ = "Arian Mollik Wasi (aka. Wasi Master)"
-__version__ = importlib.metadata.version(__package__ or __name__)
+# ``__version__`` is looked up on first access (see ``__getattr__``):
+# importing importlib.metadata costs more than the rest of the package's
+# own startup work.
 
 # Internals that older versions re-exported from the package root.  They still
 # resolve, with a DeprecationWarning, so existing imports keep working.
@@ -107,6 +111,12 @@ _MOVED = {
 
 
 def __getattr__(name: str) -> Any:
+    if name == "__version__":
+        from importlib import metadata
+
+        version = metadata.version(__package__ or __name__)
+        globals()["__version__"] = version
+        return version
     module = _MOVED.get(name)
     if module is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

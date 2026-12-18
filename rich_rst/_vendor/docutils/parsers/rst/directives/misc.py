@@ -11,7 +11,9 @@ __docformat__ = 'reStructuredText'
 import re
 import time
 from pathlib import Path
-from urllib.request import urlopen
+def urlopen(*args, **kwargs):  # rich-rst: load urllib.request on first use
+    from urllib.request import urlopen as _urlopen
+    return _urlopen(*args, **kwargs)
 from urllib.error import URLError
 
 from rich_rst._vendor.docutils import frontend, io, nodes, statemachine, utils

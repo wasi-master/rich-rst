@@ -8,7 +8,9 @@ Directives for figures and simple images.
 
 __docformat__ = 'reStructuredText'
 
-from urllib.request import url2pathname
+def url2pathname(*args, **kwargs):  # rich-rst: load urllib.request on first use
+    from urllib.request import url2pathname as _url2pathname
+    return _url2pathname(*args, **kwargs)
 
 try:  # check for the Python Imaging Library
     import PIL.Image

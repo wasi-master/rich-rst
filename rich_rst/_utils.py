@@ -33,6 +33,34 @@ def _validate_default_lexer_name(default_lexer: Optional[str]) -> Optional[str]:
 
 
 
+@functools.lru_cache(maxsize=128)
+def _lexer_instance(name: str, tab_size: int = 4) -> Any:
+    """Return a Pygments lexer for *name*, built once per name.
+
+    Rich's ``Syntax`` looks a lexer name up every time it highlights, and
+    ``get_lexer_by_name`` scans every lexer each time; passing it a ready lexer
+    skips that.  The options match what ``Syntax`` itself would use, and an
+    unknown name gets the plain-text lexer, which is ``Syntax``'s own fallback.
+    Lexers keep no state between ``get_tokens`` calls, so sharing one is safe.
+    """
+    options = {"stripnl": False, "ensurenl": True, "tabsize": tab_size}
+    try:
+        return get_lexer_by_name(name, **options)
+    except ClassNotFound:
+        return get_lexer_by_name("text", **options)
+
+
+def syntax_lexer(name: Any) -> Any:
+    """The lexer to hand to ``rich.syntax.Syntax`` for *name* (a name or a lexer).
+
+    ``None`` (no language) gets the plain-text lexer: ``Syntax`` would look
+    that one up on every highlight too.
+    """
+    if name is None:
+        return _lexer_instance("text")
+    return _lexer_instance(name) if isinstance(name, str) else name
+
+
 class MLStripper(HTMLParser):
     """Utility class to strip out html for raw html source"""
     def __init__(self):

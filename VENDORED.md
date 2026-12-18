@@ -26,9 +26,11 @@ zero-dependency package (aside from `rich` itself).
 **PyPI:** https://pypi.org/project/docutils/0.23/  
 **Vendored into:** `rich_rst/_vendor/docutils/`
 
-The following 42 Python modules were copied verbatim (aside from rewriting internal
-`from docutils` / `import docutils` references to point at the vendored path
-`rich_rst._vendor.docutils`):
+The following 42 Python modules were copied verbatim, with two exceptions. Internal
+`from docutils` / `import docutils` references now point at the vendored path
+`rich_rst._vendor.docutils`, and each `from urllib.request import ...` became a
+small function that imports `urllib.request` on its first call, which keeps that
+module (with `http.client` and `ssl`) out of rich-rst's import time:
 
 | Module | License |
 |---|---|

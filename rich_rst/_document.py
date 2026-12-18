@@ -173,6 +173,8 @@ class RestructuredText(JupyterMixin):
         )
         # (console, options key, renderables) from the last __rich_measure__.
         self._measured: Optional[Tuple[Console, tuple, List[Any]]] = None
+        # (parse key, document tree) from the last parse; see _parse.
+        self._parsed: Optional[Tuple[tuple, Any]] = None
 
     def render_to_string(self, width: Optional[int] = None, *, force_terminal: bool = False) -> str:
         """Render the RST markup to a plain string.
@@ -332,8 +334,31 @@ class RestructuredText(JupyterMixin):
             markup += "\n\n.. |page| replace:: 1\n"
         return markup
 
+    def _parse_key(self) -> tuple:
+        """Everything the document tree depends on (the rest only affects drawing)."""
+        return (self.markup, bool(self.sphinx_compat), self.filename, self.tags)
+
     def _parse(self) -> Any:
-        """Parse the markup into a docutils document tree."""
+        """Parse the markup into a docutils document tree, reusing the last parse.
+
+        Printing the same object again (a resize, ``Live``, a measure followed by
+        a render), or asking for its outline or diagnostics as well, would
+        otherwise parse the markup each time.  Rendering only reads the tree, so
+        it can be shared.  With file access on, included files may change
+        between renders, so that case always parses afresh.
+        """
+        if self.allow_file_access:
+            return self._parse_markup()
+        key = self._parse_key()
+        parsed = self._parsed
+        if parsed is not None and parsed[0] == key:
+            return parsed[1]
+        document = self._parse_markup()
+        self._parsed = (key, document)
+        return document
+
+    def _parse_markup(self) -> Any:
+        """Parse the markup into a new docutils document tree."""
         # Use the full docutils publish pipeline so that all standard transforms
         # (substitution resolution, hyperlink resolution, footnote numbering,
         # bibliographic-field promotion, …) are applied before we walk the tree.

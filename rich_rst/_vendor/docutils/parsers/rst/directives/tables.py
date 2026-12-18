@@ -11,7 +11,9 @@ from __future__ import annotations
 __docformat__ = 'reStructuredText'
 
 import csv
-from urllib.request import urlopen
+def urlopen(*args, **kwargs):  # rich-rst: load urllib.request on first use
+    from urllib.request import urlopen as _urlopen
+    return _urlopen(*args, **kwargs)
 from urllib.error import URLError
 import warnings
 
