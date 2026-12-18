@@ -47,6 +47,7 @@ docs = [
     "docutils",
     "sphinx",
     "sphinx_copybutton",
+    "sphinx_rtd_dark_mode",
     "sphinx_rtd_theme"
 ]
 tests = [
