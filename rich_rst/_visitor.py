@@ -198,7 +198,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         """Register custom visit/depart functions for *node_class*.
 
         The registration is class-wide: it applies to every instance of this
-        class (and subclasses that do not provide their own registry).
+        class and of its subclasses.  A subclass's own registration for the
+        same node class takes precedence over its parents'.
 
         Can be used in two ways:
 
@@ -240,19 +241,43 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 return fn
             return _decorator
 
+        cls._own_registry()[node_class] = (visit_fn, depart_fn)
+        return None
+
+    @classmethod
+    def _own_registry(cls) -> Dict[Type[docutils.nodes.Node], Tuple[Optional[Callable[..., Any]], Optional[Callable[..., Any]]]]:
+        """Return this class's own registry dict, creating it if needed.
+
+        Each class writes only to its own dict, so registering on a subclass
+        never changes what its parents see.  Lookups walk the MRO (see
+        :meth:`_lookup_custom_visitor`), so a subclass still sees its parents'
+        registrations.
+        """
         if '_custom_visitors' not in cls.__dict__:
-            # Give subclasses their own dict so parent registrations are not
-            # accidentally modified.
             cls._custom_visitors = {}
-        cls._custom_visitors[node_class] = (visit_fn, depart_fn)
+        return cls.__dict__['_custom_visitors']
+
+    @classmethod
+    def _lookup_custom_visitor(
+        cls, node_class: Type[docutils.nodes.Node]
+    ) -> Optional[Tuple[Optional[Callable[..., Any]], Optional[Callable[..., Any]]]]:
+        """Return the nearest registration for *node_class* along the MRO."""
+        for klass in cls.__mro__:
+            own = klass.__dict__.get('_custom_visitors')
+            if own is not None:
+                entry = own.get(node_class)
+                if entry is not None:
+                    return entry
         return None
 
     @classmethod
     def unregister_visitor(cls, node_class: Type[docutils.nodes.Node]) -> None:
         """Remove a previously registered custom visitor for *node_class*.
 
-        If no registration exists for *node_class* the call is silently
-        ignored.  Useful in test teardown to restore the original state.
+        Only this class's own registration is removed; a parent's
+        registration for *node_class*, if any, applies again.  If no
+        registration exists the call is silently ignored.  Useful in test
+        teardown to restore the original state.
 
         Parameters
         ----------
@@ -317,13 +342,19 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         Returns
         -------
         dict
-            A ``{node_class: (visit_fn, depart_fn)}`` mapping.  The dict is
+            A ``{node_class: (visit_fn, depart_fn)}`` mapping of every
+            registration this class sees, its parents' included.  The dict is
             a shallow copy; modifying it does not affect the registry.
         """
-        return dict(cls._custom_visitors)
+        merged: Dict[Type[docutils.nodes.Node], Tuple[Optional[Callable[..., Any]], Optional[Callable[..., Any]]]] = {}
+        for klass in reversed(cls.__mro__):
+            own = klass.__dict__.get('_custom_visitors')
+            if own:
+                merged.update(own)
+        return merged
 
     def dispatch_visit(self, node: docutils.nodes.Node) -> None:
-        entry = self._custom_visitors.get(type(node))
+        entry = self._lookup_custom_visitor(type(node))
         if entry is not None:
             visit_fn, _ = entry
             if visit_fn is not None:
@@ -332,7 +363,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         return self._resolve_visit_handler(type(node))(node)
 
     def dispatch_departure(self, node: docutils.nodes.Node) -> None:
-        entry = self._custom_visitors.get(type(node))
+        entry = self._lookup_custom_visitor(type(node))
         if entry is not None:
             _, depart_fn = entry
             if depart_fn is not None:
@@ -1806,6 +1837,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
         renderables = []
         counters: List[int] = []
+        previous_depth = -1
         for entry in entries:
             if not entry:
                 continue
@@ -1820,9 +1852,14 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             # Derive visual depth from the number of '/' separators in the
             # document name so that entries like "guide/installation" appear
             # indented under their parent path group.
-            depth = docname.count('/')
+            # An entry nests at most one level below the entry before it, so a
+            # path whose parent group is not listed above it (for example the
+            # first entry of a reversed toctree) starts a new top-level item
+            # instead of being numbered "0.1".
+            depth = min(docname.count('/'), previous_depth + 1)
             if maxdepth > 0 and depth >= maxdepth:
                 continue  # Omit entries beyond the configured maxdepth.
+            previous_depth = depth
 
             if numbered_enabled:
                 if depth >= len(counters):

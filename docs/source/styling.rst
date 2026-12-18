@@ -135,10 +135,12 @@ Save this as ``my_theme.ini``, then load it in your code:
 Customizable Style Names
 ------------------------
 
-Below is a list of the style names rich-rst uses. You can customize any of
-these by defining them in your console's theme.
+Below are the style names rich-rst uses, grouped by element. You can
+customize any of them by defining it in your console's theme. A few names are
+built at render time and are not in the tables; see
+`Names built at render time`_.
 
-The same names and their default values are available in code as
+Every fixed name and its default value is available in code as
 ``rich_rst.DEFAULT_STYLES`` (a dict) and ``rich_rst.DEFAULT_THEME`` (a
 :class:`rich.theme.Theme`), with ``LIGHT_STYLES`` / ``LIGHT_THEME`` holding the
 values used for ``background="light"``. Start a theme of your own from them:
@@ -192,17 +194,16 @@ Styles applied to inline elements:
 
 .. code-block:: text
 
-   restructuredtext.text                 (default: "default on default not underline")
+   restructuredtext.text                 (default: "default not bold not italic not underline")
    restructuredtext.emphasis             (default: "italic")
    restructuredtext.strong               (default: "bold")
    restructuredtext.title_reference      (default: "italic")
    restructuredtext.inline_codeblock     (default: "grey78 on grey7")
    restructuredtext.subscript            (default: "none")
    restructuredtext.superscript          (default: "none")
-   restructuredtext.abbreviation         (default: "none")
-   restructuredtext.acronym              (default: "none")
+   restructuredtext.abbreviation         (default: "underline")
+   restructuredtext.acronym              (default: "underline")
    restructuredtext.math                 (default: "italic")
-   restructuredtext.inline               (default: "none")
 
 References
 ~~~~~~~~~~
@@ -288,7 +289,6 @@ Styles used when ``sphinx_compat=True`` is set:
 
    restructuredtext.seealso          (default: "bold white")
    restructuredtext.centered         (default: "bold")
-   restructuredtext.py_desc          (default: "bold blue")
    restructuredtext.toctree          (default: "bold cyan")
    restructuredtext.literalinclude   (default: "grey58")
    restructuredtext.versionadded    (default: "bold green")
@@ -313,6 +313,54 @@ Other elements
    restructuredtext.footer_border    (default: "grey74")
    restructuredtext.footnote         (default: "none")
    restructuredtext.footnote_border  (default: "grey74")
+
+API descriptions
+~~~~~~~~~~~~~~~~
+
+Parts of object descriptions such as ``.. py:function::`` and
+``.. js:function::``, including signatures and their field lists:
+
+.. code-block:: text
+
+   restructuredtext.py_desc.title_prefix            (default: "bold")
+   restructuredtext.py_desc.section                 (default: "bold")
+   restructuredtext.py_desc.param_name              (default: "bold")
+   restructuredtext.py_desc.param_type              (default: "cyan")
+   restructuredtext.py_desc.returns                 (default: "none")
+   restructuredtext.py_desc.meta_name               (default: "bold")
+   restructuredtext.py_desc.meta_value              (default: "none")
+   restructuredtext.py_desc.signature.name          (default: "bold")
+   restructuredtext.py_desc.signature.type          (default: "cyan")
+   restructuredtext.py_desc.signature.arrow         (default: "bold yellow")
+   restructuredtext.py_desc.signature.bool          (default: "magenta")
+   restructuredtext.py_desc.signature.int           (default: "green")
+   restructuredtext.py_desc.signature.self_and_cls  (default: "bright_magenta")
+   restructuredtext.js_desc.signature.keyword       (default: "bright_cyan")
+   restructuredtext.js_desc.signature.name          (default: "bold")
+   restructuredtext.js_desc.signature.namespace     (default: "magenta")
+   restructuredtext.js_desc.signature.number        (default: "green")
+   restructuredtext.js_desc.signature.operator      (default: "bold yellow")
+
+Names built at render time
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+These names depend on the document, so they are not in ``DEFAULT_STYLES``.
+Define them in your theme to override the built-in default.
+
+``restructuredtext.<domain>_desc.<objtype>``
+   The panel around an object description, where ``<domain>`` is ``py``,
+   ``c``, ``cpp`` or ``js`` and ``<objtype>`` is the directive's object type,
+   for example ``restructuredtext.py_desc.class``. The default depends on the
+   type. In the Python domain: classes and exceptions are ``bold green``,
+   methods ``bold cyan``, functions and decorators ``bold magenta``,
+   attributes, properties and data ``bold yellow``, modules and types
+   ``bold blue``, and anything else ``bold white``. The other domains follow
+   the same idea.
+
+``restructuredtext.inline.<class>``
+   Text in a custom role made with ``.. role::``, where ``<class>`` is the
+   role's first class. Default ``"none"``. An inline span with no class uses
+   ``restructuredtext.inline``, also ``"none"`` by default.
 
 Full Customization Example
 ---------------------------
@@ -403,8 +451,8 @@ Tips for Effective Styling
    
    - Basic: ``black``, ``red``, ``green``, ``yellow``, ``blue``, ``magenta``, ``cyan``, ``white``
    - Bright: ``bright_red``, ``bright_green``, ``bright_blue``, etc.
-   - Grayscale: ``grey0`` through ``grey100``
-   - Named colors: ``dark_red``, ``navy_blue``, ``gold``, etc.
+   - Grayscale: ``grey0``, ``grey3``, ``grey7`` and so on up to ``grey100`` (not every step exists)
+   - Named colors: ``dark_red``, ``navy_blue``, ``gold1``, etc.
    - Hex colors: ``#ff0000``, ``#00ff00``, etc.
 
 6. **Text attributes**: You can combine colors with attributes:

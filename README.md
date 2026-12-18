@@ -18,7 +18,7 @@ Render [reStructuredText](https://docutils.sourceforge.io/rst.html) with [Rich](
 
 ## Highlights
 
-- Supports all currently documented RST elements.
+- Supports the standard RST elements and most Sphinx directives and roles; see the limitations page for what renders differently in a terminal.
 - Handles common documentation features such as headings, lists, tables, links, images, code blocks, footnotes, and many Sphinx roles.
 - Provides both a Python API and a command-line interface.
 - Can also export rendered output to HTML from the CLI.
@@ -134,7 +134,7 @@ Useful flags include ``--code-theme``, ``--show-line-numbers``, ``--guess-lexer`
 
 ## Compatibility
 
-The renderer is designed for terminal output, so not every docutils feature can be represented visually. The current limitations and unsupported elements are documented in [ELEMENTS.md](ELEMENTS.md).
+The renderer is designed for terminal output, so not every docutils feature can be represented visually. The current limitations are documented on the [Limitations and Behavior Notes](https://rich-rst.readthedocs.io/en/latest/limitations.html) page.
 
 ## Documentation
 

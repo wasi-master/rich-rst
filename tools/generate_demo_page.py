@@ -1518,7 +1518,6 @@ DEMOS = [
                        :name: custom-toctree-name
                        :titlesonly:
                        :glob:
-                       :hidden:
                        :includehidden:
                        :reversed:
                        :numbered: 2

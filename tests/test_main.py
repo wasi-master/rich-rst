@@ -501,3 +501,38 @@ def test_background_flag_reaches_renderer(monkeypatch, capsys, cli_doc):
     # Not a terminal (captured output): auto falls back to dark.
     _run(monkeypatch, capsys, cli_doc)
     assert seen['background'] == 'dark'
+
+
+# ── colour and wrapping flags ─────────────────────────────────────────────────
+
+
+def _console_force_terminal(monkeypatch, capsys, cli_doc, *flags):
+    import rich_rst.__main__ as cli
+
+    seen = []
+    real_console = cli.Console
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs.get('force_terminal'))
+        return real_console(*args, **kwargs)
+
+    monkeypatch.setattr(cli, 'Console', spy)
+    code, _ = _run(monkeypatch, capsys, cli_doc, *flags)
+    assert code in (0, None)
+    return seen[0]
+
+
+def test_no_force_color_lets_rich_detect_the_terminal(monkeypatch, capsys, cli_doc):
+    # force_terminal=False would make Rich treat a real terminal as a pipe and
+    # drop colour; without -c the CLI must leave detection to Rich.
+    assert _console_force_terminal(monkeypatch, capsys, cli_doc) is None
+
+
+def test_force_color_forces_terminal(monkeypatch, capsys, cli_doc):
+    assert _console_force_terminal(monkeypatch, capsys, cli_doc, '-c') is True
+
+
+def test_wrap_flag_is_accepted_and_changes_nothing(monkeypatch, capsys, cli_doc):
+    _, plain = _run(monkeypatch, capsys, cli_doc, '-w', '40')
+    _, wrapped = _run(monkeypatch, capsys, cli_doc, '-w', '40', '-r')
+    assert wrapped == plain

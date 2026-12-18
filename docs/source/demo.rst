@@ -26,8 +26,8 @@ Emphasis (italic)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">italicised text</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">italicised text</span>
+   </span></pre>
    </div>
 
 Strong (bold)
@@ -40,8 +40,8 @@ Strong (bold)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-weight: bold">bold text</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-weight: bold">bold text</span>
+   </span></pre>
    </div>
 
 Inline literal (code)
@@ -54,8 +54,8 @@ Inline literal (code)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">print()</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to display output.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">print()</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to display output.</span>
+   </span></pre>
    </div>
 
 Hyperlink (external)
@@ -68,8 +68,8 @@ Hyperlink (external)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Visit </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://www.python.org">Python</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for more.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Visit </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://www.python.org">Python</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for more.</span>
+   </span></pre>
    </div>
 
 Anonymous hyperlink
@@ -82,8 +82,8 @@ Anonymous hyperlink
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://rich.readthedocs.io">Rich docs</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for styling.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://rich.readthedocs.io">Rich docs</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for styling.</span>
+   </span></pre>
    </div>
 
 Title reference
@@ -96,8 +96,8 @@ Title reference
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Read </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-style: italic">The Zen of Python</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for inspiration.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Read </span><span style="color:#f8f8f2;font-style: italic">The Zen of Python</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for inspiration.</span>
+   </span></pre>
    </div>
 
 Subscript role
@@ -110,8 +110,8 @@ Subscript role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">H₂O is water.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">H</span>₂<span style="color: #f8f8f2; text-decoration-color: #f8f8f2">O is water.</span>
+   </span></pre>
    </div>
 
 Superscript role
@@ -124,8 +124,8 @@ Superscript role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">E = mc²</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">E = mc</span>²
+   </span></pre>
    </div>
 
 Abbreviation role
@@ -138,8 +138,8 @@ Abbreviation role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;text-decoration: underline">RST (reStructuredText)</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> is a markup language.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;text-decoration: underline">RST (reStructuredText)</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> is a markup language.</span>
+   </span></pre>
    </div>
 
 Keyboard role
@@ -152,8 +152,8 @@ Keyboard role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Press </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">Ctrl+C</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to copy.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Press </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">Ctrl+C</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to copy.</span>
+   </span></pre>
    </div>
 
 GUI label role
@@ -166,8 +166,8 @@ GUI label role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Click </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">OK</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to confirm.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Click </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">OK</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to confirm.</span>
+   </span></pre>
    </div>
 
 Menu selection role
@@ -180,8 +180,8 @@ Menu selection role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Go to </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">File ▶ Save As</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Go to </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">File ▶ Save As</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 File role
@@ -194,8 +194,8 @@ File role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Edit </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">/etc/hosts</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> with sudo.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Edit </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">/etc/hosts</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> with sudo.</span>
+   </span></pre>
    </div>
 
 Sample (samp) role
@@ -208,8 +208,8 @@ Sample (samp) role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Type </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">ping host</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> in the terminal.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Type </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">ping host</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> in the terminal.</span>
+   </span></pre>
    </div>
 
 Command role
@@ -222,8 +222,8 @@ Command role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Run </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-weight: bold">python -m pytest</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Run </span><span style="color:#f8f8f2;font-weight: bold">python -m pytest</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 Program role
@@ -236,8 +236,8 @@ Program role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-weight: bold">git</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> is a distributed version control system.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-weight: bold">git</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> is a distributed version control system.</span>
+   </span></pre>
    </div>
 
 All inline styles combined
@@ -253,9 +253,9 @@ All inline styles combined
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">Italic</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color:#f8f8f2;font-weight: bold; font-style: italic">bold</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212; font-style: italic">literal</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212; font-style: italic">Ctrl+C</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212; font-style: italic">OK</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212; font-style: italic">File ▶ Open</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212; font-style: italic">~/.bashrc</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color:#f8f8f2;font-weight: bold; font-style: italic">ls -la</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, and </span>
-   <span style="color:#f8f8f2;font-style: italic">ˢᵘᵖᵉʳˢᶜʳⁱᵖᵗ</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">Italic</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color:#f8f8f2;font-weight: bold">bold</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">literal</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">Ctrl+C</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">OK</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">File ▶ Open</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">~/.bashrc</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color:#f8f8f2;font-weight: bold">ls -la</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, and </span>
+   ˢᵘᵖᵉʳˢᶜʳⁱᵖᵗ<span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 Inline markup in a list
@@ -271,11 +271,11 @@ Inline markup in a list
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-weight: bold">bold</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for important terms</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-style: italic">italic</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for emphasis</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">code</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for inline code samples</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">Enter</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for key presses</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color:#f8f8f2;font-weight: bold">bold</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for important terms</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color:#f8f8f2;font-style: italic">italic</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for emphasis</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">code</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for inline code samples</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">Enter</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for key presses</span>
+   </span></pre>
    </div>
 
 PEP reference role
@@ -288,8 +288,8 @@ PEP reference role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://peps.python.org/pep-0008/">PEP 8</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for Python style guidelines.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://peps.python.org/pep-0008/">PEP 8</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for Python style guidelines.</span>
+   </span></pre>
    </div>
 
 RFC reference role
@@ -302,8 +302,8 @@ RFC reference role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">HTTP is described in </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://datatracker.ietf.org/doc/html/rfc2616">RFC 2616</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">HTTP is described in </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://datatracker.ietf.org/doc/html/rfc2616">RFC 2616</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 Definition (dfn) role
@@ -316,8 +316,8 @@ Definition (dfn) role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">A </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-style: italic">docstring</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> is a string literal that documents a Python object.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">A </span><span style="color:#f8f8f2;font-style: italic">docstring</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> is a string literal that documents a Python object.</span>
+   </span></pre>
    </div>
 
 CVE reference role
@@ -330,8 +330,8 @@ CVE reference role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This vulnerability is tracked as </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://www.cve.org/CVERecord?id=CVE-2024-3094">CVE-2024-3094</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This vulnerability is tracked as </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://www.cve.org/CVERecord?id=CVE-2024-3094">CVE-2024-3094</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 CWE reference role
@@ -344,8 +344,8 @@ CWE reference role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This bug is categorized under </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This bug is categorized under </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://cwe.mitre.org/data/definitions/79.html">CWE-79</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 PyPI project reference role
@@ -358,8 +358,8 @@ PyPI project reference role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Install the package from </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://pypi.org/project/requests/">requests</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Install the package from </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://pypi.org/project/requests/">requests</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 Math role (inline)
@@ -372,8 +372,8 @@ Math role (inline)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The area of a circle is </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-style: italic">π r^2</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The area of a circle is </span><span style="color:#f8f8f2;font-style: italic">π r^2</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 Paragraphs and Sections
@@ -392,10 +392,10 @@ Plain paragraph
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This is a plain paragraph.  Paragraphs are separated by blank lines.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This is a plain paragraph.  Paragraphs are separated by blank lines.</span>
 
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">A second paragraph follows here.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Section headings (all 6 levels)
@@ -430,7 +430,7 @@ Section headings (all 6 levels)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
    <span style="color:#f8f8f2">║</span><span style="color:#f8f8f2;font-weight: bold">                              Level 1 Title                               </span><span style="color:#f8f8f2">║</span>
    <span style="color:#f8f8f2">╚══════════════════════════════════════════════════════════════════════════╝</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Some body text under level 1.</span>
@@ -455,7 +455,7 @@ Section headings (all 6 levels)
                                   <span style="color:#f8f8f2;font-style: italic">Level 6 Title</span>                                
 
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Some body text under level 6.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Section with overline decoration
@@ -472,11 +472,11 @@ Section with overline decoration
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
    <span style="color:#f8f8f2">║</span><span style="color:#f8f8f2;font-weight: bold">                            Part-level heading                            </span><span style="color:#f8f8f2">║</span>
    <span style="color:#f8f8f2">╚══════════════════════════════════════════════════════════════════════════╝</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Body text below the overlined heading.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Document subtitle
@@ -495,7 +495,7 @@ Document subtitle
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
    <span style="color:#f8f8f2">║</span><span style="color:#f8f8f2;font-weight: bold">                               My Document                                </span><span style="color:#f8f8f2">║</span>
    <span style="color:#f8f8f2">╚══════════════════════════════════════════════════════════════════════════╝</span>
    <span style="color:#f8f8f2">╭──────────────────────────────────────────────────────────────────────────╮</span>
@@ -503,7 +503,7 @@ Document subtitle
    <span style="color:#f8f8f2">╰──────────────────────────────────────────────────────────────────────────╯</span>
 
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Body text.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Multiple paragraphs with transitions
@@ -524,14 +524,14 @@ Multiple paragraphs with transitions
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First paragraph before the transition.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First paragraph before the transition.</span>
 
    <span style="color: #f1fa8c; text-decoration-color: #f1fa8c">────────────────────────────────────────────────────────────────────────────</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Second paragraph after the first transition.</span>
 
    <span style="color: #f1fa8c; text-decoration-color: #f1fa8c">────────────────────────────────────────────────────────────────────────────</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Third paragraph after the second transition.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Lists
@@ -549,10 +549,10 @@ Bullet list (dash)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First item</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Second item</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Third item</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First item</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Second item</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Third item</span>
+   </span></pre>
    </div>
 
 Bullet list (asterisk)
@@ -567,10 +567,10 @@ Bullet list (asterisk)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Alpha</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Beta</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Gamma</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Alpha</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Beta</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Gamma</span>
+   </span></pre>
    </div>
 
 Nested bullet list
@@ -588,11 +588,11 @@ Nested bullet list
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Parent item</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">   ∘ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Child item one</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">   ∘ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Child item two</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Another parent</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Parent item</span>
+       ∘ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Child item one</span>
+       ∘ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Child item two</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Another parent</span>
+   </span></pre>
    </div>
 
 Enumerated list (auto-numbered)
@@ -607,10 +607,10 @@ Enumerated list (auto-numbered)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> 1.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First step</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> 2.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Second step</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> 3.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Third step</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> 1. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First step</span>
+    2. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Second step</span>
+    3. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Third step</span>
+   </span></pre>
    </div>
 
 Bullet list (plus sign)
@@ -625,10 +625,10 @@ Bullet list (plus sign)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">One</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Two</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Three</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">One</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Two</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Three</span>
+   </span></pre>
    </div>
 
 Deeply nested bullet list
@@ -650,13 +650,13 @@ Deeply nested bullet list
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 1 item A</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">   ∘ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 2 item A1</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">     ▪ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 3 item A1a</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">     ▪ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 3 item A1b</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">   ∘ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 2 item A2</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 1 item B</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 1 item A</span>
+       ∘ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 2 item A1</span>
+          ▪ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 3 item A1a</span>
+          ▪ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 3 item A1b</span>
+       ∘ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 2 item A2</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Level 1 item B</span>
+   </span></pre>
    </div>
 
 Enumerated list (uppercase letters)
@@ -671,10 +671,10 @@ Enumerated list (uppercase letters)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> A.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Alpha</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> B.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Beta</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> C.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Gamma</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> A. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Alpha</span>
+    B. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Beta</span>
+    C. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Gamma</span>
+   </span></pre>
    </div>
 
 Enumerated list (uppercase roman numerals)
@@ -689,10 +689,10 @@ Enumerated list (uppercase roman numerals)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> I.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Chapter One</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> II.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Chapter Two</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> III.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Chapter Three</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">   I. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Chapter One</span>
+     II. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Chapter Two</span>
+    III. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Chapter Three</span>
+   </span></pre>
    </div>
 
 Mixed ordered and unordered lists
@@ -713,14 +713,14 @@ Mixed ordered and unordered lists
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Steps to install:</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Steps to install:</span>
 
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> 1.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Download the package</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">   ∘ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Linux: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">apt install ...</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">   ∘ </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">macOS: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">brew install ...</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> 2.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Run the installer</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> 3.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Verify with </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">--version</span>
-   </pre>
+    1. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Download the package</span>
+        ∘ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Linux: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">apt install ...</span>
+        ∘ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">macOS: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">brew install ...</span>
+    2. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Run the installer</span>
+    3. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Verify with </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">--version</span>
+   </span></pre>
    </div>
 
 Enumerated list (letters)
@@ -735,10 +735,10 @@ Enumerated list (letters)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> a.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Apple</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> b.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Banana</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> c.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Cherry</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> a. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Apple</span>
+    b. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Banana</span>
+    c. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Cherry</span>
+   </span></pre>
    </div>
 
 Enumerated list (roman numerals)
@@ -753,10 +753,10 @@ Enumerated list (roman numerals)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> i.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Item i</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> ii.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Item ii</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> iii.</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Item iii</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">   i. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Item i</span>
+     ii. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Item ii</span>
+    iii. <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Item iii</span>
+   </span></pre>
    </div>
 
 Definition list
@@ -774,12 +774,12 @@ Definition list
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">term
-       Definition of the term.
-         
-   another term
-       Its definition spans multiple lines.
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">term</span>
+       <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Definition of the term.</span>
+
+   <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">another term</span>
+       <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Its definition spans multiple lines.</span>
+   </span></pre>
    </div>
 
 Definition list with classifier
@@ -796,13 +796,12 @@ Definition list with classifier
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">term : <span style="color: #8be9fd; text-decoration-color: #8be9fd">string</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">term</span> : <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">string</span>
        <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">A string-typed term.</span>
 
-
-   count : <span style="color: #8be9fd; text-decoration-color: #8be9fd">int</span>
+   <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">count</span> : <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">int</span>
        <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">An integer count.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Field list
@@ -817,17 +816,17 @@ Field list
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-weight: bold">      Document Information       </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-weight: bold">      Document Information       </span>
    ┏━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> Field Name </span>┃<span style="color:#f8f8f2;font-weight: bold"> Field Value      </span>┃
    ┡━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━┩
-   │ <span style="color:#f8f8f2;font-weight: bold">Name      </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">John Doe        </span> │
+   │ <span style="color:#f8f8f2;font-weight: bold">Name      </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">John Doe</span>         │
    ├────────────┼──────────────────┤
    │ <span style="color:#f8f8f2;font-weight: bold">Email     </span> │ <span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="mailto:john@example.com">john@example.com</a></span> │
    ├────────────┼──────────────────┤
-   │ <span style="color:#f8f8f2;font-weight: bold">Role      </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Developer       </span> │
+   │ <span style="color:#f8f8f2;font-weight: bold">Role      </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Developer</span>        │
    └────────────┴──────────────────┘
-   </pre>
+   </span></pre>
    </div>
 
 Option list
@@ -842,13 +841,13 @@ Option list
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">-v, --verbose, 
-       Enable verbose output.
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">-v, --verbose
+       <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Enable verbose output.</span>
    -o FILE
-       Write output to FILE.
+       <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Write output to FILE.</span>
    --help
-       Show this help message.
-   </pre>
+       <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Show this help message.</span>
+   </span></pre>
    </div>
 
 Horizontal list (hlist)
@@ -872,13 +871,10 @@ Horizontal list (hlist)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Alpha</span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Beta   </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Gamma</span> 
-    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">     </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">       </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">     </span> 
-    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Delta</span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Epsilon</span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Zeta </span> 
-    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">     </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">       </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">     </span> 
-    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Eta  </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Theta  </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Iota </span> 
-    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">     </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">       </span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">     </span> 
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Alpha</span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Beta</span>     <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Gamma</span> 
+    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Delta</span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Epsilon</span>  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Zeta</span>  
+    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Eta</span>    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Theta</span>    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Iota</span>  
+   </span></pre>
    </div>
 
 Block Markup
@@ -898,12 +894,12 @@ Block quote
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Normal paragraph.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Normal paragraph.</span>
 
-   <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">This is an indented block quote.</span>
+   ▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This is an indented block quote.</span>
 
    <span style="color: #e4e4e4; text-decoration-color: #e4e4e4">  — Attribution</span>
-   </pre>
+   </span></pre>
    </div>
 
 Line block
@@ -918,10 +914,10 @@ Line block
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">The first line of a poem.
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">The first line of a poem.
    The second line continues.
        An indented third line.
-   </pre>
+   </span></pre>
    </div>
 
 Doctest block
@@ -937,13 +933,13 @@ Doctest block
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────── doctest block ──────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────── doctest block ──────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">&gt;&gt;&gt; </span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">print</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">(</span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36">&quot;Hello, world!&quot;</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">)</span><span style="color:#f8f8f2;background-color: #282a36">                                              </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">Hello, world!</span><span style="color:#f8f8f2;background-color: #282a36">                                                           </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">&gt;&gt;&gt; </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">+</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color:#f8f8f2;background-color: #282a36">                                                               </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">2</span><span style="color:#f8f8f2;background-color: #282a36">                                                                       </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Literal block (indented)
@@ -959,12 +955,12 @@ Literal block (indented)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Example code:</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Example code:</span>
    <span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────── text (default) ─────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">def greet(name):</span><span style="color:#f8f8f2;background-color: #282a36">                                                        </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    print(f&quot;Hello, {name}!&quot;)</span><span style="color:#f8f8f2;background-color: #282a36">                                            </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Compound directive
@@ -983,11 +979,11 @@ Compound directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The first sentence of a paragraph.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The first sentence of a paragraph.</span>
 
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The second paragraph of the compound block, rendered as a single logical </span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">paragraph.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Parsed literal block
@@ -1005,11 +1001,11 @@ Parsed literal block
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">┌────────────── parsed-literal — custom-parsed-literal-name ───────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">┌────────────── parsed-literal — custom-parsed-literal-name ───────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">│</span><span style="color:#f8f8f2;background-color: #282a36"> </span><span style="color:#f8f8f2;background-color: #282a36; font-weight: bold">Bold</span><span style="color:#f8f8f2;background-color: #282a36"> and </span><span style="color:#f8f8f2;background-color: #282a36; font-style: italic">italic</span><span style="color:#f8f8f2;background-color: #282a36"> inside a literal block.                                  </span><span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">│</span>
    <span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">│</span><span style="color:#f8f8f2;background-color: #282a36"> Also </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">code</span><span style="color:#f8f8f2;background-color: #282a36"> here.                                                          </span><span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">│</span>
    <span style="color: #949494; text-decoration-color: #949494; background-color: #282a36">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Epigraph directive
@@ -1028,10 +1024,10 @@ Epigraph directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">No man is an island, entire of itself.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">No man is an island, entire of itself.</span>
 
    <span style="color: #e4e4e4; text-decoration-color: #e4e4e4">  — John Donne</span>
-   </pre>
+   </span></pre>
    </div>
 
 Highlights directive
@@ -1050,11 +1046,10 @@ Highlights directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">Key takeaways:</span>
-   <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌</span>
-   <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff; font-weight: bold"> • </span><span style="color: #ffffff; text-decoration-color: #ffffff">Keep it simple.</span>
-   <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Document everything.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Key takeaways:</span>
+   ▌  • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Keep it simple.</span>
+   ▌  • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Document everything.</span>
+   </span></pre>
    </div>
 
 Pull-quote directive
@@ -1073,10 +1068,10 @@ Pull-quote directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">The best way to predict the future is to invent it.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The best way to predict the future is to invent it.</span>
 
    <span style="color: #e4e4e4; text-decoration-color: #e4e4e4">  — Alan Kay</span>
-   </pre>
+   </span></pre>
    </div>
 
 Code Blocks
@@ -1097,13 +1092,13 @@ code-block with language
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">def</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b; background-color: #282a36">factorial</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">(n):</span><span style="color:#f8f8f2;background-color: #282a36">                                                       </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">if</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> n </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">==</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">0</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">:</span><span style="color:#f8f8f2;background-color: #282a36">                                                          </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">        </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">return</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color:#f8f8f2;background-color: #282a36">                                                        </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">return</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> n </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">*</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> factorial(n </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">-</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">)</span><span style="color:#f8f8f2;background-color: #282a36">                                         </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 code-block with line numbers
@@ -1121,12 +1116,12 @@ code-block with line numbers
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">1 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">x </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color:#f8f8f2;background-color: #282a36">                                                               </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">2 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">y </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">2</span><span style="color:#f8f8f2;background-color: #282a36">                                                               </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">3 </span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">print</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">(x </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">+</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> y)</span><span style="color:#f8f8f2;background-color: #282a36">                                                        </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 code-block with lineno-start
@@ -1144,11 +1139,11 @@ code-block with lineno-start
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">10 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">x </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color:#f8f8f2;background-color: #282a36">                                                              </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">11 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">y </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">2</span><span style="color:#f8f8f2;background-color: #282a36">                                                              </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 code-block with emphasize-lines
@@ -1168,14 +1163,14 @@ code-block with emphasize-lines
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">1 </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">def</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b; background-color: #282a36">some_function</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">():</span><span style="color:#f8f8f2;background-color: #282a36">                                                </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">2 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    interesting </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">False</span><span style="color:#f8f8f2;background-color: #282a36">                                             </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #ff5555; text-decoration-color: #ff5555">❱ </span><span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">3 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">print</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">(</span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36">&#x27;This line is highlighted.&#x27;</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">)</span><span style="color:#f8f8f2;background-color: #282a36">                              </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">4 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">print</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">(</span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36">&#x27;This one is not...&#x27;</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">)</span><span style="color:#f8f8f2;background-color: #282a36">                                     </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #ff5555; text-decoration-color: #ff5555">❱ </span><span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">5 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">print</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">(</span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36">&#x27;...but this one is.&#x27;</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">)</span><span style="color:#f8f8f2;background-color: #282a36">                                    </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 code-block with name
@@ -1192,11 +1187,11 @@ code-block with name
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌────────────────────────── python — example-id ───────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌────────────────────────── python — example-id ───────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">x </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color:#f8f8f2;background-color: #282a36">                                                                   </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">y </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">2</span><span style="color:#f8f8f2;background-color: #282a36">                                                                   </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 code-block with dedent
@@ -1213,11 +1208,11 @@ code-block with dedent
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────────── python ─────────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">def</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b; background-color: #282a36">foo</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">():</span><span style="color:#f8f8f2;background-color: #282a36">                                                              </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">return</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #ffb86c; text-decoration-color: #ffb86c; background-color: #282a36">1</span><span style="color:#f8f8f2;background-color: #282a36">                                                            </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 sourcecode alias
@@ -1237,11 +1232,11 @@ sourcecode alias
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌─────────────────── javascript — custom-sourcecode-id ────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌─────────────────── javascript — custom-sourcecode-id ────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">5 </span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">const</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> greet </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">=</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> (name) =&gt; </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36">`Hello, ${</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">name</span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36">}!`</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">;</span><span style="color:#f8f8f2;background-color: #282a36">                          </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">6 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">console.log(greet(</span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36">&#x27;World&#x27;</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">));</span><span style="color:#f8f8f2;background-color: #282a36">                                        </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 code alias (no language)
@@ -1259,11 +1254,11 @@ code alias (no language)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌──────────────────── text (default) — custom-code-id ─────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌──────────────────── text (default) — custom-code-id ─────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">plain text block</span><span style="color:#f8f8f2;background-color: #282a36">                                                        </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">no syntax highlighting</span><span style="color:#f8f8f2;background-color: #282a36">                                                  </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 code-block with caption
@@ -1288,12 +1283,12 @@ code-block with caption
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌──────────────────────── python — math-utils-code ────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌──────────────────────── python — math-utils-code ────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">10 </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">def</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b; background-color: #282a36">add</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">(a, b):</span><span style="color:#f8f8f2;background-color: #282a36">                                                     </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">11 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #6272a4; text-decoration-color: #6272a4; background-color: #282a36"># This line is emphasised</span><span style="color:#f8f8f2;background-color: #282a36">                                      </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
-   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">  </span><span style="color: #66676e; text-decoration-color: #66676e; background-color: #282a36">12 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">return</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> a </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">+</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> b</span><span style="color:#f8f8f2;background-color: #282a36">                                                   </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
-   <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #ff5555; text-decoration-color: #ff5555">❱ </span><span style="color: #e3e3df; text-decoration-color: #e3e3df; background-color: #282a36; font-weight: bold">12 </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">    </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">return</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> a </span><span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">+</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36"> b</span><span style="color:#f8f8f2;background-color: #282a36">                                                   </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">└───────────────────────────── math_utils.py ──────────────────────────────┘</span>
+   </span></pre>
    </div>
 
 productionlist directive
@@ -1310,12 +1305,12 @@ productionlist directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────── productionlist ─────────────────────────────┐</span>
-   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color:#f8f8f2;background-color: #282a36">statement  : expression NEWLINE                                         </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
-   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color:#f8f8f2;background-color: #282a36">expression : term (&#x27;+&#x27; term)*                                           </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
-   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color:#f8f8f2;background-color: #282a36">term       : factor (&#x27;*&#x27; factor)*                                       </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌───────────────────────────── productionlist ─────────────────────────────┐</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">statement  : expression NEWLINE</span><span style="color:#f8f8f2;background-color: #282a36">                                         </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">expression : term (&#x27;+&#x27; term)*</span><span style="color:#f8f8f2;background-color: #282a36">                                           </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">term       : factor (&#x27;*&#x27; factor)*</span><span style="color:#f8f8f2;background-color: #282a36">                                       </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Admonitions
@@ -1370,13 +1365,13 @@ Admonitions Showcase
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #ffffff; text-decoration-color: #ffffff">╭──────────────────────────────────</span><span style="color: #ffffff; text-decoration-color: #ffffff; font-weight: bold"> Note </span><span style="color: #ffffff; text-decoration-color: #ffffff">──────────────────────────────────╮</span>
-   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Call </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.exit(0)</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to terminate </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-style: italic">successfully</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, or </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.exit(1)</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-weight: bold">failure</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>  <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #ffffff; text-decoration-color: #ffffff">╭──────────────────────────────────</span><span style="color: #ffffff; text-decoration-color: #ffffff; font-weight: bold"> Note </span><span style="color: #ffffff; text-decoration-color: #ffffff">──────────────────────────────────╮</span>
+   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Call </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.exit(0)</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to terminate </span><span style="color:#f8f8f2;font-style: italic">successfully</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, or </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.exit(1)</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for </span><span style="color:#f8f8f2;font-weight: bold">failure</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>  <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
    <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>                                                                          <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
-   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Notes can contain </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-weight: bold">bold</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-style: italic">italic</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, and </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">code</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">. They can also contain lists:</span>   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
+   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Notes can contain </span><span style="color:#f8f8f2;font-weight: bold">bold</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color:#f8f8f2;font-style: italic">italic</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, and </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">code</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">. They can also contain lists:</span>   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
    <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>                                                                          <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
-   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">item one</span>                                                              <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
-   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">item two</span>                                                              <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
+   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>  • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">item one</span>                                                              <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
+   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>  • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">item two</span>                                                              <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
    <span style="color: #ffffff; text-decoration-color: #ffffff">╰──────────────────────────────────────────────────────────────────────────╯</span>
    <span style="color: #f1fa8c; text-decoration-color: #f1fa8c">╭────────────────────────────────</span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> Warning </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c">─────────────────────────────────╮</span>
    <span style="color: #f1fa8c; text-decoration-color: #f1fa8c">│</span> <span style="color:#f8f8f2;font-weight: bold">Never</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> commit secrets to version control. Use environment variables or a </span> <span style="color: #f1fa8c; text-decoration-color: #f1fa8c">│</span>
@@ -1406,7 +1401,7 @@ Admonitions Showcase
    <span style="color: #ffffff; text-decoration-color: #ffffff">╭─────────────────────────────</span><span style="color: #ffffff; text-decoration-color: #ffffff; font-weight: bold"> Did you know? </span><span style="color: #ffffff; text-decoration-color: #ffffff">──────────────────────────────╮</span>
    <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">rich-rst supports all currently documented RST elements.</span>                 <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
    <span style="color: #ffffff; text-decoration-color: #ffffff">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 Tables
@@ -1427,14 +1422,14 @@ Simple table with header
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━┳━━━━━━━┳━━━━━━━┓
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">┏━━━━━━━┳━━━━━━━┳━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> Col A </span>┃<span style="color:#f8f8f2;font-weight: bold"> Col B </span>┃<span style="color:#f8f8f2;font-weight: bold"> Col C </span>┃
    ┡━━━━━━━╇━━━━━━━╇━━━━━━━┩
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">1    </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">2    </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">3    </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">1</span>     │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">2</span>     │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">3</span>     │
    ├───────┼───────┼───────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">4    </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">5    </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">6    </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">4</span>     │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">5</span>     │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">6</span>     │
    └───────┴───────┴───────┘
-   </pre>
+   </span></pre>
    </div>
 
 Grid table with row spanning
@@ -1453,14 +1448,14 @@ Grid table with row spanning
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━━━━━━┳━━━━━━━━━━┓
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">┏━━━━━━━━━━━━┳━━━━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Column 1</span>  <span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Column 2</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃
    ┡━━━━━━━━━━━━╇━━━━━━━━━━┩
    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Rows 1 &amp; 2</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Row 1</span>    │
    │            ├──────────┤
    │            │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Row 2</span>    │
    └────────────┴──────────┘
-   </pre>
+   </span></pre>
    </div>
 
 Wider grid table
@@ -1481,16 +1476,16 @@ Wider grid table
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━━┳━━━━━━┳━━━━━━┳━━━━━━━━━┓
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">┏━━━━━━━━┳━━━━━━┳━━━━━━┳━━━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> Name   </span>┃<span style="color:#f8f8f2;font-weight: bold"> Type </span>┃<span style="color:#f8f8f2;font-weight: bold"> Size </span>┃<span style="color:#f8f8f2;font-weight: bold"> Default </span>┃
    ┡━━━━━━━━╇━━━━━━╇━━━━━━╇━━━━━━━━━┩
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">width </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">int </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">4   </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">80     </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">width</span>  │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">int</span>  │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">4</span>    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">80</span>      │
    ├────────┼──────┼──────┼─────────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">height</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">int </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">4   </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">24     </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">height</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">int</span>  │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">4</span>    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">24</span>      │
    ├────────┼──────┼──────┼─────────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">title </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">str </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">var </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&#x27;&#x27;     </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">title</span>  │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">str</span>  │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">var</span>  │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&#x27;&#x27;</span>      │
    └────────┴──────┴──────┴─────────┘
-   </pre>
+   </span></pre>
    </div>
 
 list-table directive
@@ -1519,15 +1514,15 @@ list-table directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">          Comparison           </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">          Comparison           </span>
    ┏━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> Library  </span>┃<span style="color:#f8f8f2;font-weight: bold"> Language </span>┃<span style="color:#f8f8f2;font-weight: bold"> Stars </span>┃
    ┡━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━┩
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">rich    </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Python  </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">50k+ </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">rich</span>     │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Python</span>   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">50k+</span>  │
    ├──────────┼──────────┼───────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">rich-rst</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Python  </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">1k+  </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">rich-rst</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Python</span>   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">1k+</span>   │
    └──────────┴──────────┴───────┘
-   </pre>
+   </span></pre>
    </div>
 
 CSV Table
@@ -1553,20 +1548,17 @@ CSV Table
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">                                    Data                                    </span>
-   ┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-   ┃<span style="color:#f8f8f2;font-weight: bold"> Name   </span>┃<span style="color:#f8f8f2;font-weight: bold"> &quot;Value&quot;                        </span>┃<span style="color:#f8f8f2;font-weight: bold"> &quot;Unit&quot;                         </span>┃
-   ┡━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Speed </span> │ <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">&quot;299 792 458&quot;</span><span style="color: #ff79c6; text-decoration-color: #ff79c6">               </span> │ <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">&quot;m/s&quot;</span><span style="color: #ff79c6; text-decoration-color: #ff79c6">                       </span> │
-   │        │                                │                                │
-   ├────────┼────────────────────────────────┼────────────────────────────────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Charge</span> │ <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">&quot;1.602e-19&quot;</span><span style="color: #ff79c6; text-decoration-color: #ff79c6">                 </span> │ <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">&quot;C&quot;</span><span style="color: #ff79c6; text-decoration-color: #ff79c6">                         </span> │
-   │        │                                │                                │
-   ├────────┼────────────────────────────────┼────────────────────────────────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Mass  </span> │ <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">&quot;9.109e-31&quot;</span><span style="color: #ff79c6; text-decoration-color: #ff79c6">                 </span> │ <span style="color: #ff79c6; text-decoration-color: #ff79c6">▌ </span><span style="color: #ffffff; text-decoration-color: #ffffff">&quot;kg&quot;</span><span style="color: #ff79c6; text-decoration-color: #ff79c6">                        </span> │
-   │        │                                │                                │
-   └────────┴────────────────────────────────┴────────────────────────────────┘
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">                 Data                 </span>
+   ┏━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━┓
+   ┃<span style="color:#f8f8f2;font-weight: bold"> Name   </span>┃<span style="color:#f8f8f2;font-weight: bold"> &quot;Value&quot;         </span>┃<span style="color:#f8f8f2;font-weight: bold"> &quot;Unit&quot;  </span>┃
+   ┡━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━┩
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Speed</span>  │ ▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&quot;299 792 458&quot;</span> │ ▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&quot;m/s&quot;</span> │
+   ├────────┼─────────────────┼─────────┤
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Charge</span> │ ▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&quot;1.602e-19&quot;</span>   │ ▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&quot;C&quot;</span>   │
+   ├────────┼─────────────────┼─────────┤
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Mass</span>   │ ▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&quot;9.109e-31&quot;</span>   │ ▌ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">&quot;kg&quot;</span>  │
+   └────────┴─────────────────┴─────────┘
+   </span></pre>
    </div>
 
 Flat Table: Basic with Stub Column
@@ -1601,18 +1593,18 @@ Flat Table: Basic with Stub Column
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">                          Linux Kernel Subsystems                           </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">                          Linux Kernel Subsystems                           </span>
    ┏━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> Subsystem         </span>┃<span style="color:#f8f8f2;font-weight: bold"> Maintainer      </span>┃<span style="color:#f8f8f2;font-weight: bold"> Description                        </span>┃
    ┡━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Networking       </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">David S. Miller</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">TCP/IP stack and network drivers  </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Networking</span>        │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">David S. Miller</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">TCP/IP stack and network drivers</span>   │
    ├───────────────────┼─────────────────┼────────────────────────────────────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Memory Management</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Andrew Morton  </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Virtual memory, paging, and       </span> │
-   │                   │                 │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">allocators                        </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Memory Management</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Andrew Morton</span>   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Virtual memory, paging, and </span>       │
+   │                   │                 │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">allocators</span>                         │
    ├───────────────────┼─────────────────┼────────────────────────────────────┤
-   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">File Systems     </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Linus Torvalds </span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">VFS layer and filesystem drivers  </span> │
+   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">File Systems</span>      │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Linus Torvalds</span>  │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">VFS layer and filesystem drivers</span>   │
    └───────────────────┴─────────────────┴────────────────────────────────────┘
-   </pre>
+   </span></pre>
    </div>
 
 Flat Table: Column Span (:cspan:)
@@ -1643,7 +1635,7 @@ Flat Table: Column Span (:cspan:)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">             Quarterly Results              </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">             Quarterly Results              </span>
    ┏━━━━━━━━━┳━━━━┳━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Student</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Q1</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Q2</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Q3</span>                  <span style="color:#f8f8f2;font-weight: bold"> </span>┃
    ┡━━━━━━━━━┻━━━━┻━━━━┻━━━━━━━━━━━━━━━━━━━━━━┩
@@ -1653,7 +1645,7 @@ Flat Table: Column Span (:cspan:)
    ├─────────┼────┼────┼──────────────────────┤
    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Bob</span>     │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">80</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">88</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">76</span>                   │
    └─────────┴────┴────┴──────────────────────┘
-   </pre>
+   </span></pre>
    </div>
 
 flat-table — wide partial column span (:cspan: > 1)
@@ -1690,7 +1682,7 @@ flat-table — wide partial column span (:cspan: > 1)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">              Regional Sales              </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">              Regional Sales              </span>
    ┏━━━━━━━━━┳━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Region</span> <span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Q1</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Q2</span>               <span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Q3</span> <span style="color:#f8f8f2;font-weight: bold"> </span>┃
    ┡━━━━━━━━━┻━━━━┻━━━━━━━━━━━━━━━━━━━╇━━━━━┩
@@ -1702,7 +1694,7 @@ flat-table — wide partial column span (:cspan: > 1)
    ├─────────┼────┼───────────────────┼─────┤
    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">South</span>   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">34</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">48</span>                │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">55</span>  │
    └─────────┴────┴───────────────────┴─────┘
-   </pre>
+   </span></pre>
    </div>
 
 flat-table — row span (:rspan:)
@@ -1734,7 +1726,7 @@ flat-table — row span (:rspan:)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">         Produce Prices         </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">         Produce Prices         </span>
    ┏━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Category</span> <span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Item</span>    <span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Price</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃
    ┡━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━┩
@@ -1746,7 +1738,7 @@ flat-table — row span (:rspan:)
    │           ├──────────┼───────┤
    │           │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Broccoli</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">$1.25</span> │
    └───────────┴──────────┴───────┘
-   </pre>
+   </span></pre>
    </div>
 
 Flat Table: Combined :cspan: and :rspan:
@@ -1786,7 +1778,7 @@ Flat Table: Combined :cspan: and :rspan:
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">                               Combined Spans                               </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">                               Combined Spans                               </span>
    ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Full-width title header</span>                                                 <span style="color:#f8f8f2;font-weight: bold"> </span>┃
    ┣━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┫
@@ -1804,7 +1796,7 @@ Flat Table: Combined :cspan: and :rspan:
    ├───────────┬───────────┤            ├────────────┤                        │
    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Cell 1</span>    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Cell 2</span>    │            │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Cell 4</span>     │                        │
    └───────────┴───────────┴────────────┴────────────┴────────────────────────┘
-   </pre>
+   </span></pre>
    </div>
 
 flat-table — single cell with :cspan: and :rspan: (2×2 block)
@@ -1832,7 +1824,7 @@ flat-table — single cell with :cspan: and :rspan: (2×2 block)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic">           2×2 merged cell            </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">           2×2 merged cell            </span>
    ┏━━━━━━┳━━━━━┳━━━━━┳━━━━━┳━━━━━┳━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Task</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Mon</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Tue</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Wed</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Thu</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Fri</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃
    ┡━━━━━━┻━━━━━┻━━━━━╇━━━━━┻━━━━━┻━━━━━┩
@@ -1842,7 +1834,7 @@ flat-table — single cell with :cspan: and :rspan: (2×2 block)
    ├──────────────────┴─────────────────┤
    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Others.</span>                            │
    └────────────────────────────────────┘
-   </pre>
+   </span></pre>
    </div>
 
 flat-table — :cspan: fills merged column width without inflation
@@ -1867,7 +1859,7 @@ flat-table — :cspan: fills merged column width without inflation
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-style: italic"> Team Overview  </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic"> Team Overview  </span>
    ┏━━━━━━━┳━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Name</span> <span style="color:#f8f8f2;font-weight: bold"> </span>┃<span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Role</span><span style="color:#f8f8f2;font-weight: bold"> </span>┃
    ┡━━━━━━━┻━━━━━━┩
@@ -1877,7 +1869,7 @@ flat-table — :cspan: fills merged column width without inflation
    ├───────┼──────┤
    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Bob</span>   │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Dev</span>  │
    └───────┴──────┘
-   </pre>
+   </span></pre>
    </div>
 
 Footnotes and Citations
@@ -1895,11 +1887,11 @@ Manual footnote
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See the footnote </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[1]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for details.</span>
-   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌───────────────────────────────── Footer ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See the footnote </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[1]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for details.</span>
+   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌─────────────────────────────── Footnotes ────────────────────────────────┐</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span> 1: This is the footnote text.                                            <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Auto-numbered footnote
@@ -1916,12 +1908,12 @@ Auto-numbered footnote
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First reference </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[1]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">. Second reference </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[2]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌───────────────────────────────── Footer ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">First reference </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[1]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">. Second reference </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[2]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌─────────────────────────────── Footnotes ────────────────────────────────┐</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span> 1: First auto footnote.                                                  <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span> 2: Second auto footnote.                                                 <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Named auto footnote
@@ -1936,11 +1928,11 @@ Named auto footnote
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[1]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for details.</span>
-   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌───────────────────────────────── Footer ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[1]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for details.</span>
+   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌─────────────────────────────── Footnotes ────────────────────────────────┐</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span> 1: The named auto footnote.                                              <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Symbol footnote
@@ -1955,11 +1947,11 @@ Symbol footnote
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Marked with a symbol </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[*]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌───────────────────────────────── Footer ─────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Marked with a symbol </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">[*]</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌─────────────────────────────── Footnotes ────────────────────────────────┐</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span> *: Symbol footnote text.                                                 <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Citation
@@ -1974,11 +1966,11 @@ Citation
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">As described in </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">Doe2023</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">As described in </span><span style="color: #bcbcbc; text-decoration-color: #bcbcbc">Doe2023</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌──────────────────────────────── citation ────────────────────────────────┐</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span> Doe2023: John Doe. Python Patterns. 2023.                                <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Hyperlinks and Targets
@@ -1994,8 +1986,8 @@ Standalone hyperlink
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Visit </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://python.org">https://python.org</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for more.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Visit </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://python.org">https://python.org</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for more.</span>
+   </span></pre>
    </div>
 
 External hyperlink (named)
@@ -2010,8 +2002,8 @@ External hyperlink (named)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Read the </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://rich.readthedocs.io">Rich documentation</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Read the </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://rich.readthedocs.io">Rich documentation</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 Internal cross-reference (indirect target)
@@ -2029,13 +2021,13 @@ Internal cross-reference (indirect target)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Jump to </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline">Target Section</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Jump to </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline">Target Section</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
 
    <span style="color:#f8f8f2">╭──────────────────────────────────────────────────────────────────────────╮</span>
    <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">                              Target Section                              </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">╰──────────────────────────────────────────────────────────────────────────╯</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Content here.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Anonymous hyperlink
@@ -2048,8 +2040,8 @@ Anonymous hyperlink
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://example.com">this page</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for details.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">See </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://example.com">this page</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for details.</span>
+   </span></pre>
    </div>
 
 Substitutions
@@ -2067,8 +2059,8 @@ Text substitution
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">rich-rst is written in Python.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">rich-rst is written in Python.</span>
+   </span></pre>
    </div>
 
 Date substitution
@@ -2083,8 +2075,8 @@ Date substitution
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Generated on 2026-07-18.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Generated on 2026-12-19.</span>
+   </span></pre>
    </div>
 
 Unicode substitution
@@ -2099,8 +2091,8 @@ Unicode substitution
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Copyright © 2024 The Authors.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Copyright © 2024 The Authors.</span>
+   </span></pre>
    </div>
 
 Image substitution
@@ -2116,8 +2108,8 @@ Image substitution
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Click the </span>🌆 <span style="color: #6088ff; text-decoration-color: #6088ff"><a href="Image">Logo</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> icon.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Click the </span>🌆 <span style="color: #6088ff; text-decoration-color: #6088ff"><a href="Image">Logo</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> icon.</span>
+   </span></pre>
    </div>
 
 Images and Figures
@@ -2141,10 +2133,10 @@ image directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">🌆 <span style="color: #6088ff; text-decoration-color: #6088ff"><a href="https://example.com
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">🌆 <span style="color: #6088ff; text-decoration-color: #6088ff"><a href="https://example.com
       :class: custom-image-class
       :name: custom-image-id">A photo</a></span>
-   </pre>
+   </span></pre>
    </div>
 
 figure directive
@@ -2169,10 +2161,10 @@ figure directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #bd93f9; text-decoration-color: #bd93f9">╭─ Figure caption goes here. ─╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #bd93f9; text-decoration-color: #bd93f9">╭─ Figure caption goes here. ─╮</span>
    <span style="color: #bd93f9; text-decoration-color: #bd93f9">│</span> 🌆 <span style="color: #6088ff; text-decoration-color: #6088ff"><a href="https://example.com">A chart</a></span>                  <span style="color: #bd93f9; text-decoration-color: #bd93f9">│</span>
    <span style="color: #bd93f9; text-decoration-color: #bd93f9">╰─────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 figure with legend
@@ -2192,11 +2184,11 @@ figure with legend
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #bd93f9; text-decoration-color: #bd93f9">╭───────────────── Caption text. ─────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #bd93f9; text-decoration-color: #bd93f9">╭───────────────── Caption text. ─────────────────╮</span>
    <span style="color: #bd93f9; text-decoration-color: #bd93f9">│</span> 🌆 <span style="color: #6088ff; text-decoration-color: #6088ff"><a href="Image">Diagram</a></span>                                      <span style="color: #bd93f9; text-decoration-color: #bd93f9">│</span>
    <span style="color: #bd93f9; text-decoration-color: #bd93f9">│</span> <span style="color: #909194; text-decoration-color: #909194">Legend text with more details about the figure.</span> <span style="color: #bd93f9; text-decoration-color: #bd93f9">│</span>
    <span style="color: #bd93f9; text-decoration-color: #bd93f9">╰─────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 Document Structure Directives
@@ -2217,10 +2209,10 @@ topic directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭────────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Interesting Fact </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭────────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Interesting Fact </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────╮</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This is the topic body. It can contain any body elements.</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 sidebar directive
@@ -2238,10 +2230,10 @@ sidebar directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">╭───────── Note ──────────╮
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╭───────── Note ──────────╮
    │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Sidebar text goes here.</span> │
    ╰─────── Side note ───────╯
-   </pre>
+   </span></pre>
    </div>
 
 rubric directive
@@ -2258,11 +2250,11 @@ rubric directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #909194; text-decoration-color: #909194; font-style: italic">╭──────────────────────────────────────────────────────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #909194; text-decoration-color: #909194; font-style: italic">╭──────────────────────────────────────────────────────────────────────────╮</span>
    <span style="color: #909194; text-decoration-color: #909194; font-style: italic">│                          An Unnumbered Heading                           │</span>
    <span style="color: #909194; text-decoration-color: #909194; font-style: italic">╰──────────────────────────────────────────────────────────────────────────╯</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Following paragraph.</span>
-   </pre>
+   </span></pre>
    </div>
 
 contents directive (table of contents)
@@ -2289,9 +2281,9 @@ contents directive (table of contents)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭───────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Table of Contents </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────╮</span>
-   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; font-weight: bold; text-decoration: underline">Section A</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                             </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
-   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; font-weight: bold; text-decoration: underline">Section B</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                             </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭───────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Table of Contents </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────╮</span>
+   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">  • </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; font-weight: bold; text-decoration: underline">Section A</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                             </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
+   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">  • </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; font-weight: bold; text-decoration: underline">Section B</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                             </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">╰──────────────────────────────────────────────────────────────────────────╯</span>
    <span style="color:#f8f8f2">╭──────────────────────────────────────────────────────────────────────────╮</span>
    <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">                                Section A                                 </span><span style="color:#f8f8f2">│</span>
@@ -2302,7 +2294,7 @@ contents directive (table of contents)
    <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">                                Section B                                 </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">╰──────────────────────────────────────────────────────────────────────────╯</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Content B.</span>
-   </pre>
+   </span></pre>
    </div>
 
 sectnum directive
@@ -2325,13 +2317,13 @@ sectnum directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╭──────────────────────────────────────────────────────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╭──────────────────────────────────────────────────────────────────────────╮</span>
    <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">                          Section-1.   Overview                           </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">╰──────────────────────────────────────────────────────────────────────────╯</span>
    <span style="color:#f8f8f2">╭──────────────────────────────────────────────────────────────────────────╮</span>
    <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">                           Section-2.   Details                           </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 header directive
@@ -2346,11 +2338,11 @@ header directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╔════════════════════════════════</span><span style="color:#f8f8f2;font-weight: bold"> caption </span><span style="color:#f8f8f2">═════════════════════════════════╗</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╔═════════════════════════════════</span><span style="color:#f8f8f2;font-weight: bold"> Header </span><span style="color:#f8f8f2">═════════════════════════════════╗</span>
    <span style="color:#f8f8f2">║</span><span style="color:#f8f8f2;font-weight: bold">                            </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">My Document Header</span><span style="color:#f8f8f2;font-weight: bold">                            </span><span style="color:#f8f8f2">║</span>
    <span style="color:#f8f8f2">╚══════════════════════════════════════════════════════════════════════════╝</span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Main content.</span>
-   </pre>
+   </span></pre>
    </div>
 
 footer directive
@@ -2365,11 +2357,11 @@ footer directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Main content.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Main content.</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">┌───────────────────────────────── Footer ─────────────────────────────────┐</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>                                  <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Page 1</span>                                  <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">│</span>
    <span style="color: #bcbcbc; text-decoration-color: #bcbcbc">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 centered directive
@@ -2384,9 +2376,9 @@ centered directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">                              <span style="color:#f8f8f2;font-weight: bold">IMPORTANT NOTICE</span>                              
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">                              <span style="color:#f8f8f2;font-weight: bold">IMPORTANT NOTICE</span>                              
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Body text.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Math
@@ -2402,8 +2394,8 @@ Inline math role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The Pythagorean theorem: </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; font-style: italic">a^2 + b^2 = c^2</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
-   </pre>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The Pythagorean theorem: </span><span style="color:#f8f8f2;font-style: italic">a^2 + b^2 = c^2</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
    </div>
 
 math directive (display)
@@ -2418,10 +2410,10 @@ math directive (display)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> ∫_-∞^∞ e^-x^2 dx = √(π)                                                  <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 math directive (labeled)
@@ -2438,10 +2430,10 @@ math directive (labeled)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌──────────────────────────── math - einstein ─────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌──────────────────────────── math - einstein ─────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> E = mc^2                                                                 <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Document Info (docinfo)
@@ -2467,7 +2459,7 @@ Standard docinfo fields
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╔══════════════════════════════════════════════════════════════════════════╗</span>
    <span style="color:#f8f8f2">║</span><span style="color:#f8f8f2;font-weight: bold">                                My Report                                 </span><span style="color:#f8f8f2">║</span>
    <span style="color:#f8f8f2">╚══════════════════════════════════════════════════════════════════════════╝</span>
    <span style="color:#f8f8f2;font-weight: bold">       Document Information       </span>
@@ -2487,7 +2479,7 @@ Standard docinfo fields
    │ <span style="color:#f8f8f2;font-weight: bold">Organization</span> │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">ACME Corp</span>       │
    └──────────────┴─────────────────┘
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Body of the document.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Authors list
@@ -2504,7 +2496,7 @@ Authors list
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2;font-weight: bold">    Document Information    </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-weight: bold">    Document Information    </span>
    ┏━━━━━━━━━━━━┳━━━━━━━━━━━━━┓
    ┃<span style="color:#f8f8f2;font-weight: bold"> Field Name </span>┃<span style="color:#f8f8f2;font-weight: bold"> Field Value </span>┃
    ┡━━━━━━━━━━━━╇━━━━━━━━━━━━━┩
@@ -2513,7 +2505,7 @@ Authors list
    │            │ <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Carol</span>       │
    └────────────┴─────────────┘
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Body text.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Comments
@@ -2533,10 +2525,10 @@ RST comment (invisible)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Before comment.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Before comment.</span>
 
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">After comment.</span>
-   </pre>
+   </span></pre>
    </div>
 
 Raw Directive
@@ -2555,10 +2547,10 @@ raw html directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌─────────────────────────── stripped raw html ────────────────────────────┐</span>
-   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color:#f8f8f2;background-color: #282a36">Bold via raw HTML                                                       </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌─────────────────────────── stripped raw html ────────────────────────────┐</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">Bold via raw HTML</span><span style="color:#f8f8f2;background-color: #282a36">                                                       </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 raw latex directive
@@ -2574,10 +2566,10 @@ raw latex directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #949494; text-decoration-color: #949494">┌─────────────────────────────── raw latex ────────────────────────────────┐</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌─────────────────────────────── raw latex ────────────────────────────────┐</span>
    <span style="color: #949494; text-decoration-color: #949494">│</span> <span style="color: #ff79c6; text-decoration-color: #ff79c6; background-color: #282a36">\textbf</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">{</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #282a36">Bold via LaTeX</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; background-color: #282a36; font-style: italic">}</span><span style="color:#f8f8f2;background-color: #282a36">                                                 </span> <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
-   </pre>
+   </span></pre>
    </div>
 
 Sphinx Version Directives
@@ -2607,7 +2599,7 @@ Sphinx Version Directives Showcase
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭───────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> New in version 2.1 </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭───────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> New in version 2.1 </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────╮</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">This feature was added in version 2.1.</span>                                   <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">╰──────────────────────────────────────────────────────────────────────────╯</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">╭─────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Changed in version 3.0 </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">─────────────────────────╮</span>
@@ -2619,7 +2611,7 @@ Sphinx Version Directives Showcase
    <span style="color: #ff5555; text-decoration-color: #ff5555">╭─────────────</span><span style="color: #ff5555; text-decoration-color: #ff5555; font-weight: bold"> Deprecated since version 1.5 (removed in 2.0) </span><span style="color: #ff5555; text-decoration-color: #ff5555">──────────────╮</span>
    <span style="color: #ff5555; text-decoration-color: #ff5555">│</span> <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Removed in 2.0. Use the new API.</span>                                         <span style="color: #ff5555; text-decoration-color: #ff5555">│</span>
    <span style="color: #ff5555; text-decoration-color: #ff5555">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 Sphinx Cross-Reference Roles
@@ -2649,23 +2641,23 @@ Sphinx Cross-Reference Roles Showcase
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Sphinx cross-reference roles render as inline literals. Here is a showcase </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Sphinx cross-reference roles render as inline literals. Here is a showcase </span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">of all supported roles:</span>
 
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Function: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.path.join</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Class: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">pathlib.Path</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Method: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">str.upper</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Attribute: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.sep</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Module: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.path</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Exception: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">ValueError</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Object: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.path</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Data: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.version</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Constant: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">math.pi</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Term: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">decorator</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Reference: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">some-label</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Document: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">installation</span>
-   <span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold"> • </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Environment Variable: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">PYTHONPATH</span>
-   </pre>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Function: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.path.join</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Class: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">pathlib.Path</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Method: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">str.upper</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Attribute: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.sep</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Module: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.path</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Exception: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">ValueError</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Object: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.path</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Data: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">sys.version</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Constant: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">math.pi</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Term: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">decorator</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Reference: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">some-label</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Document: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">installation</span>
+    • <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Environment Variable: </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">PYTHONPATH</span>
+   </span></pre>
    </div>
 
 Python Domain Showcase
@@ -2734,7 +2726,7 @@ Python domain showcase
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭──────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [class] App(config) </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭──────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [class] App(config) </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────╮</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> Attributes                                                               </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">   name: </span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">str</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">                                                              </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">     Human-readable application name.                                     </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
@@ -2788,7 +2780,7 @@ Python domain showcase
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Base exception for application errors.</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">                               </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">╰──────────────────────────────────────────────────────────────────────╯</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 C Domain Showcase
@@ -2836,7 +2828,7 @@ C domain showcase
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭────────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [struct] Config </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">─────────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭────────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [struct] Config </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">─────────────────────────────╮</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> Details                                                                  </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">   Synopsis: Runtime configuration for the C API.                         </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">   Flags: noindex                                                         </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
@@ -2865,7 +2857,7 @@ C domain showcase
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Indicates whether the configuration is ready.</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                        </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">╰──────────────────────────────────────────────────────────────────────╯</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 C++ Domain Showcase
@@ -2913,7 +2905,7 @@ C++ domain showcase
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭──────────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [class] App </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭──────────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [class] App </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────────╮</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> Details                                                                  </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">   Synopsis: A small C++ application wrapper.                             </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">   Flags: noindex                                                         </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
@@ -2942,7 +2934,7 @@ C++ domain showcase
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #ff79c6; text-decoration-color: #ff79c6">│</span><span style="color: #ff79c6; text-decoration-color: #ff79c6; font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">A concept for string-like types.</span><span style="color: #ff79c6; text-decoration-color: #ff79c6; font-weight: bold">                                     </span><span style="color: #ff79c6; text-decoration-color: #ff79c6">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #ff79c6; text-decoration-color: #ff79c6">╰──────────────────────────────────────────────────────────────────────╯</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 JavaScript Domain Showcase
@@ -2982,7 +2974,7 @@ JavaScript domain showcase
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭──────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [class] App(config) </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #50fa7b; text-decoration-color: #50fa7b">╭──────────────────────────</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> [class] App(config) </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">───────────────────────────╮</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> Details                                                                  </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">   Module: mypkg.app                                                      </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">   Synopsis: Browser or runtime application wrapper.                      </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
@@ -3007,7 +2999,7 @@ JavaScript domain showcase
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The module that exports the application.</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold">                             </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">╰──────────────────────────────────────────────────────────────────────╯</span><span style="color: #50fa7b; text-decoration-color: #50fa7b; font-weight: bold"> </span><span style="color: #50fa7b; text-decoration-color: #50fa7b">│</span>
    <span style="color: #50fa7b; text-decoration-color: #50fa7b">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 See Also
@@ -3025,10 +3017,10 @@ seealso directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #ffffff; text-decoration-color: #ffffff">╭────────────────────────────────</span><span style="color: #ffffff; text-decoration-color: #ffffff; font-weight: bold"> See Also </span><span style="color: #ffffff; text-decoration-color: #ffffff">────────────────────────────────╮</span>
-   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.path.join</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2; background-color: #121212">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">pathlib.Path</span>                                               <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #ffffff; text-decoration-color: #ffffff">╭────────────────────────────────</span><span style="color: #ffffff; text-decoration-color: #ffffff; font-weight: bold"> See Also </span><span style="color: #ffffff; text-decoration-color: #ffffff">────────────────────────────────╮</span>
+   <span style="color: #ffffff; text-decoration-color: #ffffff">│</span> <span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">os.path.join</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">pathlib.Path</span>                                               <span style="color: #ffffff; text-decoration-color: #ffffff">│</span>
    <span style="color: #ffffff; text-decoration-color: #ffffff">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 Toctree (Sphinx)
@@ -3045,7 +3037,6 @@ toctree directive
       :name: custom-toctree-name
       :titlesonly:
       :glob:
-      :hidden:
       :includehidden:
       :reversed:
       :numbered: 2
@@ -3058,13 +3049,13 @@ toctree directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭────────────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Contents </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────────╮</span>
-   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">  0.1. guide/Advanced Topics</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                             </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
-   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">1. API Reference</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                         </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
-   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">2. Usage Instructions</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                    </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
-   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">3. Installation Guide</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                    </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭────────────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Contents </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────────╮</span>
+   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">1. guide/Advanced Topics</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                 </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
+   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">2. API Reference</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                         </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
+   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">3. Usage Instructions</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                    </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
+   <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">4. Installation Guide</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                    </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 toctree with numbered entries
@@ -3083,13 +3074,13 @@ toctree with numbered entries
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭────────────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Contents </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────────╮</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #8be9fd; text-decoration-color: #8be9fd">╭────────────────────────────────</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> Contents </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">────────────────────────────────╮</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">1. intro</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                                 </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">  1.1. guide/installation</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">  1.2. guide/usage</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                       </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold"> </span><span style="color: #f1fa8c; text-decoration-color: #f1fa8c; font-weight: bold">  1.3. guide/api</span><span style="color: #8be9fd; text-decoration-color: #8be9fd; font-weight: bold">                                                         </span><span style="color: #8be9fd; text-decoration-color: #8be9fd">│</span>
    <span style="color: #8be9fd; text-decoration-color: #8be9fd">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 Glossary
@@ -3111,14 +3102,14 @@ glossary directive
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╭────────────────────────────────</span><span style="color:#f8f8f2;font-weight: bold"> Glossary </span><span style="color:#f8f8f2">────────────────────────────────╮</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> RST                                                                      </span><span style="color:#f8f8f2">│</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     reStructuredText — a lightweight markup language.                    </span><span style="color:#f8f8f2">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╭────────────────────────────────</span><span style="color:#f8f8f2;font-weight: bold"> Glossary </span><span style="color:#f8f8f2">────────────────────────────────╮</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">RST</span><span style="color:#f8f8f2;font-weight: bold">                                                                      </span><span style="color:#f8f8f2">│</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">reStructuredText — a lightweight markup language.</span><span style="color:#f8f8f2;font-weight: bold">                    </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">                                                                          </span><span style="color:#f8f8f2">│</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> Sphinx                                                                   </span><span style="color:#f8f8f2">│</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     A documentation generator for Python projects.                       </span><span style="color:#f8f8f2">│</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Sphinx</span><span style="color:#f8f8f2;font-weight: bold">                                                                   </span><span style="color:#f8f8f2">│</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">A documentation generator for Python projects.</span><span style="color:#f8f8f2;font-weight: bold">                       </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 glossary (sorted)
@@ -3138,14 +3129,14 @@ glossary (sorted)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2">╭────────────────────────────────</span><span style="color:#f8f8f2;font-weight: bold"> Glossary </span><span style="color:#f8f8f2">────────────────────────────────╮</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> Aardvark                                                                 </span><span style="color:#f8f8f2">│</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     An ant-eating mammal.                                                </span><span style="color:#f8f8f2">│</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2">╭────────────────────────────────</span><span style="color:#f8f8f2;font-weight: bold"> Glossary </span><span style="color:#f8f8f2">────────────────────────────────╮</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Aardvark</span><span style="color:#f8f8f2;font-weight: bold">                                                                 </span><span style="color:#f8f8f2">│</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">An ant-eating mammal.</span><span style="color:#f8f8f2;font-weight: bold">                                                </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">                                                                          </span><span style="color:#f8f8f2">│</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> Zebra                                                                    </span><span style="color:#f8f8f2">│</span>
-   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     A striped animal.                                                    </span><span style="color:#f8f8f2">│</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold"> </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Zebra</span><span style="color:#f8f8f2;font-weight: bold">                                                                    </span><span style="color:#f8f8f2">│</span>
+   <span style="color:#f8f8f2">│</span><span style="color:#f8f8f2;font-weight: bold">     </span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">A striped animal.</span><span style="color:#f8f8f2;font-weight: bold">                                                    </span><span style="color:#f8f8f2">│</span>
    <span style="color:#f8f8f2">╰──────────────────────────────────────────────────────────────────────────╯</span>
-   </pre>
+   </span></pre>
    </div>
 
 Mixed Sphinx Roles in Prose
@@ -3164,10 +3155,10 @@ Mixed roles in a paragraph
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">json.dumps</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> or </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">json.loads</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to serialize data. The </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">dict</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> type maps </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">str</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> keys </span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Use </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">json.dumps</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> or </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">json.loads</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to serialize data. The </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">dict</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> type maps </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">str</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> keys </span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">to values. See </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://peps.python.org/pep-0484/">PEP 484</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for type hints and </span><span style="color: #bd93f9; text-decoration-color: #bd93f9; background-color: #282a36; text-decoration: underline"><a href="https://peps.python.org/pep-0526/">PEP 526</a></span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> for variable annotations. </span>
    <span style="color: #f8f8f2; text-decoration-color: #f8f8f2">Press </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">Ctrl+D</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> or call </span><span style="color: #c6c6c6; text-decoration-color: #c6c6c6; background-color: #121212">exit</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> to quit the REPL.</span>
-   </pre>
+   </span></pre>
    </div>
 
 

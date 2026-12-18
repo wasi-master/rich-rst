@@ -11,8 +11,8 @@ includes path-traversal protection.
 
    File access is **disabled by default**.  Pass ``allow_file_access=True`` to
    :class:`~rich_rst.RestructuredText` (or ``--allow-file-access`` on the
-   command line) to enable ``include`` and ``literalinclude``.  Only do this
-   for trusted markup.
+   command line) to let ``include`` read files, and ``literalinclude`` too
+   when ``sphinx_compat`` is on.  Only do this for trusted markup.
 
 .. contents::
    :local:
@@ -66,8 +66,10 @@ Symlinks are resolved before the check, so a link inside the source directory
 that points outside it is rejected too.  ``.. literalinclude::`` applies the
 same rule, and so do the ``:file:`` options of ``.. raw::`` and
 ``.. csv-table::``.  Their ``:url:`` options are refused: rich-rst never
-fetches documents over the network.  The guard applies whether or not
-``sphinx_compat`` is enabled.
+fetches documents over the network.  The guard on ``include``, ``raw`` and
+``csv-table`` applies whether or not ``sphinx_compat`` is enabled;
+``literalinclude`` is a Sphinx directive, so it only exists when
+``sphinx_compat`` is on.
 
 The warning message will be rendered in place of the included content, making
 security issues visible during rendering.
@@ -133,8 +135,9 @@ Section titles in the included file are rendered as headings.
 Error Handling
 --------------
 
-If the file cannot be read (missing file, permission error, encoding error),
-rich-rst emits a warning admonition in place of the included content:
+If file access is disabled or the file cannot be read (missing file,
+permission error, encoding error), rich-rst emits a warning admonition in
+place of the included content:
 
 .. code-block:: text
 
@@ -142,15 +145,19 @@ rich-rst emits a warning admonition in place of the included content:
    │ Could not include file: 'missing_file.rst'        │
    ╰───────────────────────────────────────────────────╯
 
-This means rendering always succeeds; errors are surfaced as visible warnings
-rather than hard failures.
+Rendering always succeeds.  Errors in the directive's options, such as
+``:start-after:`` text that is not in the file or a file that includes
+itself, come from docutils instead: the directive is shown as plain text and
+the message only appears with ``show_errors=True`` or in
+:meth:`~rich_rst.RestructuredText.diagnostics`.
 
 Enabling the Directive
 ----------------------
 
-``.. include::`` is always available in rich-rst — no extra configuration is
-needed.  It is registered automatically when the first RST document is
-rendered.
+rich-rst registers its ``.. include::`` in place of the docutils one when
+the package is imported, so no setup is needed beyond turning on file access
+with ``allow_file_access=True`` (or ``--allow-file-access``).  Without it the
+directive renders the warning described above.
 
 .. note::
 

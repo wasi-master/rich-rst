@@ -113,7 +113,8 @@ class RestructuredText(JupyterMixin):
         output suitable for narrow contexts such as CLI ``--help`` panels.
     allow_file_access : bool
         Allow directives that read other files (``include``, ``literalinclude``,
-        ``raw`` and ``csv-table`` with ``:file:`` or ``:url:``). Defaults to False.
+        and ``raw`` and ``csv-table`` with ``:file:``). Defaults to False.
+        ``:url:`` options are always refused: nothing is fetched over the network.
         Only enable this for trusted markup: it lets the document read files
         with the permissions of the rendering process.
     background : str

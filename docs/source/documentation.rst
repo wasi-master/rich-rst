@@ -209,13 +209,15 @@ Options
      - Tag for ``.. only::`` blocks; repeat for several. With tags, only
        blocks whose expression matches are shown.
    * - ``-p``, ``--pager``
-     - Show the output in a pager (``$PAGER``, or ``less``).
+     - Show the output in Python's pager (``$MANPAGER`` or ``$PAGER`` if
+       set, otherwise ``less`` or similar).
    * - ``--show-line-numbers``
      - Show line numbers in syntax-highlighted code blocks.
    * - ``-S``, ``--save-html``
      - Path to save the rendered output as an HTML file.
    * - ``-r``, ``--wrap``
-     - Hard-wrap long lines.
+     - No effect: long lines always wrap. Accepted so existing scripts keep
+       working.
    * - ``-s``, ``--soft-wrap``
      - Enable soft-wrap mode (lines are wrapped by the terminal).
    * - ``-gl``, ``--guess-lexer``

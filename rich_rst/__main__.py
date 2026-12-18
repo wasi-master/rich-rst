@@ -178,7 +178,7 @@ def parse_arguments() -> argparse.Namespace:
         '--wrap',
         dest='word_wrap',
         action='store_true',
-        help='enable word wrapping for long lines',
+        help='no effect: long lines always wrap (kept so existing scripts keep working)',
     )
     parser.add_argument(
         '-s',
@@ -420,7 +420,10 @@ pre {{
     record = bool(args.html_filename) or bool(args.output)
     # ``console`` reports diagnostics (error panels) and, unless ``--output``
     # is given, the rendered document itself.
-    console = Console(force_terminal=args.force_color, width=args.width, record=record)
+    # ``force_terminal=False`` would make Rich treat a real terminal as a
+    # pipe and drop colour, so only pass it when -c asks for colour.
+    force_terminal = True if args.force_color else None
+    console = Console(force_terminal=force_terminal, width=args.width, record=record)
     # ``document_console`` renders the document.  With ``--output`` the
     # document goes to a file instead of stdout, so it is rendered into a
     # throwaway buffer; the recorded segments are what the text and HTML
@@ -428,7 +431,7 @@ pre {{
     document_console = console
     if args.output:
         document_console = Console(
-            force_terminal=args.force_color,
+            force_terminal=force_terminal,
             width=args.width,
             record=True,
             file=io.StringIO(),

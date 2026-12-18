@@ -67,6 +67,12 @@
 - A document inside a table cell or other layout is parsed once instead of twice (the result of measuring it is reused for rendering).
 - CLI: `--width` must be a whole number of at least 1 (0 or a negative width printed nothing and exited successfully). A wrong or unknown `--encoding` is reported in an error panel instead of a traceback. `--html-width` takes a CSS length (a bare number means pixels) and rejects anything else, which was pasted into the page's CSS as-is. The parse, output and export error panels no longer show raw `[bold red]` markup.
 - Docs: the styling guide's runtime example used `console.push_style()`, which does not exist in Rich (it now uses `push_theme()`), and its theme-file example was JSON, which `Theme.read()` cannot load (it is now an INI file). Documented the `subtitle`, `docinfo_title`, `citation`, `figure_legend`, `soft_deprecated`, `availability` and `impl_detail` style names.
+- CLI: output to a terminal is coloured without `-c`. Leaving out `-c` passed `force_terminal=False` to Rich, which then treated the terminal as a pipe and printed no colour.
+- CLI: `-r`/`--wrap` never did anything, since long lines always wrap. It is still accepted, and its help now says it has no effect.
+- `requires-python = ">=3.9"` is now declared, and the Python 3.8 classifier is gone. The bundled docutils needs 3.9, so pip no longer installs rich-rst on 3.8, where it failed at import.
+- `RSTVisitor` subclasses now see the handlers registered on their parents. Registering on a subclass used to give it an empty registry that hid them, and `Subclass.registered(...)` left that empty registry behind. A subclass's own registration still takes precedence, and unregistering it falls back to the parent's.
+- A numbered toctree no longer numbers an entry `0.1.` when its path parent (`guide/` for `guide/api`) is not listed above it, as in a `:reversed:` toctree; such an entry is a top-level item.
+- Docs: corrected style defaults (`text`, `abbreviation`, `acronym`), removed the unused `py_desc` name, listed the 18 missing `py_desc.*`/`js_desc.*` names and the names built at render time, and fixed several statements about `hlist`, math, `include`, `literalinclude` and the extension API that no longer matched the code. Links to the Rich and Python docs work again (intersphinx was configured but not enabled). The demo page and HTML snapshots are regenerated from the current renderer.
 
 ### [0.1.0]
 

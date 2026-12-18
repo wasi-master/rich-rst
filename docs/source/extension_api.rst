@@ -231,17 +231,23 @@ Subclass behavior
 -----------------
 
 Registrations on :class:`rich_rst.RSTVisitor` are global to that class and are
-visible to all instances.
+visible to all instances. :class:`~rich_rst.RestructuredText` always renders
+with a plain ``RSTVisitor``, so register your handlers there.
 
-If you call ``register_visitor`` on a subclass of ``RSTVisitor``, that subclass
-gets its own registry dictionary. This isolates subclass-specific extensions
-from the base class and from sibling subclasses.
+A subclass of ``RSTVisitor`` sees everything registered on its parents. If you
+call ``register_visitor`` on the subclass, that registration applies to the
+subclass only, takes precedence over a parent's handler for the same node
+class, and never changes what the parent or sibling subclasses see.
+``unregister_visitor`` on the subclass removes only its own registration, so
+the parent's handler applies again. Registering on a subclass only matters if
+you build and run that subclass yourself.
 
 Troubleshooting
 ---------------
 
-- Handler did not run:
-  Confirm you registered the exact node class being produced.
+- ``NotImplementedError: ... visiting unknown node type``:
+  No handler is registered for that exact node class. Registration does not
+  cover subclasses, so register each class your directive produces.
 - Custom output appears twice:
   If your visit handler fully handles content, raise
   ``docutils.nodes.SkipChildren``.
@@ -257,3 +263,9 @@ Recommendations
 - Register handlers at application startup, not per document.
 - Unregister temporary handlers in tests or short-lived plugin scopes.
 - Keep handlers narrow and side-effect free except for appending renderables.
+
+API reference
+-------------
+
+.. autoclass:: rich_rst.RSTVisitor
+   :members: register_visitor, renders, registered, unregister_visitor, list_registered_visitors

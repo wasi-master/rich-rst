@@ -633,6 +633,16 @@ def test_toctree_numbered_entries(render_text):
     assert '1.1. guide/installation' in out
 
 
+def test_toctree_entry_without_listed_parent_is_top_level(render_text):
+    # Reversed, "guide/api" comes first with no parent above it; it must not
+    # be numbered "0.1".
+    rst = '.. toctree::\n   :numbered:\n   :reversed:\n\n   intro\n   guide/api\n'
+    out = _render(render_text, rst)
+    assert '0.' not in out
+    assert '1. guide/api' in out
+    assert '2. intro' in out
+
+
 # ── literalinclude ────────────────────────────────────────────────────────────
 
 

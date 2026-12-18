@@ -9,6 +9,7 @@ name = "rich-rst"
 version = "2.2.0"
 description = "A beautiful reStructuredText renderer for rich"
 readme = "README.md"
+requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE", "rich_rst/_vendor/LICENSES.txt"]
 authors = [
@@ -18,7 +19,6 @@ keywords = ["rich", "rst", "restructuredtext", "terminal", "docutils", "renderer
 classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",

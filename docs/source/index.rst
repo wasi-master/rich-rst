@@ -2,10 +2,11 @@ rich-rst
 ========
 
 **rich-rst** is a `reStructuredText`_ renderer for the `Rich`_ library.
-It lets you render RST documents beautifully in the terminal, with full
-support for headings, code blocks, tables, admonitions, footnotes, and
-all rst elements. A kitchen sink style rendering reference can be 
-viewed in :doc:`Sphinx & RST Demo Gallery <demo>`
+It lets you render RST documents beautifully in the terminal, with support
+for headings, code blocks, tables, admonitions, footnotes and the rest of
+standard RST, plus most Sphinx directives and roles. A kitchen sink style
+rendering reference can be viewed in :doc:`Sphinx & RST Demo Gallery <demo>`,
+and :doc:`limitations` lists what renders differently in a terminal.
 
 Installation
 ------------

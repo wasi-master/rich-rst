@@ -538,3 +538,52 @@ def test_paragraph_with_system_message_parent(make_visitor):
 
     with pytest.raises(docutils.nodes.SkipChildren):
         visitor.visit_paragraph(p)
+
+
+def test_visitor_subclass_inherits_and_overrides_registrations():
+    from rich_rst import RSTVisitor
+    from rich_rst._vendor import docutils
+
+    class BaseNode(docutils.nodes.Element):
+        pass
+
+    class SubNode(docutils.nodes.Element):
+        pass
+
+    def base_fn(visitor, node):
+        return None
+
+    def sub_fn(visitor, node):
+        return None
+
+    class SubVisitor(RSTVisitor):
+        pass
+
+    class SiblingVisitor(RSTVisitor):
+        pass
+
+    with RSTVisitor.registered(BaseNode, base_fn):
+        SubVisitor.register_visitor(SubNode, sub_fn)
+        try:
+            # Registering on the subclass does not hide the base registrations.
+            assert SubVisitor._lookup_custom_visitor(BaseNode)[0] is base_fn
+            assert SubVisitor.list_registered_visitors().keys() == {BaseNode, SubNode}
+            # ...and does not leak to the base class or a sibling.
+            assert RSTVisitor._lookup_custom_visitor(SubNode) is None
+            assert SiblingVisitor._lookup_custom_visitor(SubNode) is None
+
+            # A subclass override wins; unregistering it falls back to the base.
+            SubVisitor.register_visitor(BaseNode, sub_fn)
+            assert SubVisitor._lookup_custom_visitor(BaseNode)[0] is sub_fn
+            assert RSTVisitor._lookup_custom_visitor(BaseNode)[0] is base_fn
+            SubVisitor.unregister_visitor(BaseNode)
+            assert SubVisitor._lookup_custom_visitor(BaseNode)[0] is base_fn
+
+            # registered() on a subclass with no registry of its own leaves it
+            # still seeing the base registrations afterwards.
+            with SiblingVisitor.registered(SubNode, sub_fn):
+                assert SiblingVisitor._lookup_custom_visitor(SubNode)[0] is sub_fn
+            assert SiblingVisitor._lookup_custom_visitor(BaseNode)[0] is base_fn
+            assert SiblingVisitor._lookup_custom_visitor(SubNode) is None
+        finally:
+            SubVisitor.unregister_visitor(SubNode)

@@ -10,8 +10,12 @@ Terminal rendering constraints
 rich-rst targets terminal output, so some docutils features cannot map 1:1 to
 full HTML/Sphinx rendering.
 
-- ``math`` (inline math) is not fully supported as a formatted equation object.
-- ``math_block`` is rendered as plain math text in a labeled panel.
+- Math is not typeset. Inline ``math`` and ``math_block`` LaTeX is converted
+  to Unicode approximations (``\alpha`` becomes ``α``, ``\sqrt{x}`` becomes
+  ``√(x)``, ``\frac{a}{b}`` becomes ``(a/b)``); a math block is shown in a
+  panel titled ``math``. Sub- and superscripts stay as written (``x^2``,
+  ``a_i``), and anything beyond symbols and fractions stays close to the
+  LaTeX source.
 - Visual decorations that depend on page layout are simplified for terminals.
 - Some Sphinx directives are intentionally no-op to avoid parse errors.
 
@@ -25,12 +29,14 @@ Important caveats:
 
 - ``.. literalinclude::`` only reads files when ``allow_file_access=True``;
   otherwise it renders a stub panel showing the referenced file name.  Paths
-  outside the source document's directory are always rejected.
+  outside the root document's directory are always rejected; a nested include
+  may still reach a sibling with ``../``. Markup rendered from a string, with
+  no ``filename``, is confined to the current working directory.
 - ``.. only::`` renders its content unless you pass ``tags`` (CLI:
   ``--tag``). With tags, expressions such as ``html and not latex`` are
   evaluated against them.
-- ``.. hlist::`` accepts ``:columns:``, but terminal output is rendered as a
-  regular bullet list.
+- ``.. hlist::`` honours ``:columns:`` and lays the items out in a
+  borderless table, filling each row left to right.
 - ``.. highlight::`` is accepted silently and has no direct visual output.
 - Some context directives are accepted silently (for example ``index`` and
   ``currentmodule`` variants) to prevent noisy system messages.
