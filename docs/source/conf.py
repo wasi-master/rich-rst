@@ -35,12 +35,7 @@ extensions = [
     'sphinx.ext.viewcode',
     'sphinx.ext.napoleon',
     'sphinx_copybutton',
-    'sphinx_rtd_dark_mode',
 ]
-
-# sphinx_rtd_dark_mode: light until the reader toggles. _static/auto_dark_mode.js
-# replaces this default with the OS colour scheme.
-default_dark_mode = False
 
 # Add the locations and names of other projects that should be linked to in this documentation.
 intersphinx_mapping = {
@@ -76,10 +71,10 @@ html_static_path = ['_static']
 # overwrite the builtin files
 html_extra_path = ['_extra']
 # Add any files that contain extra custom css
-html_css_files = ['custom.css']
-# Follow the OS colour scheme. Must load before sphinx_rtd_dark_mode's own
-# scripts, which it appends to this list.
-html_js_files = ['auto_dark_mode.js']
+html_css_files = ['custom.css', 'dark.css', 'pygments_dark.css']
+# Light/dark theme: follows the OS by default, with a toggle in the sidebar
+# header (see _templates/layout.html).
+html_js_files = ['theme_toggle.js']
 # Specify the logo of the documentation.
 html_logo = '_static/logo.png'
 # Config for sphinxawesome_theme

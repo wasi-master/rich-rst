@@ -1,0 +1,453 @@
+/*
+ * Dark mode for sphinx_rtd_theme.
+ *
+ * Mirrors the theme's own light palette colour for colour, so the layout and
+ * accents stay the same; only the lightness flips. Applied when
+ * theme_toggle.js puts data-theme="dark" on <html>. Code block colours live in
+ * pygments_dark.css.
+ */
+
+/* ---- Theme toggle button (both themes) ---------------------------------- */
+
+.wy-side-nav-search {
+    position: relative;
+}
+
+.theme-toggle {
+    position: absolute;
+    top: 0.6em;
+    right: 0.6em;
+    width: 2em;
+    height: 2em;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #fcfcfc;
+    font-size: 100%;
+    line-height: 2em;
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+    background: rgba(255, 255, 255, 0.15);
+    opacity: 1;
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid #fcfcfc;
+    outline-offset: 1px;
+}
+
+/* ---- Palette ------------------------------------------------------------ */
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Light value each one replaces, for reference. */
+    --bg: #1c1d1f;              /* #fcfcfc page */
+    --bg-outer: #151617;        /* #edf0f2 behind the page */
+    --surface: #25272a;         /* #f3f6f6 striped rows, neutral boxes */
+    --surface-hover: #2e3134;   /* #e5ebeb */
+    --text: #d0d2d4;            /* #404040 */
+    --text-strong: #eeeff0;     /* #000 */
+    --text-muted: #a3a6a9;      /* #555 */
+    --border: #3a3d41;          /* #e1e4e5 */
+    --link: #55a5dc;            /* #2980b9 */
+    --link-hover: #74b7e6;      /* #3091d1 */
+    --link-visited: #b48cc8;    /* #9b59b6 */
+    --literal: #f07b6e;         /* #e74c3c */
+    --info-bg: #1b2a35;         /* #e7f2fa */
+    --info-accent: #4b93c4;     /* #6ab0de */
+
+    /* Sidebar, darker than the page as in the light theme. */
+    --side-bg: #111213;         /* #343131 */
+    --side-hover: #26282b;      /* #4e4a4a */
+    --side-current: #202225;    /* #e3e3e3 */
+    --side-current-2: #2a2c30;  /* #c9c9c9 */
+    --side-current-3: #33363a;  /* #bdbdbd */
+    --side-header: #1f6596;     /* #2980b9 */
+}
+
+/* ---- Page --------------------------------------------------------------- */
+
+html[data-theme="dark"] body {
+    color: var(--text);
+    background: var(--bg-outer);
+}
+
+html[data-theme="dark"] .wy-body-for-nav,
+html[data-theme="dark"] .wy-nav-content {
+    background: var(--bg);
+}
+
+html[data-theme="dark"] .wy-nav-content-wrap {
+    background: var(--bg-outer);
+}
+
+/* Same specificity as the theme's own `a` rules, so its sidebar and button
+   link colours still win, as they do in the light theme. */
+:where(html[data-theme="dark"] .wy-nav-content) a { color: var(--link); }
+:where(html[data-theme="dark"] .wy-nav-content) a:hover { color: var(--link-hover); }
+:where(html[data-theme="dark"] .wy-nav-content) a:visited { color: var(--link-visited); }
+
+html[data-theme="dark"] hr,
+html[data-theme="dark"] footer hr {
+    border-top-color: var(--border);
+}
+
+html[data-theme="dark"] .rst-content .toc-backref,
+html[data-theme="dark"] .rst-content .headerlink {
+    color: var(--text);
+}
+
+html[data-theme="dark"] .breadcrumb-item:before,
+html[data-theme="dark"] .wy-breadcrumbs-extra {
+    color: #6f7377;
+}
+
+html[data-theme="dark"] .btn-neutral {
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+}
+
+html[data-theme="dark"] .btn-neutral:hover {
+    background-color: var(--surface-hover) !important;
+}
+
+html[data-theme="dark"] .btn-neutral:visited {
+    color: var(--text) !important;
+}
+
+html[data-theme="dark"] .rst-content .highlighted {
+    background: #7a6206;
+    box-shadow: 0 0 0 2px #7a6206;
+    color: var(--text-strong);
+}
+
+html[data-theme="dark"] .wy-body-mask {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Sidebar ------------------------------------------------------------ */
+
+html[data-theme="dark"] .wy-nav-side {
+    background: var(--side-bg);
+}
+
+html[data-theme="dark"] .wy-side-nav-search,
+html[data-theme="dark"] .wy-side-nav-search img,
+html[data-theme="dark"] .wy-nav-top,
+html[data-theme="dark"] .wy-nav-top img {
+    background-color: var(--side-header);
+}
+
+html[data-theme="dark"] .wy-side-nav-search input[type=text] {
+    border-color: #18527a;
+    background: var(--bg);
+    color: var(--text);
+}
+
+html[data-theme="dark"] .wy-menu-vertical a:hover {
+    background-color: var(--side-hover);
+}
+
+html[data-theme="dark"] .wy-menu-vertical a:active {
+    background-color: var(--side-header);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current {
+    background: var(--side-current);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current a {
+    border-right-color: var(--border);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current a:hover {
+    background: var(--surface-hover);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.current > a,
+html[data-theme="dark"] .wy-menu-vertical li.on a,
+html[data-theme="dark"] .wy-menu-vertical li.current > a:hover,
+html[data-theme="dark"] .wy-menu-vertical li.on a:hover {
+    color: var(--text);
+    background: var(--bg);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l1.current > a {
+    border-top-color: var(--border);
+    border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l3 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l4 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l5 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l6 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l7 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l8 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l9 a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l10 a {
+    color: var(--text);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2.current > a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a {
+    background: var(--side-current-2);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l3.current > a,
+html[data-theme="dark"] .wy-menu-vertical li.toctree-l3.current li.toctree-l4 > a {
+    background: var(--side-current-3);
+}
+
+html[data-theme="dark"] .wy-menu-vertical li button.toctree-expand,
+html[data-theme="dark"] .wy-menu-vertical li.current > a button.toctree-expand,
+html[data-theme="dark"] .wy-menu-vertical li.on a button.toctree-expand {
+    color: var(--text-muted);
+}
+
+/* ---- Inline code, kbd, GUI labels --------------------------------------- */
+
+html[data-theme="dark"] .rst-content code,
+html[data-theme="dark"] .rst-content tt,
+html[data-theme="dark"] code {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text-strong);
+}
+
+html[data-theme="dark"] .rst-content code.literal,
+html[data-theme="dark"] .rst-content tt.literal {
+    color: var(--literal);
+}
+
+html[data-theme="dark"] .rst-content code.xref,
+html[data-theme="dark"] .rst-content tt.xref {
+    color: var(--text);
+}
+
+html[data-theme="dark"] .rst-content a code,
+html[data-theme="dark"] .rst-content a tt {
+    color: var(--link);
+}
+
+html[data-theme="dark"] .rst-content table.docutils.footnote code,
+html[data-theme="dark"] .rst-content table.docutils.footnote tt {
+    color: var(--text-muted);
+}
+
+html[data-theme="dark"] .rst-content :not(dl.option-list) > :not(dt):not(kbd):not(.kbd) > .kbd,
+html[data-theme="dark"] .rst-content :not(dl.option-list) > :not(dt):not(kbd):not(.kbd) > kbd {
+    background-color: var(--surface);
+    border-color: #5c6066;
+    box-shadow: 0 2px #3a3d41;
+    color: var(--text-strong);
+}
+
+html[data-theme="dark"] .rst-content .guilabel,
+html[data-theme="dark"] .rst-content .menuselection {
+    background: var(--info-bg);
+    border-color: var(--info-accent);
+}
+
+/* ---- Code blocks -------------------------------------------------------- */
+
+html[data-theme="dark"] .rst-content div[class^=highlight],
+html[data-theme="dark"] .rst-content pre.literal-block {
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .rst-content pre.literal-block {
+    background: #282a36;
+    color: #f8f8f2;
+}
+
+html[data-theme="dark"] .rst-content .linenodiv pre,
+html[data-theme="dark"] .rst-content div.highlight span.linenos {
+    border-right-color: var(--border);
+}
+
+html[data-theme="dark"] .highlight button.copybtn {
+    background-color: #343746;
+    border-color: #4a4e60;
+    color: #c5c8d4;
+}
+
+html[data-theme="dark"] .highlight button.copybtn:hover {
+    background-color: #44475a;
+}
+
+html[data-theme="dark"] .highlight button.copybtn:active {
+    background-color: #565a70;
+}
+
+html[data-theme="dark"] .highlight button.copybtn.success {
+    border-color: #50fa7b;
+    color: #50fa7b;
+}
+
+/* ---- Tables ------------------------------------------------------------- */
+
+html[data-theme="dark"] .rst-content table.docutils,
+html[data-theme="dark"] .rst-content table.docutils td,
+html[data-theme="dark"] .rst-content table.docutils th,
+html[data-theme="dark"] .rst-content table.docutils thead th,
+html[data-theme="dark"] .rst-content table.field-list thead th,
+html[data-theme="dark"] .wy-table-bordered-all,
+html[data-theme="dark"] .wy-table-bordered-all td,
+html[data-theme="dark"] .wy-table-horizontal td,
+html[data-theme="dark"] .wy-table-horizontal th,
+html[data-theme="dark"] .wy-table thead th {
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .rst-content table.docutils caption,
+html[data-theme="dark"] .rst-content table.docutils thead,
+html[data-theme="dark"] .rst-content table.field-list caption,
+html[data-theme="dark"] .rst-content table.field-list thead,
+html[data-theme="dark"] .wy-table caption,
+html[data-theme="dark"] .wy-table thead {
+    color: var(--text-strong);
+}
+
+html[data-theme="dark"] .rst-content table.docutils:not(.field-list) tr:nth-child(2n-1) td,
+html[data-theme="dark"] .wy-table-backed,
+html[data-theme="dark"] .wy-table-odd td,
+html[data-theme="dark"] .wy-table-striped tr:nth-child(2n-1) td {
+    background-color: var(--surface);
+}
+
+html[data-theme="dark"] .rst-content .admonition table,
+html[data-theme="dark"] .rst-content .admonition table td,
+html[data-theme="dark"] .rst-content .admonition table th {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ---- Admonitions -------------------------------------------------------- */
+/* Titles keep the light theme's hues, a step darker; bodies are a dim tint. */
+
+html[data-theme="dark"] .rst-content .admonition,
+html[data-theme="dark"] .rst-content .note,
+html[data-theme="dark"] .rst-content .seealso,
+html[data-theme="dark"] .rst-content .wy-alert-info.admonition {
+    background: var(--info-bg);
+}
+
+html[data-theme="dark"] .rst-content .admonition-title,
+html[data-theme="dark"] .wy-alert-title,
+html[data-theme="dark"] .rst-content .note .admonition-title,
+html[data-theme="dark"] .rst-content .seealso .admonition-title {
+    background: #2f6f9c;
+}
+
+html[data-theme="dark"] .rst-content .warning,
+html[data-theme="dark"] .rst-content .attention,
+html[data-theme="dark"] .rst-content .caution,
+html[data-theme="dark"] .rst-content .admonition-todo,
+html[data-theme="dark"] .rst-content .wy-alert-warning.admonition {
+    background: #33291a;
+}
+
+html[data-theme="dark"] .rst-content .warning .admonition-title,
+html[data-theme="dark"] .rst-content .attention .admonition-title,
+html[data-theme="dark"] .rst-content .caution .admonition-title,
+html[data-theme="dark"] .rst-content .admonition-todo .admonition-title,
+html[data-theme="dark"] .rst-content .wy-alert-warning.admonition .admonition-title {
+    background: #b0703c;
+}
+
+html[data-theme="dark"] .rst-content .danger,
+html[data-theme="dark"] .rst-content .error,
+html[data-theme="dark"] .rst-content .wy-alert-danger.admonition {
+    background: #352020;
+}
+
+html[data-theme="dark"] .rst-content .danger .admonition-title,
+html[data-theme="dark"] .rst-content .error .admonition-title,
+html[data-theme="dark"] .rst-content .wy-alert-danger.admonition .admonition-title {
+    background: #b4514a;
+}
+
+html[data-theme="dark"] .rst-content .hint,
+html[data-theme="dark"] .rst-content .important,
+html[data-theme="dark"] .rst-content .tip,
+html[data-theme="dark"] .rst-content .wy-alert-success.admonition {
+    background: #16302a;
+}
+
+html[data-theme="dark"] .rst-content .hint .admonition-title,
+html[data-theme="dark"] .rst-content .important .admonition-title,
+html[data-theme="dark"] .rst-content .tip .admonition-title,
+html[data-theme="dark"] .rst-content .wy-alert-success.admonition .admonition-title {
+    background: #138a72;
+}
+
+html[data-theme="dark"] .rst-content .wy-alert-neutral.admonition {
+    background: var(--surface);
+}
+
+html[data-theme="dark"] .rst-content .wy-alert-neutral.admonition .admonition-title {
+    color: var(--text);
+    background: var(--border);
+}
+
+html[data-theme="dark"] .rst-content .sidebar {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] .rst-content .sidebar .sidebar-title {
+    background: var(--border);
+}
+
+/* ---- API signatures (autodoc) ------------------------------------------- */
+/* The theme's selectors are long and specific, so they are repeated here. */
+
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt {
+    background: var(--info-bg);
+    color: var(--link);
+    border-top-color: var(--info-accent);
+}
+
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt:before {
+    color: var(--info-accent);
+}
+
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt .headerlink,
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) dl:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt .headerlink {
+    color: var(--text);
+}
+
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) dl:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt {
+    border-left-color: #5a5e63;
+    background: var(--surface);
+    color: var(--text-muted);
+}
+
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .optional,
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .descclassname,
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .descname,
+html[data-theme="dark"].writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .sig-name {
+    color: var(--text-strong);
+}
+
+html[data-theme="dark"] .rst-content .viewcode-back,
+html[data-theme="dark"] .rst-content .viewcode-link {
+    color: #3cc47c;
+}
+
+/* ---- Search results ----------------------------------------------------- */
+
+html[data-theme="dark"] #search-results .search li,
+html[data-theme="dark"] #search-results .search li:first-child {
+    border-color: var(--border);
+}
+
+html[data-theme="dark"] span[id*=MathJax-Span] {
+    color: var(--text);
+}

@@ -1,5 +1,12 @@
 {% extends "!layout.html" %}
 
+  {% block sidebartitle %}
+    {{ super() }}
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">
+      <span class="fa fa-adjust" aria-hidden="true"></span>
+    </button>
+  {% endblock %}
+
   {% block menu %}
     {{ super() }}
     <ul>
