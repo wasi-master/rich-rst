@@ -13,6 +13,7 @@ import rich_rst._vendor.docutils.parsers.rst.directives.tables
 import rich_rst._vendor.docutils.parsers.rst.languages.en
 import rich_rst._vendor.docutils.parsers.rst.roles
 import rich_rst._vendor.docutils.statemachine
+import rich_rst._vendor.docutils.transforms.references
 import rich_rst._vendor.docutils.utils  # noqa: F401
 
 # Imports from the rich package for the printing
@@ -1293,6 +1294,62 @@ class _FlatTableBuilder:
         return cspan, rspan, list(cell_item.children)
 
 
+def _is_note_worthy_link(reference: docutils.nodes.reference, refuri: Optional[str] = None) -> bool:
+    """True for an external link whose text does not already show its URL."""
+    refuri = refuri or reference.get('refuri')
+    if not refuri:
+        return False
+    if any(isinstance(child, docutils.nodes.image) for child in reference.findall()):
+        return False
+    text = reference.astext().strip()
+    return refuri not in (text, 'mailto:' + text)
+
+
+class _TargetNotesTransform(docutils.transforms.references.TargetNotes):
+    """docutils' ``target-notes``, extended to links with an embedded URI.
+
+    docutils only lists targets that a reference reaches by name, so
+    ```text <https://...>`_`` (the most common way to write a link) never got
+    a note.  Here every external link whose text is not its own URL gets one,
+    numbered in document order.
+    """
+
+    def apply(self, **kwargs: Any) -> None:
+        notes: Dict[str, Any] = {}
+        nodelist: List[docutils.nodes.Node] = []
+        # References to named targets were resolved to ``refuri`` by an
+        # earlier transform, so one pass in document order numbers them all.
+        for ref in list(self.document.findall(docutils.nodes.reference)):
+            refuri = ref.get('refuri') or self._named_target_uri(ref.get('refname'))
+            if refuri is None or not _is_note_worthy_link(ref, refuri):
+                continue
+            footnote = self.make_target_footnote(refuri, [ref], notes)
+            if refuri not in notes:
+                notes[refuri] = footnote
+                nodelist.append(footnote)
+        self.startnode.replace_self(nodelist)
+
+    def _named_target_uri(self, refname: Optional[str]) -> Optional[str]:
+        """The URI of the external target *refname* names (not resolved yet at this priority)."""
+        if not refname:
+            return None
+        target = self.document.ids.get(str(self.document.nameids.get(refname) or ''))
+        return target.get('refuri') if isinstance(target, docutils.nodes.target) else None
+
+
+class _TargetNotesDirective(docutils.parsers.rst.Directive):
+    """``.. target-notes::`` using :class:`_TargetNotesTransform`."""
+
+    option_spec = {'class': docutils.parsers.rst.directives.class_option}  # type: ignore[assignment]
+
+    def run(self) -> List[docutils.nodes.Node]:
+        pending = docutils.nodes.pending(_TargetNotesTransform)  # type: ignore[arg-type]
+        self.add_name(pending)
+        pending.details.update(self.options)  # type: ignore[attr-defined]
+        self.state_machine.document.note_pending(pending)
+        return [pending]
+
+
 def _register_core_directives() -> None:
     """Register the directives rich-rst always uses, whatever ``sphinx_compat`` is.
 
@@ -1304,6 +1361,7 @@ def _register_core_directives() -> None:
     register('include', _IncludeDirective)
     register('raw', _ConfinedRawDirective)
     register('csv-table', _ConfinedCSVTableDirective)
+    register('target-notes', _TargetNotesDirective)
 
 
 _sphinx_directives_registered = False

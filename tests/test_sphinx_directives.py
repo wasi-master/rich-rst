@@ -877,7 +877,7 @@ def test_math_nowrap_and_label_options_are_accepted(render_text):
     rst = '.. math::\n   :nowrap:\n   :label: eq-energy\n\n   E = mc^2\n'
     out = _render(render_text, rst)
     assert 'unknown option' not in out.lower()
-    assert 'E = mc^2' in out
+    assert 'E = mc²' in out
 
 
 def test_math_label_produces_math_einstein_panel(make_visitor):

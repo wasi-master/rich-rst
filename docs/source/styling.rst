@@ -213,6 +213,7 @@ Hyperlinks, citations, footnotes, and substitution references:
 .. code-block:: text
 
    restructuredtext.reference            (default: "blue underline on default")
+   restructuredtext.reference_url        (default: "dim")   URL shown by show_urls
    restructuredtext.citation             (default: "none")
    restructuredtext.citation_border      (default: "grey74")
    restructuredtext.citation_reference   (default: "grey74")
@@ -250,12 +251,14 @@ Bullet lists and enumerated lists:
 Tables
 ~~~~~~
 
-Table headers and cell text:
+Table headers, cell text, stub columns (``:stub-columns:``) and titles:
 
 .. code-block:: text
 
    restructuredtext.table_header  (default: "bold")
    restructuredtext.table_cell    (default: "none")
+   restructuredtext.table_stub    (default: "bold")
+   restructuredtext.table_title   (default: "italic")
 
 Definition lists and field lists
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -306,7 +309,7 @@ Other elements
 
 .. code-block:: text
 
-   restructuredtext.rubric           (default: "italic dim")
+   restructuredtext.rubric           (default: "bold")
    restructuredtext.problematic      (default: "none")
    restructuredtext.topic            (default: "bold cyan")
    restructuredtext.footer           (default: "none")
@@ -358,9 +361,11 @@ Define them in your theme to override the built-in default.
    the same idea.
 
 ``restructuredtext.inline.<class>``
-   Text in a custom role made with ``.. role::``, where ``<class>`` is the
-   role's first class. Default ``"none"``. An inline span with no class uses
-   ``restructuredtext.inline``, also ``"none"`` by default.
+   Text in a custom role made with ``.. role::``, where ``<class>`` is one of
+   the role's classes. With several classes their styles are combined, later
+   classes winning. Default ``"none"``. An inline span with no class uses
+   ``restructuredtext.inline``, also ``"none"`` by default. Markup nested in
+   the span (bold, literals, links) keeps its own style on top.
 
 Full Customization Example
 ---------------------------

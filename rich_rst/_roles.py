@@ -8,6 +8,12 @@ from rich_rst._directives import _sphinx_registration_lock
 
 _sphinx_roles_registered = False
 
+# Roles whose text gets "()" appended, as Sphinx's ``add_function_parentheses`` does.
+_FUNCTION_ROLES = frozenset({
+    'func', 'function', 'meth', 'method', 'py:func', 'py:meth',
+    'c:func', 'c:function', 'js:func', 'js:function', 'js:meth', 'js:method',
+})
+
 
 def _register_sphinx_roles() -> None:
     """Register common Sphinx roles to gracefully handle Sphinx-specific markup.
@@ -32,11 +38,15 @@ def _register_sphinx_roles() -> None:
         def sphinx_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
             """Generic Sphinx role handler that renders as inline literal text."""
             display_text = text
+            target = text
+            explicit_title = False
             if '<' in text and text.endswith('>'):
                 bracket_pos = text.rfind('<')
                 potential_display = text[:bracket_pos].strip()
+                target = text[bracket_pos + 1:-1].strip()
                 if potential_display:
                     display_text = potential_display
+                    explicit_title = True
 
             elif display_text.startswith('!'):
                 # ``!target``: Sphinx suppresses the link, the text stays.
@@ -47,7 +57,16 @@ def _register_sphinx_roles() -> None:
             elif display_text.startswith('.') and name not in ('ref', 'doc', 'term', 'any', 'numref', 'download'):
                 # ``.name``: a relative lookup; the leading dot is not shown.
                 display_text = display_text[1:]
+            if not explicit_title and name in _FUNCTION_ROLES and not display_text.endswith(')'):
+                # Sphinx's add_function_parentheses (on by default).
+                display_text += '()'
             node = docutils.nodes.literal(rawtext, display_text)
+            if name == 'ref':
+                # Resolved against the document's labels when rendering: the
+                # visitor shows the section (or figure/table) title.
+                node['refrole'] = name
+                node['reftarget'] = target.lstrip('~!')
+                node['refexplicit'] = explicit_title
             return [node], []
 
         sphinx_roles = [

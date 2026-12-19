@@ -284,6 +284,20 @@ def parse_arguments() -> argparse.Namespace:
         'expression matches are shown',
     )
     parser.add_argument(
+        '--show-urls',
+        dest='show_urls',
+        choices=('inline', 'footnote'),
+        default=None,
+        help='print link URLs: after the link text (inline) or numbered in a Links panel '
+        '(footnote); useful when the output cannot hold hyperlinks',
+    )
+    parser.add_argument(
+        '--smart-quotes',
+        action='store_true',
+        dest='smart_quotes',
+        help='turn ASCII quotes, -- and --- into typographic quotes and dashes',
+    )
+    parser.add_argument(
         '-W',
         '--watch',
         action='store_true',
@@ -562,6 +576,8 @@ def _load_file(args: argparse.Namespace, console: Console, background: _Backgrou
             background=background,
             section=args.section,
             tags=args.tags,
+            show_urls=args.show_urls,
+            smart_quotes=args.smart_quotes,
         )
     except Exception as e:
         console.print(

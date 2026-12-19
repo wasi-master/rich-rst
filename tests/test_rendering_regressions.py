@@ -400,7 +400,7 @@ def test_code_panels_have_no_trailing_blank_row(tmp_path):
 
 def test_sphinx_role_prefixes():
     out = _text(':func:`~pkg.mod.name` :func:`!plain` :meth:`~.short` :meth:`.rel`')
-    assert out.split() == ['name', 'plain', 'short', 'rel']
+    assert out.split() == ['name()', 'plain()', 'short()', 'rel()']
 
 
 def test_hidden_toctree_renders_nothing():

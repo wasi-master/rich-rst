@@ -228,11 +228,11 @@ def test_raw_latex_content_visible(render_text):
 
 
 def test_inline_math_role_content_visible(render_text):
-    assert 'E = mc^2' in render_text('The formula :math:`E = mc^2`.')
+    assert 'E = mc²' in render_text('The formula :math:`E = mc^2`.')
 
 
 def test_math_block_directive_content_visible(render_text):
-    assert 'x^2 + y^2 = r^2' in render_text('.. math::\n\n   x^2 + y^2 = r^2\n')
+    assert 'x² + y² = r²' in render_text('.. math::\n\n   x^2 + y^2 = r^2\n')
 
 
 def test_math_block_produces_math_panel(make_visitor):
@@ -240,7 +240,7 @@ def test_math_block_produces_math_panel(make_visitor):
     panels = [r for r in visitor.renderables if isinstance(r, Panel)]
     assert panels, '.. math:: must produce a Panel'
     assert panels[0].title == 'math'
-    assert 'a^2' in str(panels[0].renderable)
+    assert 'a²' in str(panels[0].renderable)
 
 
 # ── Regression tests for code-block options ────────────────────────────────
@@ -444,7 +444,7 @@ def test_math_block_inline(render_text):
 Some text :math:`E = mc^2` more text.
 """
     out = render_text(rst)
-    assert 'E = mc^2' in out, 'Inline math formula content must be visible in the output'
+    assert 'E = mc²' in out, 'Inline math formula content must be visible in the output'
 
 
 def test_math_block_display(render_text):
@@ -455,19 +455,19 @@ def test_math_block_display(render_text):
    E = mc^2
 """
     out = render_text(rst)
-    assert 'E = mc^2' in out, 'Display math formula content must be visible in the output'
+    assert 'E = mc²' in out, 'Display math formula content must be visible in the output'
 
 
 def test_math_standalone(render_text):
-    """Test math directive standalone — frac converts to Unicode (a/b)."""
+    """A display fraction is stacked: numerator over a bar over the denominator."""
     rst = """\
 .. math::
 
    \\frac{a}{b}
 """
     out = render_text(rst)
-    # \\frac{a}{b} is now converted to the Unicode approximation (a/b)
-    assert 'a/b' in out, 'Math directive must render \\frac{a}{b} as (a/b)'
+    lines = [line.strip('│ ') for line in out.splitlines()]
+    assert lines[1:4] == ['a', '───', 'b'], 'Math directive must stack \\frac{a}{b}'
 
 
 # ── New code block directive option tests ─────────────────────────────────────

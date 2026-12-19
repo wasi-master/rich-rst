@@ -15,8 +15,8 @@ Formatting contract
   heading.
 * **Sidebar** — rendered as a ``Panel`` whose ``title`` equals the
   sidebar heading.
-* **Rubric** — rendered as a ``Panel`` with ``border_style='dim italic'``
-  and an ``Align('center')`` renderable containing the rubric text.
+* **Rubric** — rendered as a bold line of text (not a panel: a rubric is
+  not a section).
 * **Field list** — rendered as a ``Table`` with column headers
   ``"Field Name"`` and ``"Field Value"``.
 * **Citation** — rendered as a ``Panel`` with ``title='citation'`` and
@@ -26,7 +26,6 @@ Formatting contract
 """
 
 from conftest import flat_texts
-from rich.align import Align
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
@@ -174,7 +173,7 @@ def test_container_directive_preserves_nested_block_content(render_text):
    .. math:: -1^2 = 1
 """
     out = render_text(rst)
-    assert '-1^2 = 1' in out
+    assert '−1² = 1' in out  # U+2212 MINUS SIGN, as TeX prints it
 
 
 # ── Sidebars ──────────────────────────────────────────────────────────────────
@@ -201,37 +200,35 @@ def test_sidebar_body_visible(render_text):
 # ── Rubrics ───────────────────────────────────────────────────────────────────
 
 
-def test_rubric_produces_panel(make_visitor):
+def _rubric_text(visitor):
+    texts = [r for r in visitor.renderables if isinstance(r, Text) and r.plain.strip()]
+    assert texts, 'a rubric must produce a line of text'
+    return texts[0]
+
+
+def test_rubric_is_a_line_not_a_panel(make_visitor):
+    # A rubric is an informal heading, not a section: no boxed panel.
     visitor = make_visitor('.. rubric:: My Rubric\n')
-    panels = [r for r in visitor.renderables if isinstance(r, Panel)]
-    assert panels
+    assert not [r for r in visitor.renderables if isinstance(r, Panel)]
+    assert _rubric_text(visitor).plain == 'My Rubric'
 
 
-def test_rubric_panel_border_style(make_visitor):
+def test_rubric_is_bold_by_default(make_visitor):
     visitor = make_visitor('.. rubric:: My Rubric\n')
-    panels = [r for r in visitor.renderables if isinstance(r, Panel)]
-    assert str(panels[0].border_style) == 'dim italic', (
-        f"Rubric border_style must be 'dim italic', got {panels[0].border_style!r}"
-    )
+    text = _rubric_text(visitor)
+    assert any(span.style.bold for span in text.spans if span.start == 0 and span.end == len(text))
 
 
-def test_rubric_panel_contains_centred_align(make_visitor):
-    visitor = make_visitor('.. rubric:: Section Rubric\n')
-    panels = [r for r in visitor.renderables if isinstance(r, Panel)]
-    align = panels[0].renderable
-    assert isinstance(align, Align), 'Rubric panel renderable must be an Align'
-    assert align.align == 'center', 'Rubric text must be centred'
+def test_rubric_keeps_inline_markup(make_visitor):
+    visitor = make_visitor('.. rubric:: Section *Rubric*\n')
+    text = _rubric_text(visitor)
+    assert text.plain == 'Section Rubric'
+    assert any(span.style.italic for span in text.spans)
 
 
-def test_rubric_text_in_align_renderable(make_visitor):
-    visitor = make_visitor('.. rubric:: Section Rubric\n')
-    panels = [r for r in visitor.renderables if isinstance(r, Panel)]
-    align = panels[0].renderable
-    # Rubric text is stored as a plain string in the Align
-    rubric_text = align.renderable if hasattr(align, 'renderable') else str(align)
-    assert 'Section Rubric' in str(rubric_text), (
-        f"Rubric Align renderable must contain 'Section Rubric', got {rubric_text!r}"
-    )
+def test_rubric_does_not_run_into_following_text(render_text):
+    out = render_text('Before.\n\n.. rubric:: Heading\n\nAfter.\n')
+    assert [line for line in out.splitlines() if line.strip()] == ['Before.', 'Heading', 'After.']
 
 
 def test_rubric_options_allow_following_paragraph(render_text):

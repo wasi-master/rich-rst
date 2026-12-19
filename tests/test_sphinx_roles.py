@@ -55,7 +55,7 @@ def test_func_role_in_sentence_has_code_span(make_visitor):
     t = _get_text(make_visitor, 'Call :func:`os.path.join` to join paths.')
     spans = _code_spans(t)
     assert spans, ':func: in sentence must produce a grey78-on-grey7 span'
-    assert t.plain[spans[0].start : spans[0].end] == 'os.path.join'
+    assert t.plain[spans[0].start : spans[0].end] == 'os.path.join()'
 
 
 def test_class_role_in_sentence_has_code_span(make_visitor):
@@ -69,7 +69,7 @@ def test_meth_role_in_sentence_has_code_span(make_visitor):
     t = _get_text(make_visitor, 'Call :meth:`str.format` on strings.')
     spans = _code_spans(t)
     assert spans, ':meth: in sentence must produce a grey78-on-grey7 span'
-    assert t.plain[spans[0].start : spans[0].end] == 'str.format'
+    assert t.plain[spans[0].start : spans[0].end] == 'str.format()'
 
 
 def test_mod_role_in_sentence_has_code_span(make_visitor):
@@ -178,7 +178,7 @@ def test_py_func_role_in_sentence_has_code_span(make_visitor):
     t = _get_text(make_visitor, 'Use :py:func:`open` to read files.')
     spans = _code_spans(t)
     assert spans, ':py:func: in sentence must produce a code span'
-    assert t.plain[spans[0].start : spans[0].end] == 'open'
+    assert t.plain[spans[0].start : spans[0].end] == 'open()'
 
 
 def test_py_class_role_in_sentence_has_code_span(make_visitor):
@@ -192,7 +192,7 @@ def test_py_meth_role_in_sentence_has_code_span(make_visitor):
     t = _get_text(make_visitor, 'Call :py:meth:`list.append` method.')
     spans = _code_spans(t)
     assert spans
-    assert t.plain[spans[0].start : spans[0].end] == 'list.append'
+    assert t.plain[spans[0].start : spans[0].end] == 'list.append()'
 
 
 def test_py_mod_role_content_in_output(render_text):
@@ -216,7 +216,7 @@ def test_sphinx_roles_in_mixed_paragraph_all_styled(make_visitor):
     assert bold_spans, '**bold text** must produce a bold span'
     # Verify content of the first code span (func role)
     func_span_texts = [t.plain[s.start : s.end] for s in code_spans]
-    assert 'function_call' in func_span_texts
+    assert 'function_call()' in func_span_texts
 
 
 # ── sphinx_compat=False behaviour ─────────────────────────────────────────────

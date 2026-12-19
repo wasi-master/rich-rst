@@ -108,12 +108,16 @@ def test_table_caption_sets_table_title(make_visitor):
     visitor = make_visitor(rst)
     tables = [r for r in visitor.renderables if isinstance(r, Table)]
     assert tables
-    assert tables[0].title == 'My Caption', (
-        f"Table title must equal 'My Caption', got {tables[0].title!r}"
-    )
+    # Wider than the two-column table, so it is a line of its own above it
+    # rather than a title wrapped to the table's width.
+    assert tables[0].title is None
+    index = visitor.renderables.index(tables[0])
+    title = visitor.renderables[index - 1]
+    assert isinstance(title, Text) and title.plain == 'My Caption'
+    assert title.style.italic
 
 
-def test_table_caption_visible(make_visitor):
+def test_table_caption_visible(render_text):
     rst = (
         '.. table:: My Caption\n\n'
         '   +---+---+\n'
@@ -122,9 +126,8 @@ def test_table_caption_visible(make_visitor):
         '   | 1 | 2 |\n'
         '   +---+---+\n'
     )
-    visitor = make_visitor(rst)
-    tables = [r for r in visitor.renderables if isinstance(r, Table)]
-    assert tables[0].title == 'My Caption'
+    out = render_text(rst)
+    assert 'My Caption' in out.splitlines()[0]
 
 
 def test_table_caption_and_cell_both_present(make_visitor):

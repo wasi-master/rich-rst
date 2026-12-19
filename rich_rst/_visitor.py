@@ -38,6 +38,7 @@ from rich.text import Span, Text
 import rich_rst._vendor.docutils.nodes
 import rich_rst._vendor.docutils.utils  # noqa: F401
 from rich_rst import _diagnostics
+from rich_rst._math import _DisplayMath
 from rich_rst._nodes import py_desc
 from rich_rst._utils import (
     _convert_math_to_unicode,
@@ -389,6 +390,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         style_value_swaps: Optional[Dict[str, str]] = None,
         source_name: Optional[str] = None,
         source_lines: Optional[Sequence[str]] = None,
+        show_urls: Optional[Literal["inline", "footnote"]] = None,
     ) -> None:
         super().__init__(document)
         if self.document is not None and getattr(self.document, "reporter", None) is None:
@@ -416,6 +418,12 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         # The document's source, used to show the offending lines in errors.
         self.source_name: Optional[str] = source_name
         self.source_lines: Optional[Sequence[str]] = source_lines
+        # Print link targets next to their text ("inline") or number them
+        # into a "Links" panel ("footnote"), for output without hyperlinks.
+        self.show_urls: Optional[Literal["inline", "footnote"]] = show_urls
+        # URL -> number for show_urls="footnote"; one dict shared by every
+        # sub-visitor of a render so numbering runs through the document.
+        self.link_notes: Dict[str, int] = {}
         self.renderables: List[Any] = []
         self.errors: List[_RichPanel] = []
         self.footer: List[Align] = []
@@ -423,6 +431,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         # the ``.. footer::`` directive's content.
         self.footnotes: List[Align] = []
         self.citations: List[Align] = []
+        # Macros from \newcommand and friends, shared by every formula in the document.
+        self.math_macros: Dict[str, Any] = {}
         self.guess_lexer: Optional[bool] = guess_lexer
         self.default_lexer: Optional[str] = _validate_default_lexer_name(default_lexer)
         self.refname_to_renderable: Dict[str, Tuple[Text, int, int]] = {}
@@ -631,7 +641,25 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             refname = node.attributes.get("refname")
             if refname:
                 self.refname_to_renderable[refname] = (self.renderables[-1], start, end)
+        elif self.show_urls and not self._heading_context:
+            self._append_url_note(node, refuri)
         raise docutils.nodes.SkipChildren()
+
+    def _append_url_note(self, node: docutils.nodes.Element, refuri: str) -> None:
+        """Show *refuri* after a link's text, for ``show_urls``."""
+        text = node.astext().strip()
+        if refuri in (text, "mailto:" + text):
+            return  # a standalone URL or e-mail address already shows itself
+        style = self._get_style("restructuredtext.reference_url", default="dim")
+        if self.show_urls == "inline":
+            shown = refuri[len("mailto:"):] if refuri.startswith("mailto:") else refuri
+            note = f"<{shown}>"
+        else:
+            number = self.link_notes.setdefault(refuri, len(self.link_notes) + 1)
+            note = f"<{number}>"
+        last = self.renderables[-1]
+        last.append(" ")
+        last.append(note, style=style)
 
     def visit_target(self, node) -> None:
         if node.children:
@@ -678,8 +706,18 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         raise docutils.nodes.SkipChildren()
 
     def visit_rubric(self, node) -> None:
-        style = self._get_style("restructuredtext.rubric", default="italic dim")
-        self.renderables.append(Panel(Align(node.astext(), "center"), box=box.ROUNDED, style=style, border_style=style))
+        # An informal heading that is not a section: a bold line, not the
+        # boxed panel of a real section title.
+        style = self._get_style("restructuredtext.rubric", default="bold")
+        heading = self._render_inline_children(node)
+        heading.spans.insert(0, Span(0, len(heading), style))
+        heading.end = "\n"
+        last = self.renderables[-1] if self.renderables else None
+        if isinstance(last, Text) and last.plain.strip() and not last.plain.endswith("\n"):
+            # Keep it off the end of a preceding line of text.
+            self.renderables.append(_BlankLine())
+        self.renderables.append(heading)
+        self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def visit_Text(self, node) -> None:
@@ -715,14 +753,30 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         pass
 
     def visit_inline(self, node) -> None:
-        """Render a generic inline span, applying any ``classes`` as a style name."""
+        """Render a generic inline span, applying each of its ``classes`` as a style name.
+
+        ``restructuredtext.inline.<class>`` styles are combined in class order
+        (later ones win); nested markup inside the span keeps its own style.
+        """
         classes = node.get('classes', [])
-        style_name = (
-            f"restructuredtext.inline.{classes[0]}" if classes else "restructuredtext.inline"
-        )
-        style = self._get_style(style_name, default="none")
-        text = node.astext().replace("\n", " ")
-        self._append_inline_text(text, style)
+        if classes:
+            style = Style.combine(
+                self._get_style(f"restructuredtext.inline.{name}", default="none") for name in classes
+            )
+        else:
+            # Like ``restructuredtext.inline.<class>``, not in DEFAULT_STYLES.
+            style_name = "restructuredtext.inline"
+            style = self._get_style(style_name, default="none")
+        if all(isinstance(child, docutils.nodes.Text) for child in node.children):
+            self._append_inline_text(node.astext().replace("\n", " "), style)
+            raise docutils.nodes.SkipChildren()
+        content = self._render_inline_children(node)
+        content.spans.insert(0, Span(0, len(content), style))
+        if self.renderables and isinstance(self.renderables[-1], Text):
+            self.renderables[-1].append_text(content)
+        else:
+            content.end = ""
+            self.renderables.append(content)
         raise docutils.nodes.SkipChildren()
 
     def _append_inline_text(self, text: str, style: Style) -> None:
@@ -751,7 +805,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             style_value_swaps=self.style_value_swaps,
             source_name=self.source_name,
             source_lines=self.source_lines,
+            show_urls=self.show_urls,
         )
+        sub_visitor.link_notes = self.link_notes
         # Share one resolved theme (and its token-style cache) and the style
         # memo across the tree.
         sub_visitor._resolved_code_theme = (self.code_theme, self._syntax_theme)
@@ -2019,7 +2075,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             target = node.rawsource.split(":target:")[-1].strip()
         if ":alt:" in node.rawsource:
             alt = node.rawsource.split(":alt:")[-1].strip()
-        link = link_override or node.get("target", target or "Image") or node.get("uri")
+        if link_override is None and isinstance(node.parent, docutils.nodes.reference):
+            link_override = node.parent.get("refuri")
+        link = link_override or node.get("target") or target or node.get("uri") or None
         return Text("🌆 ") + Text(
             node.get("alt", alt or "Image"),
             style=Style(link=link, color="#6088ff"),
@@ -2043,7 +2101,14 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
     def visit_image(self, node) -> None:
         image_text = self._make_image_text(node)
-        if isinstance(node.parent, (docutils.nodes.TextElement, docutils.nodes.Inline)):
+        parent = node.parent
+        if isinstance(parent, docutils.nodes.reference) and not isinstance(
+            parent.parent, (docutils.nodes.TextElement, docutils.nodes.Inline)
+        ):
+            # ``.. image:: :target:`` wraps the image in a reference that sits
+            # directly in the body: still a block-level image.
+            parent = parent.parent
+        if isinstance(parent, (docutils.nodes.TextElement, docutils.nodes.Inline)):
             # Inline image (e.g. a substitution): part of the paragraph.
             if self.renderables and isinstance(self.renderables[-1], Text):
                 self.renderables[-1].append_text(image_text)
@@ -2204,9 +2269,38 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         raise docutils.nodes.SkipChildren()
 
     def visit_literal(self, node) -> None:
+        if node.get("refrole") == "ref":
+            title = self._resolve_ref_title(node.get("reftarget", ""))
+            if title is not None:
+                # A label in this document: show it like an internal link,
+                # with the section (or figure/table) title as Sphinx does.
+                text = node.astext() if node.get("refexplicit") else title
+                style = self._get_style("restructuredtext.reference", default="blue underline on default")
+                self._append_inline_text(text.replace("\n", " "), style)
+                raise docutils.nodes.SkipChildren()
         style = self._get_style("restructuredtext.inline_codeblock", default="grey78 on grey7")
         self._append_inline_text(node.astext().replace("\n", " "), style)
         raise docutils.nodes.SkipChildren()
+
+    def _resolve_ref_title(self, label: str) -> Optional[str]:
+        """The title of the section, figure or table that ``:ref:`label``` points at, if any."""
+        document = self.document
+        if document is None or not label:
+            return None
+        name = docutils.nodes.fully_normalize_name(label)
+        node_id = document.nameids.get(name)
+        target = document.ids.get(node_id) if node_id else None
+        if target is None:
+            return None
+        if isinstance(target, docutils.nodes.target):
+            # A label not followed by a titled element (or not propagated).
+            following = target.next_node(descend=False, siblings=True, ascend=False)
+            target = following if following is not None else target
+        for kind in (docutils.nodes.title, docutils.nodes.caption):
+            title = next((child for child in getattr(target, "children", []) if isinstance(child, kind)), None)
+            if title is not None:
+                return " ".join(title.astext().split())
+        return None
 
     def visit_title_reference(self, node) -> None:
         style = self._get_style("restructuredtext.title_reference", default="italic")
@@ -2583,16 +2677,21 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         raise docutils.nodes.SkipChildren()
 
     def _render_line_block(self, node: docutils.nodes.line_block, indent: int = 0) -> None:
-        """Recursively render a line_block node, preserving nested indentation."""
+        """Recursively render a line_block node, preserving nested indentation and inline markup."""
         prefix = "    " * indent
         for child in node.children:
             if isinstance(child, docutils.nodes.line_block):
                 self._render_line_block(child, indent + 1)
             elif isinstance(child, docutils.nodes.line):
-                self.renderables.append(Text(prefix + child.astext()))
+                line = Text(prefix, end="\n")
+                line.append_text(self._render_inline_children(child))
+                self.renderables.append(line)
 
     def visit_line_block(self, node) -> None:
         self._render_line_block(node)
+        # Without a break here the next paragraph's text would be appended
+        # to the last line's Text.
+        self.renderables.append(_BlankLine())
         raise docutils.nodes.SkipChildren()
 
     def _collect_body_renderables(self, children: List[docutils.nodes.Node]) -> List[Any]:
@@ -2668,12 +2767,11 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         if self.renderables and isinstance(self.renderables[-1], Text):
             self.renderables[-1].rstrip()
             self.renderables[-1].append_text(Text("\n"))
-        converted = _convert_math_to_unicode(node.astext())
         label = node.get("label")
         title = f"math - {label}" if label else "math"
         self.renderables.append(
             Panel(
-                Text(converted),
+                _DisplayMath(node.astext(), macros=self.math_macros),
                 border_style=style,
                 box=box.SQUARE,
                 title=title,
@@ -2684,7 +2782,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
     def visit_math(self, node) -> None:
         """Render inline math with Unicode approximations where possible."""
         style = self._get_style("restructuredtext.math", default="italic")
-        converted = _convert_math_to_unicode(node.astext()).replace("\n", " ")
+        converted = _convert_math_to_unicode(node.astext(), macros=self.math_macros)
         self._append_inline_text(converted, style)
         raise docutils.nodes.SkipChildren()
 
@@ -2694,10 +2792,12 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
 
     def visit_citation_reference(self, node) -> None:
         style = self._get_style("restructuredtext.citation_reference", default="grey74")
+        # Bracketed like footnote references, as docutils' HTML writer shows them.
+        text = f"[{node.astext().replace(chr(10), ' ')}]"
         if self.renderables and isinstance(self.renderables[-1], Text):
-            self.renderables[-1].append(node.astext().replace("\n", " "), style=style)
+            self.renderables[-1].append(text, style=style)
             raise docutils.nodes.SkipChildren()
-        self.renderables.append(_span_text(node.astext().replace("\n", " "), style=style, end=""))
+        self.renderables.append(_span_text(text, style=style, end=""))
         raise docutils.nodes.SkipChildren()
 
     def visit_header(self, node) -> None:
@@ -3145,7 +3245,19 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             raise docutils.nodes.SkipChildren()
 
         # Count total columns from colspec elements (authoritative column count)
-        num_cols = sum(1 for c in tgroup.children if isinstance(c, docutils.nodes.colspec))
+        colspecs = [c for c in tgroup.children if isinstance(c, docutils.nodes.colspec)]
+        num_cols = len(colspecs)
+        stub_style = self._get_style("restructuredtext.table_stub", default="bold")
+        stub_cols = {index for index, colspec in enumerate(colspecs) if colspec.get("stub")}
+        # ``:widths:`` given explicitly (list-table, csv-table, table): relative
+        # column widths.  Grid tables' colwidths only echo the source layout.
+        given_widths: Optional[List[int]] = None
+        if "colwidths-given" in node.get("classes", []) and colspecs:
+            widths = [int(colspec.get("colwidth", 0) or 0) for colspec in colspecs]
+            if all(width > 0 for width in widths):
+                given_widths = widths
+        align = node.get("align")
+        table_width = node.get("width")
 
         # Find thead and tbody within tgroup
         thead = None
@@ -3165,6 +3277,29 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 num_cols = sum(1 + e.get("morecols", 0) for e in thead.children[0].children)
             elif tbody.children:
                 num_cols = sum(1 + e.get("morecols", 0) for e in tbody.children[0].children)
+
+        def _requested_width(available: int) -> Optional[int]:
+            """The table's ``:width:`` option in cells, when it is a percentage."""
+            if isinstance(table_width, str) and table_width.endswith("%"):
+                try:
+                    percent = float(table_width[:-1])
+                except ValueError:
+                    return None
+                if percent > 0:
+                    return max(1, min(available, round(available * percent / 100)))
+            return None
+
+        def _aligned(renderable: Any) -> Any:
+            if align in ("center", "right"):
+                return Align(renderable, align)
+            return renderable
+
+        def _stub(content: Any) -> Any:
+            """Give a stub-column cell the stub style (on top: plain text resets bold)."""
+            if isinstance(content, Text):
+                content.stylize(stub_style)
+                return content
+            return Styled(content, stub_style)
 
         def _render_entry_content(entry: docutils.nodes.Node) -> Any:
             """Render an entry node with a sub-visitor to preserve inline RST markup."""
@@ -3210,7 +3345,9 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 return renderables[0]
             return Group(*renderables)
 
-        def _build_row_cells(row: docutils.nodes.Node, occupied_cols: set) -> Tuple[List[Any], Dict[int, int]]:
+        def _build_row_cells(
+            row: docutils.nodes.Node, occupied_cols: set, header_row: bool = False
+        ) -> Tuple[List[Any], Dict[int, int]]:
             """Build cell renderables for one body row.
 
             Accounts for columns already occupied by rowspans from earlier rows
@@ -3241,7 +3378,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 morecols = entry.get("morecols", 0)
                 morerows = entry.get("morerows", 0)
 
-                cells.append(_render_entry_content(entry))
+                content = _render_entry_content(entry)
+                cells.append(_stub(content) if col_idx in stub_cols and not header_row else content)
 
                 # Record any new rowspan introduced by this cell
                 if morerows > 0:
@@ -3280,7 +3418,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             for row in tbody.children:
                 all_rows.append((row, False))
 
-            for row_node, _ in all_rows:
+            for row_node, _is_header_row in all_rows:
                 grid_row: List[Any] = [None] * num_cols
                 col = 0
                 entry_iter = iter(row_node.children)
@@ -3298,6 +3436,8 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                     mc = entry.get("morecols", 0)
                     mr = entry.get("morerows", 0)
                     content = _render_entry_content(entry)
+                    if col in stub_cols and not _is_header_row:
+                        content = _stub(content)
                     grid_row[col] = (content, mc, mr)
                     if mr > 0:
                         for span_c in range(col, col + mc + 1):
@@ -3378,6 +3518,16 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             def _table_width(widths: List[int]) -> int:
                 return sum(widths) + 3 * len(widths) + 1
 
+            requested = _requested_width(max_total_width)
+            if given_widths is not None:
+                # Share the inner width out by the given ratios.
+                inner = max(sum(col_widths), (requested or 0) - 3 * num_cols - 1)
+                total_ratio = sum(given_widths)
+                for index, ratio in enumerate(given_widths):
+                    col_widths[index] = max(col_min_widths[index], round(inner * ratio / total_ratio))
+            elif requested is not None and _table_width(col_widths) < requested:
+                col_widths[-1] += requested - _table_width(col_widths)
+
             overflow = _table_width(col_widths) - max_total_width
 
             def _shrink_to_floor(floors: List[int], remaining: int) -> int:
@@ -3410,10 +3560,12 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 overflow = _shrink_to_floor([1] * num_cols, overflow)
 
             self.renderables.append(
-                self._spanning_table(
-                    grid, col_widths, num_header_rows,
-                    title, header_style, cell_style,
-                    self.console,
+                _aligned(
+                    self._spanning_table(
+                        grid, col_widths, num_header_rows,
+                        title, header_style, cell_style,
+                        self.console,
+                    )
                 )
             )
             raise docutils.nodes.SkipChildren()
@@ -3422,10 +3574,15 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         has_header = thead is not None and bool(thead.children)
         rich_table = Table(
             show_header=has_header,
-            title=title,
             header_style=header_style,
             show_lines=True,
         )
+
+        def _add_column(header: Any, col: int) -> None:
+            ratio = given_widths[col] if given_widths is not None and col < len(given_widths) else None
+            rich_table.add_column(
+                header, style=stub_style if col in stub_cols else cell_style, ratio=ratio
+            )
 
         extra_header_rows: List[docutils.nodes.Node] = []
         if thead is not None and thead.children:
@@ -3439,21 +3596,21 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                     header: Any = _render_entry_content(entry)
                 else:
                     header = entry.astext().replace("\n", " ").strip()
-                rich_table.add_column(header, style=cell_style)
-                for _ in range(morecols):
-                    rich_table.add_column("", style=cell_style)
+                _add_column(header, col_idx)
+                for extra in range(morecols):
+                    _add_column("", col_idx + 1 + extra)
                 col_idx += 1 + morecols
             while col_idx < num_cols:
-                rich_table.add_column("", style=cell_style)
+                _add_column("", col_idx)
                 col_idx += 1
         else:
-            for _ in range(num_cols):
-                rich_table.add_column("", style=cell_style)
+            for col in range(num_cols):
+                _add_column("", col)
 
         # Rich tables have one header row; render any further header rows
         # (``:header-rows: 2`` and up) as header-styled rows above the body.
         for index, row in enumerate(extra_header_rows):
-            cells, _ = _build_row_cells(row, set())
+            cells, _ = _build_row_cells(row, set(), header_row=True)
             rich_table.add_row(*cells, style=header_style, end_section=index == len(extra_header_rows) - 1)
 
         rowspan_remaining: Dict[int, int] = {}
@@ -3467,6 +3624,25 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             rowspan_remaining.update(new_rowspans)
             rich_table.add_row(*cells)
 
-        self.renderables.append(rich_table)
+        max_width = max(1, self.console.options.max_width)
+        requested = _requested_width(max_width)
+        natural = Measurement.get(self.console, self.console.options, rich_table).maximum
+        if requested is not None:
+            rich_table.width = requested
+        elif given_widths is not None:
+            # Ratios need a fixed width to share out; keep the natural one.
+            rich_table.width = min(max_width, natural)
+        table_renderable: Any = rich_table
+        if title:
+            title_style = self._get_style("restructuredtext.table_title", default="italic")
+            shown_width = rich_table.width or natural
+            if cell_len(title) <= shown_width:
+                rich_table.title = title
+                rich_table.title_style = title_style
+            else:
+                # A title wider than the table would wrap to the table's
+                # width; show it on its own line instead.
+                self.renderables.append(_aligned(Text(title, style=title_style)))
+        self.renderables.append(_aligned(table_renderable))
         raise docutils.nodes.SkipChildren()
 

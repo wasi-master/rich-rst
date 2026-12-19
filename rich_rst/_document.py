@@ -10,6 +10,7 @@ from rich.jupyter import JupyterMixin
 from rich.measure import Measurement
 from rich.panel import Panel
 from rich.segment import Segment
+from rich.style import Style
 from rich.syntax import SyntaxTheme
 from rich.terminal_theme import DEFAULT_TERMINAL_THEME, TerminalTheme
 from rich.text import Text
@@ -132,6 +133,16 @@ class RestructuredText(JupyterMixin):
         With tags, ``.. only:: html and not latex`` shows its content only
         when the expression is true. ``None`` (default) shows every
         ``only`` block.
+    show_urls : Optional[str]
+        Print link targets for output that cannot hold hyperlinks (a file, a
+        pipe, a terminal without link support). ``"inline"`` writes the URL
+        after the link text, ``"footnote"`` numbers each URL (``<1>``) and lists
+        them in a "Links" panel at the end. ``None`` (default) shows the link
+        text only; it is still a clickable hyperlink where the terminal allows.
+    smart_quotes : bool
+        Turn ASCII quotes, ``--``, ``---`` and ``...`` into typographic quotes,
+        dashes and ellipses (docutils' ``smart_quotes`` setting). Defaults
+        to False.
     """
 
     def __init__(
@@ -149,10 +160,16 @@ class RestructuredText(JupyterMixin):
         background: Literal["dark", "light", "auto"] = "dark",
         section: Optional[str] = None,
         tags: Optional[Iterable[str]] = None,
+        show_urls: Optional[Literal["inline", "footnote"]] = None,
+        smart_quotes: bool = False,
     ) -> None:
         if admonition_style not in ("panel", "compact"):
             raise ValueError(
                 f"admonition_style must be 'panel' or 'compact', got {admonition_style!r}"
+            )
+        if show_urls not in (None, "inline", "footnote"):
+            raise ValueError(
+                f"show_urls must be None, 'inline' or 'footnote', got {show_urls!r}"
             )
         self.markup: str = markup
         self.background: Literal["dark", "light"] = _terminal.resolve_background(background)
@@ -171,6 +188,8 @@ class RestructuredText(JupyterMixin):
         self.tags: Optional[FrozenSet[str]] = None if tags is None else frozenset(
             [tags] if isinstance(tags, str) else tags
         )
+        self.show_urls: Optional[Literal["inline", "footnote"]] = show_urls
+        self.smart_quotes: bool = bool(smart_quotes)
         # (console, options key, renderables) from the last __rich_measure__.
         self._measured: Optional[Tuple[Console, tuple, List[Any]]] = None
         # (parse key, document tree) from the last parse; see _parse.
@@ -275,7 +294,7 @@ class RestructuredText(JupyterMixin):
         return (
             self.markup, self.code_theme, self.show_line_numbers, self.show_errors, self.guess_lexer,
             self.default_lexer, self.sphinx_compat, self.filename, self.admonition_style, self.allow_file_access,
-            self.background, self.section, self.tags,
+            self.background, self.section, self.tags, self.show_urls, self.smart_quotes,
         )
 
     def _render(self, console: Console, options: ConsoleOptions) -> Iterable[Segment]:
@@ -365,6 +384,7 @@ class RestructuredText(JupyterMixin):
         settings = _get_docutils_settings(bool(self.allow_file_access))
         # Read by the ``only`` directive.
         settings.rich_rst_only_tags = None if self.tags is None else frozenset(self.tags)
+        settings.smart_quotes = self.smart_quotes
         with parse_scope(bool(self.sphinx_compat)):
             return docutils.core.publish_doctree(
                 self._prepared_markup(),
@@ -445,6 +465,7 @@ class RestructuredText(JupyterMixin):
             style_value_swaps=_terminal.LIGHT_VALUE_SWAPS if self.background == "light" else None,
             source_name=self.filename,
             source_lines=self._prepared_markup().splitlines(),
+            show_urls=self.show_urls,
         )
 
     def _build(self, console: Console) -> List[Any]:
@@ -520,6 +541,21 @@ class RestructuredText(JupyterMixin):
                 Panel(
                     Group(*visitor.footnotes),
                     title="Footnotes",
+                    box=box.SQUARE,
+                    border_style=footnote_border_style,
+                    style=footnote_style,
+                )
+            )
+
+        if visitor.link_notes:
+            link_style = get_style("restructuredtext.reference_url", "dim")
+            output.append(
+                Panel(
+                    Group(*(
+                        Text.assemble((f"<{number}> ", link_style), Text(uri, style=Style(link=uri)))
+                        for uri, number in visitor.link_notes.items()
+                    )),
+                    title="Links",
                     box=box.SQUARE,
                     border_style=footnote_border_style,
                     style=footnote_style,

@@ -372,7 +372,7 @@ Math role (inline)
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The area of a circle is </span><span style="color:#f8f8f2;font-style: italic">π r^2</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The area of a circle is </span><span style="color:#f8f8f2;font-style: italic">πr²</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
    </span></pre>
    </div>
 
@@ -2394,7 +2394,21 @@ Inline math role
 .. raw:: html
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
-   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The Pythagorean theorem: </span><span style="color:#f8f8f2;font-style: italic">a^2 + b^2 = c^2</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">The Pythagorean theorem: </span><span style="color:#f8f8f2;font-style: italic">a² + b² = c²</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
+   </span></pre>
+   </div>
+
+Inline math: scripts, fractions and symbols
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: rst
+
+   :math:`e^{i\pi} + 1 = 0`, :math:`\frac{a+1}{b^2}`, :math:`x \in \mathbb{R}^n` and :math:`\lim_{n \to \infty} a_n`.
+
+.. raw:: html
+
+   <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color:#f8f8f2;font-style: italic">e^(iπ) + 1 = 0</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color:#f8f8f2;font-style: italic">((a+1)/b²)</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">, </span><span style="color:#f8f8f2;font-style: italic">x ∈ ℝⁿ</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2"> and </span><span style="color:#f8f8f2;font-style: italic">lim_(n→∞) aₙ</span><span style="color: #f8f8f2; text-decoration-color: #f8f8f2">.</span>
    </span></pre>
    </div>
 
@@ -2411,7 +2425,78 @@ math directive (display)
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
    <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
-   <span style="color: #949494; text-decoration-color: #949494">│</span> ∫_-∞^∞ e^-x^2 dx = √(π)                                                  <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                              ∞                                           <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                              ⌠   −x²                                     <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                              ⌡  e   dx = √π                              <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                              −∞                                          <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
+   </span></pre>
+   </div>
+
+Fractions, roots and limits
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: rst
+
+   .. math::
+
+      x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+
+   .. math::
+
+      \sum_{k=1}^{\infty} \frac{1}{k^2} = \frac{\pi^2}{6}
+      \qquad
+      \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e
+
+.. raw:: html
+
+   <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                                      ________                            <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                                −b ± √b² − 4ac                            <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                           x = ────────────────                           <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                                      2a                                  <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
+   <span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                   ∞   1      π²         ⎛     1 ⎞n                       <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                   ∑  ──── = ────    lim ⎜1 + ───⎟  = e                   <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                  k=1  k²     6      n→∞ ⎝     n ⎠                        <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
+   </span></pre>
+   </div>
+
+Matrices, cases and alignment
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: rst
+
+   .. math::
+
+      A = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}
+
+   .. math::
+
+      |x| = \begin{cases} x & \text{if } x \ge 0 \\ -x & \text{otherwise} \end{cases}
+
+   .. math::
+
+      (a + b)^2 &= a^2 + 2ab + b^2 \\
+                &\le 2(a^2 + b^2)
+
+.. raw:: html
+
+   <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
+   <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                          A = ⎛ cos θ  −sin θ ⎞                           <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                              ⎝ sin θ  cos θ  ⎠                           <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
+   <span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                          |x| = ⎧ x   if x ≥ 0                            <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                                ⎩ −x  otherwise                           <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
+   <span style="color: #949494; text-decoration-color: #949494">┌────────────────────────────────── math ──────────────────────────────────┐</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                         (a + b)² = a² + 2ab + b²                         <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                                  ≤ 2(a² + b²)                            <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
    </span></pre>
    </div>
@@ -2431,7 +2516,7 @@ math directive (labeled)
 
    <div style="background:#282a36;border-radius:6px;padding:12px 16px;margin:8px 0 16px 0;overflow-x:auto;">
    <pre style="white-space:pre;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="color:#f8f8f2"><span style="color: #949494; text-decoration-color: #949494">┌──────────────────────────── math - einstein ─────────────────────────────┐</span>
-   <span style="color: #949494; text-decoration-color: #949494">│</span> E = mc^2                                                                 <span style="color: #949494; text-decoration-color: #949494">│</span>
+   <span style="color: #949494; text-decoration-color: #949494">│</span>                                 E = mc²                                  <span style="color: #949494; text-decoration-color: #949494">│</span>
    <span style="color: #949494; text-decoration-color: #949494">└──────────────────────────────────────────────────────────────────────────┘</span>
    </span></pre>
    </div>

@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_inline_styles_markup_without_trailing_newline():
     text = inline("Use **bold**, ``code`` and :func:`json.dumps`.", console=Console())
     assert isinstance(text, Text)
-    assert text.plain == "Use bold, code and json.dumps."
+    assert text.plain == "Use bold, code and json.dumps()."
     assert text.end == ""
     styled = {text.plain[span.start:span.end]: str(span.style) for span in text.spans}
     assert styled["bold"] == "bold"

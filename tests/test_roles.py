@@ -128,11 +128,11 @@ def test_role_code_in_sentence_has_code_span(make_visitor):
 
 def test_role_math_content_in_plain_text(make_visitor):
     t = _get_text(make_visitor, ':math:`x^2`')
-    assert 'x^2' in t.plain, 'Inline math must include the LaTeX source in plain text'
+    assert 'x²' in t.plain, 'Inline math must show the exponent as a superscript'
 
 
 def test_role_math_in_sentence_content_visible(render_text):
-    assert 'E = mc^2' in render_text('The formula :math:`E = mc^2`.')
+    assert 'E = mc²' in render_text('The formula :math:`E = mc^2`.')
 
 
 # ── :pep-reference: / :PEP: ──────────────────────────────────────────────────

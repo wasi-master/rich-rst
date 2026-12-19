@@ -13,6 +13,14 @@
 - `RSTVisitor.renders(NodeClass, depart=...)` registers a handler as a decorator, and `RSTVisitor.registered(...)` registers handlers for a `with` block and restores the previous ones afterwards.
 - `rich_rst.DEFAULT_STYLES` / `DEFAULT_THEME` list every style name with its default value (`LIGHT_STYLES` / `LIGHT_THEME` for light backgrounds).
 - `tags=` (CLI: `--tag`) evaluates `.. only::` expressions such as `html and not latex`; without tags every `only` block is still shown.
+- `show_urls="inline"` / `"footnote"` (CLI: `--show-urls`) prints link targets for output that cannot hold hyperlinks: after the link text, or numbered into a "Links" panel at the end. `smart_quotes=True` (CLI: `--smart-quotes`) enables docutils' typographic quotes, dashes and ellipses.
+- Math converts sub- and superscripts to Unicode script characters (`x^2` → `x²`, `a_{ij}` → `aᵢⱼ`), accents to combining marks (`\hat{x}` → `x̂`), `\mathcal`/`\mathfrak` alphabets, `\sqrt[n]{}`, simple vulgar fractions, function names such as `\sin` and many more symbols. Nested braces work, and unknown commands keep their argument instead of losing their braces.
+- Math blocks are laid out in two dimensions and centred in their panel: fractions are stacked, `\sum`/`\prod`/`\lim`/`\max` carry their limits above and below, scripts with no Unicode form are raised or lowered onto their own row, roots get a vinculum, and integrals, brackets and `\left`/`\right` delimiters grow to the height of their content. Matrices, `cases`, `array` (with `|` rules and `\hline`), `align`, `gather`, `multline` and `eqnarray` line up their columns, and their cells can hold fractions. `\binom`, `\overbrace`/`\underbrace` with labels, `\overset`, `\xrightarrow`, `\boxed`, `\substack` and `\tag` are drawn too. A block too wide for the panel falls back to the one-line form. Inline math stays on one line, with matrices written `(1, 2; 3, 4)`.
+- Math is spaced the way TeX spaces it, by atom class: `a+b=c` reads `a + b = c`, a leading minus stays unary (`−x`), `\sin x` gets its space and scripts are set tight. The minus sign is U+2212.
+- `\newcommand`, `\renewcommand`, `\def` and `\DeclareMathOperator` define macros, and a macro defined in one formula is available to the later formulas in the document. `\mathbf`, `\boldsymbol`, `\mathsf` and `\mathtt` use Unicode's mathematical alphabets. `\over`/`\choose`, `\genfrac`, `\operatorname*`, `\cancel`, `\phantom`, `\pmod`, `\color`/`\textcolor`, `$…$` inside `\text{}`, `%` comments and many more symbols (arrows, relations, negated relations, delimiters) are understood.
+- Tables honour `:stub-columns:` (bold, `restructuredtext.table_stub`), `:widths:` as relative column widths, `:width:` given as a percentage and `:align:`. A title wider than its table is shown on its own line rather than wrapped to the table's width.
+- `:ref:` to a label in the same document shows the title of the section, figure or table it points at, styled as a link. `:func:` and `:meth:` (and their domain variants) add `()` as Sphinx does, unless the role has an explicit title.
+- `.. target-notes::` also lists links with an embedded URI, which docutils skips, and numbers the notes in document order.
 - `background="light"` switches to colours readable on a light terminal (inline literals, block quotes, list markers, signature types and borders) and to the `default` Pygments theme unless `code_theme` is given. `background="auto"` asks the terminal for its background colour (OSC 11, falling back to `$COLORFGBG`) via the new `rich_rst.detect_background()`. The CLI's `--background` defaults to `auto` when printing to a terminal. Styles in the console's theme still take precedence. Styles whose names are built while rendering (object descriptions, admonitions) get light colours too.
 
 ### Deprecations
@@ -20,6 +28,12 @@
 - The package root no longer imports dozens of internal names (directive classes, node classes, `strip_tags`, `MLStripper`, `_register_sphinx_*` and others). Accessing them through `rich_rst.` still works but emits a `DeprecationWarning` naming the module to import from; they will be removed from the root in a future release. `__all__` no longer lists the undefined name `rich_rst`, and `dir(rich_rst)` shows only the public API.
 
 ### Fixes
+
+- Fix the paragraph after a line block being joined onto the block's last line. Line blocks also keep their inline markup now.
+- Fix an image with `:target:` running into the next paragraph, and images without a target linking to the text "Image".
+- Citation references are shown in brackets (`[CIT2002]`) like footnote references.
+- A rubric is a bold line instead of a centred panel that looked like a section title (`restructuredtext.rubric` now defaults to `bold`).
+- Custom roles with several classes combine all their `restructuredtext.inline.<class>` styles, and markup nested inside an inline span keeps its own style.
 
 - Fix `python -m rich_rst --output FILE` also printing the rendered document to stdout; the rendering now goes to the file only, as documented.
 - Fix `python -m rich_rst --output FILE --save-html FILE.html` writing an HTML file without any content, because the plain-text export cleared the recorded console output before the HTML export ran.

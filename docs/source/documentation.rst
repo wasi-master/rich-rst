@@ -119,6 +119,16 @@ By default every ``.. only::`` block is shown. Pass ``tags`` (for example
 ``and``, ``or``, ``not`` and parentheses. An expression that is not valid is
 reported as a warning and its content is shown.
 
+Links in plain output
+~~~~~~~~~~~~~~~~~~~~~
+
+Links are hyperlinks in terminals that support them, and lose their target
+anywhere else. ``show_urls="inline"`` prints each URL after its link text;
+``show_urls="footnote"`` numbers the URLs (``docs <1>``) and lists them in a
+"Links" panel after the document. Links whose text is already the URL are left
+alone. ``smart_quotes=True`` turns straight quotes and ``--``/``---`` into
+typographic ones.
+
 Style names
 ~~~~~~~~~~~
 
@@ -208,6 +218,13 @@ Options
    * - ``--tag NAME``
      - Tag for ``.. only::`` blocks; repeat for several. With tags, only
        blocks whose expression matches are shown.
+   * - ``--show-urls {inline,footnote}``
+     - Print link URLs, after the link text (``inline``) or numbered into a
+       Links panel at the end (``footnote``). Useful with ``--output`` or a
+       pipe, where hyperlinks are lost.
+   * - ``--smart-quotes``
+     - Turn ASCII quotes, ``--``, ``---`` and ``...`` into typographic
+       quotes, dashes and ellipses.
    * - ``-p``, ``--pager``
      - Show the output in Python's pager (``$MANPAGER`` or ``$PAGER`` if
        set, otherwise ``less`` or similar).

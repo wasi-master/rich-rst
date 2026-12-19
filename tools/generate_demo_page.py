@@ -1173,11 +1173,45 @@ DEMOS = [
                 'rst': 'The Pythagorean theorem: :math:`a^2 + b^2 = c^2`.',
             },
             {
+                'name': 'Inline math: scripts, fractions and symbols',
+                'rst': ':math:`e^{i\\pi} + 1 = 0`, :math:`\\frac{a+1}{b^2}`, '
+                       ':math:`x \\in \\mathbb{R}^n` and :math:`\\lim_{n \\to \\infty} a_n`.',
+            },
+            {
                 'name': 'math directive (display)',
                 'rst': textwrap.dedent("""\
                     .. math::
 
                        \\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}"""),
+            },
+            {
+                'name': 'Fractions, roots and limits',
+                'rst': textwrap.dedent("""\
+                    .. math::
+
+                       x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}
+
+                    .. math::
+
+                       \\sum_{k=1}^{\\infty} \\frac{1}{k^2} = \\frac{\\pi^2}{6}
+                       \\qquad
+                       \\lim_{n \\to \\infty} \\left(1 + \\frac{1}{n}\\right)^n = e"""),
+            },
+            {
+                'name': 'Matrices, cases and alignment',
+                'rst': textwrap.dedent("""\
+                    .. math::
+
+                       A = \\begin{pmatrix} \\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta \\end{pmatrix}
+
+                    .. math::
+
+                       |x| = \\begin{cases} x & \\text{if } x \\ge 0 \\\\ -x & \\text{otherwise} \\end{cases}
+
+                    .. math::
+
+                       (a + b)^2 &= a^2 + 2ab + b^2 \\\\
+                                 &\\le 2(a^2 + b^2)"""),
             },
             {
                 'name': 'math directive (labeled)',
