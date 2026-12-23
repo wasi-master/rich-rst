@@ -176,9 +176,18 @@ def _register_sphinx_roles() -> None:
             if hasattr(docutils.parsers.rst.languages.en, 'roles'):
                 docutils.parsers.rst.languages.en.roles[role_name] = role_name
 
+        # ``title <target>``; a NUL before the '<' means it was backslash-escaped.
+        title_re = re.compile(r'(.+?)\s*(?<!\x00)<([^<]*)>$', re.DOTALL)
+
+        def _split_title(text: str) -> Tuple[Optional[str], str]:
+            matched = title_re.match(text)
+            title, target = matched.groups() if matched else (None, text)
+            return title and docutils.nodes.unescape(title), docutils.nodes.unescape(target)
+
         # `:pep:` → clickable PEP link
         def _pep_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
-            parts = text.split('#', 1)
+            title, target = _split_title(text)
+            parts = target.split('#', 1)
             pep_num_str = parts[0].strip()
             anchor = ('#' + parts[1]) if len(parts) > 1 else ''
             try:
@@ -186,7 +195,7 @@ def _register_sphinx_roles() -> None:
                 url = f"https://peps.python.org/pep-{pep_num:04d}/{anchor}"
             except ValueError:
                 url = "https://peps.python.org/"
-            display = f"PEP {pep_num_str}"
+            display = title or f"PEP {pep_num_str}"
             ref = docutils.nodes.reference(rawtext, display, refuri=url)
             return [ref], []
 
@@ -196,7 +205,8 @@ def _register_sphinx_roles() -> None:
 
         # `:rfc:` → clickable RFC link
         def _rfc_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
-            parts = text.split('#', 1)
+            title, target = _split_title(text)
+            parts = target.split('#', 1)
             rfc_num_str = parts[0].strip()
             anchor = ('#' + parts[1]) if len(parts) > 1 else ''
             try:
@@ -204,7 +214,7 @@ def _register_sphinx_roles() -> None:
                 url = f"https://datatracker.ietf.org/doc/html/rfc{rfc_num}{anchor}"
             except ValueError:
                 url = "https://datatracker.ietf.org/"
-            display = f"RFC {rfc_num_str}"
+            display = title or f"RFC {rfc_num_str}"
             ref = docutils.nodes.reference(rawtext, display, refuri=url)
             return [ref], []
 
