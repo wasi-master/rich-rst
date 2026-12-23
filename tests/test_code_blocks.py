@@ -243,6 +243,27 @@ def test_math_block_produces_math_panel(make_visitor):
     assert 'a^2' in str(panels[0].renderable)
 
 
+@pytest.mark.parametrize(
+    ('source', 'expected'),
+    [
+        (r'a \rightarrow b', 'a → b'),
+        (r'a \leftarrow b', 'a ← b'),
+        (r'a \leftrightarrow b', 'a ↔ b'),
+        (r'a \Rightarrow b', 'a ⇒ b'),
+        (r'\left( x \right)', '( x )'),
+        (r'\left[ x \right]', '[ x ]'),
+    ],
+)
+def test_math_left_right_do_not_eat_longer_commands(render_text, source, expected):
+    assert expected in render_text(f'Math: :math:`{source}`')
+    assert expected in render_text(f'.. math::\n\n   {source}\n')
+
+
+@pytest.mark.parametrize('source', [r'\rightharpoonup', r'\leftharpoondown', r'\rightsquigarrow'])
+def test_math_unknown_left_right_commands_are_kept(render_text, source):
+    assert source in render_text(f':math:`{source}`')
+
+
 # ── Regression tests for code-block options ────────────────────────────────
 
 

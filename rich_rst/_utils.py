@@ -157,9 +157,10 @@ def _convert_math_to_unicode(text: str) -> str:
     result = re.sub(r'\s*\\\\\s*', '\n', result).strip()
     result = re.sub(r'(?<!\\)&', '', result)
 
-    # Strip \\left / \\right size modifiers (no terminal equivalent)
-    result = re.sub(r'\\left\s*', '', result)
-    result = re.sub(r'\\right\s*', '', result)
+    # Strip \\left / \\right size modifiers (no terminal equivalent), but not
+    # commands that only start with them, such as \\rightarrow.
+    result = re.sub(r'\\left(?![A-Za-z])\s*', '', result)
+    result = re.sub(r'\\right(?![A-Za-z])\s*', '', result)
 
     # \\frac{a}{b} → (a/b)
     result = re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}', r'(\1/\2)', result)
