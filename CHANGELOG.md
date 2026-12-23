@@ -21,6 +21,8 @@
 
 ### Fixes
 
+- Math: `\rightarrow`, `\leftarrow` and `\leftrightarrow` rendered as `arrow` or `rightarrow`, because removing `\left`/`\right` also cut into longer commands.
+- Math: escaped braces (`\{ \}`, as in set notation) are printed instead of being removed with the grouping braces, which left stray backslashes.
 - Fix `python -m rich_rst --output FILE` also printing the rendered document to stdout; the rendering now goes to the file only, as documented.
 - Fix `python -m rich_rst --output FILE --save-html FILE.html` writing an HTML file without any content, because the plain-text export cleared the recorded console output before the HTML export ran.
 - Fix a link or inline literal at the start of a paragraph styling the rest of that paragraph and every paragraph after it (the whole text became a hyperlink, or took the literal's grey background).
