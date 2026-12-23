@@ -29,6 +29,7 @@
 
 ### Fixes
 
+- `:pep:`, `:rfc:`, `:cve:`, `:cwe:` and `:pypi:` accept an explicit title, as in ``:pep:`style guide <8>` ``. The whole text was taken as the number or project name, giving a garbled label and a wrong link.
 - Fix the paragraph after a line block being joined onto the block's last line. Line blocks also keep their inline markup now.
 - Fix an image with `:target:` running into the next paragraph, and images without a target linking to the text "Image".
 - Citation references are shown in brackets (`[CIT2002]`) like footnote references.
