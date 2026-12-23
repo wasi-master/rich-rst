@@ -238,7 +238,7 @@ class _HighlightDirective(docutils.parsers.rst.Directive):
 
 class _CustomBlockQuote(docutils.parsers.rst.Directive):
     has_content = True
-    option_spec = {
+    option_spec = {  # type: ignore[assignment]
         'class': docutils.parsers.rst.directives.class_option,
     }
     classes: List[str] = []
@@ -1003,8 +1003,10 @@ class _AutodocDirective(docutils.parsers.rst.Directive):
 
 
 class _ParsedLiteralDirective(docutils.parsers.rst.Directive):
-    option_spec = {'class': docutils.parsers.rst.directives.class_option,
-                   'name': docutils.parsers.rst.directives.unchanged}
+    option_spec = {  # type: ignore[assignment]
+        'class': docutils.parsers.rst.directives.class_option,
+        'name': docutils.parsers.rst.directives.unchanged,
+    }
     has_content = True
 
     def run(self):

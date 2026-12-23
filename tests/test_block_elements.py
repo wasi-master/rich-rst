@@ -851,7 +851,7 @@ def test_epigraph_class_option(make_visitor):
    -- John Donne
 """
     visitor = make_visitor(rst)
-    block_quotes = [node for node in visitor.document.findall(docutils.nodes.block_quote)]
+    block_quotes = list(visitor.document.findall(docutils.nodes.block_quote))
     assert block_quotes
     bq = block_quotes[0]
     assert 'epigraph' in bq['classes']
@@ -869,7 +869,7 @@ def test_highlights_class_option(make_visitor):
    No man is an island.
 """
     visitor = make_visitor(rst)
-    block_quotes = [node for node in visitor.document.findall(docutils.nodes.block_quote)]
+    block_quotes = list(visitor.document.findall(docutils.nodes.block_quote))
     assert block_quotes
     bq = block_quotes[0]
     assert 'highlights' in bq['classes']
@@ -887,7 +887,7 @@ def test_pull_quote_class_option(make_visitor):
    No man is an island.
 """
     visitor = make_visitor(rst)
-    block_quotes = [node for node in visitor.document.findall(docutils.nodes.block_quote)]
+    block_quotes = list(visitor.document.findall(docutils.nodes.block_quote))
     assert block_quotes
     bq = block_quotes[0]
     assert 'pull-quote' in bq['classes']
@@ -910,7 +910,7 @@ def test_epigraph_with_malformed_attribution_system_message(make_visitor):
    -- `unclosed backtick
 """
     visitor = make_visitor(rst)
-    block_quotes = [node for node in visitor.document.findall(docutils.nodes.block_quote)]
+    block_quotes = list(visitor.document.findall(docutils.nodes.block_quote))
     assert block_quotes, 'epigraph with bad attribution must still produce a block_quote'
     assert 'epigraph' in block_quotes[0]['classes']
 
@@ -926,7 +926,7 @@ def test_epigraph_class_already_present_skips_duplicate(make_visitor):
    No man is an island.
 """
     visitor = make_visitor(rst)
-    block_quotes = [node for node in visitor.document.findall(docutils.nodes.block_quote)]
+    block_quotes = list(visitor.document.findall(docutils.nodes.block_quote))
     assert block_quotes
     bq = block_quotes[0]
     assert bq['classes'].count('epigraph') == 1, (
@@ -943,7 +943,7 @@ def test_highlights_class_already_present_skips_duplicate(make_visitor):
    No man is an island.
 """
     visitor = make_visitor(rst)
-    block_quotes = [node for node in visitor.document.findall(docutils.nodes.block_quote)]
+    block_quotes = list(visitor.document.findall(docutils.nodes.block_quote))
     assert block_quotes
     assert block_quotes[0]['classes'].count('highlights') == 1
 
@@ -957,6 +957,6 @@ def test_pull_quote_class_already_present_skips_duplicate(make_visitor):
    No man is an island.
 """
     visitor = make_visitor(rst)
-    block_quotes = [node for node in visitor.document.findall(docutils.nodes.block_quote)]
+    block_quotes = list(visitor.document.findall(docutils.nodes.block_quote))
     assert block_quotes
     assert block_quotes[0]['classes'].count('pull-quote') == 1

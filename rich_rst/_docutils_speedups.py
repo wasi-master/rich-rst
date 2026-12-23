@@ -48,4 +48,4 @@ def _cached_make_transitions(self: Any, name_list: Sequence[Any]) -> Tuple[List[
 
 def install() -> None:
     """Swap in the cached ``State.make_transitions`` (idempotent)."""
-    statemachine.State.make_transitions = _cached_make_transitions
+    statemachine.State.make_transitions = _cached_make_transitions  # type: ignore[method-assign]

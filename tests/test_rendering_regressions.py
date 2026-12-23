@@ -19,7 +19,9 @@ def _console(width=60):
 
 
 def _text(markup, width=60, **kwargs):
-    console = Console(width=width, file=io.StringIO(), record=True)
+    # On Windows without a terminal Rich assumes the legacy console and swaps the
+    # box and pointer characters for simpler ones.
+    console = Console(width=width, file=io.StringIO(), record=True, legacy_windows=False)
     console.print(RestructuredText(markup, **kwargs))
     return console.export_text()
 

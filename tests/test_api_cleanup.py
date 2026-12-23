@@ -182,7 +182,7 @@ def test_public_import_emits_no_warning():
 
 def test_default_styles_match_the_source():
     """Every literal ``"restructuredtext.x", default="y"`` pair is in DEFAULT_STYLES."""
-    source = "".join((ROOT / "rich_rst" / name).read_text() for name in ("_visitor.py", "_document.py", "_directives.py"))
+    source = "".join((ROOT / "rich_rst" / name).read_text(encoding="utf-8") for name in ("_visitor.py", "_document.py", "_directives.py"))
     pairs = re.findall(r'["\'](restructuredtext\.[\w.]+)["\'],\s*(?:default\s*=\s*)?["\']([^"\']*)["\']', source)
     pairs += re.findall(r'style_name\s*=\s*"(restructuredtext\.[\w.]+)",\s*default_style\s*=\s*"([^"]*)"', source)
     assert pairs

@@ -400,7 +400,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 def warning(self, *args, **kwargs): pass
                 def error(self, *args, **kwargs): pass
                 def severe(self, *args, **kwargs): pass
-            self.document.reporter = DummyReporter()  # type: ignore[assignment]
+            self.document.reporter = DummyReporter()
         self.console: Console = console
         # Memo for ``_get_style``; valid only for ``_style_cache_console``.
         self._style_cache: Dict[Tuple[str, Optional[Union[str, Style]]], Style] = {}
@@ -833,7 +833,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
                 break
         return body
 
-    def _render_admonition_body(self, children: List[docutils.nodes.Node]) -> List[Any]:
+    def _render_admonition_body(self, children: Sequence[docutils.nodes.Node]) -> List[Any]:
         """Render admonition body children using a sub-visitor to preserve inline markup."""
         sub_visitor = self._make_sub_visitor()
         for child in children:
@@ -2311,7 +2311,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
         from rich_rst._vendor.docutils import nodes
 
         if isinstance(node, nodes.Text):
-            return Text(node.astext(), style=parent_style)
+            return Text(node.astext(), style=parent_style or "")
 
         result = Text()
         style = parent_style or Style()
@@ -2370,7 +2370,7 @@ class RSTVisitor(docutils.nodes.SparseNodeVisitor):
             raise docutils.nodes.SkipChildren()
 
         lexer, lexer_source = self._find_lexer(node)
-        title = lexer if lexer_source == "explicit" else f"{lexer} ({lexer_source})"
+        title = lexer if lexer is not None and lexer_source == "explicit" else f"{lexer} ({lexer_source})"
         # If the directive supplied a :name: option, include it in the
         # panel title alongside the language identifier.
         names = node.get('names', [])

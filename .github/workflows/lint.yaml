@@ -23,7 +23,8 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -U pip
-          pip install ruff mypy
+          # rich and pygments let mypy check calls into them for real.
+          pip install ruff mypy rich pygments
 
       - name: Run ruff (lint and format check)
         run: ruff check .

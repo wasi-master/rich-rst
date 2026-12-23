@@ -672,7 +672,7 @@ def _show(
 
     if args.toc:
         if not headings:
-            console.print(Text(f'{name}: no section titles', style='dim'))
+            console.print(Text(f'{name}: no section titles', style='dim'), soft_wrap=True)
         else:
             console.print(_outline_tree(headings, name))
         return 0

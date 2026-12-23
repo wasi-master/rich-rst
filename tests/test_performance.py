@@ -150,9 +150,13 @@ def test_transition_cache_binds_methods_to_each_state():
 
 
 def test_import_skips_metadata_and_urllib_request():
+    # Pygments before 2.21 imports importlib.metadata itself, so only count what
+    # rich_rst adds on top of the parts of Rich it needs.
     code = (
-        "import sys, rich_rst; "
-        "print('importlib.metadata' in sys.modules, 'urllib.request' in sys.modules); "
+        "import sys, rich.console, rich.syntax; "
+        "before = 'importlib.metadata' in sys.modules; "
+        "import rich_rst; "
+        "print(('importlib.metadata' in sys.modules) and not before, 'urllib.request' in sys.modules); "
         "print(rich_rst.__version__)"
     )
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split()

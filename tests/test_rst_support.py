@@ -290,12 +290,16 @@ def test_ref_resolves_to_section_title():
 
 
 def test_resolved_ref_is_styled_as_a_link_unresolved_as_code():
-    styled = _styled(REF_DOC).export_text(styles=True)
-    line = next(line for line in styled.splitlines() if 'See' in line)
-    heading = line.split('Heading')[0]
-    assert '4' in heading.rsplit('\x1b[', 1)[-1]  # underline
-    missing = line.split('missing')[0].rsplit('\x1b[', 1)[-1]
-    assert '48;' in missing  # code background
+    # Look at the styles, not the escape codes: Rich remembers a style's codes
+    # from the first colour system it was printed with, so those depend on which
+    # tests ran before and on TERM.
+    console = Console(width=80, file=io.StringIO())
+    segments = list(console.render(RestructuredText(REF_DOC)))
+    see = next(i for i, segment in enumerate(segments) if 'See' in segment.text)
+    heading = next(segment for segment in segments[see:] if 'Heading' in segment.text)
+    missing = next(segment for segment in segments[see:] if 'missing' in segment.text)
+    assert heading.style.underline
+    assert missing.style.bgcolor is not None  # code background
 
 
 @pytest.mark.parametrize(
