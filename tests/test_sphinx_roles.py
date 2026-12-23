@@ -337,6 +337,56 @@ def test_abbr_role_with_explanation(render_text):
     assert 'RST' in out
 
 
+def _links(make_visitor, rst):
+    """(shown text, URL) for every hyperlink in the first rendered paragraph."""
+    text = _get_text(make_visitor, rst)
+    return [
+        (text.plain[s.start : s.end], s.style.link)
+        for s in text.spans
+        if getattr(s.style, 'link', None)
+    ]
+
+
+@pytest.mark.parametrize(
+    'role,shown,url',
+    [
+        (':pep:`title <8>`', 'title', 'https://peps.python.org/pep-0008/'),
+        (':pep:`title <8#naming>`', 'title', 'https://peps.python.org/pep-0008/#naming'),
+        (':rfc:`title <2324>`', 'title', 'https://datatracker.ietf.org/doc/html/rfc2324'),
+        (
+            ':rfc:`title <2324#section-1>`',
+            'title',
+            'https://datatracker.ietf.org/doc/html/rfc2324#section-1',
+        ),
+        (':cve:`title <2020-8492>`', 'title', 'https://www.cve.org/CVERecord?id=CVE-2020-8492'),
+        (':cwe:`title <79>`', 'title', 'https://cwe.mitre.org/data/definitions/79.html'),
+        (':pypi:`title <rich-rst>`', 'title', 'https://pypi.org/project/rich-rst/'),
+    ],
+)
+def test_external_link_role_explicit_title(make_visitor, role, shown, url):
+    assert _links(make_visitor, f'See {role}.') == [(shown, url)]
+
+
+@pytest.mark.parametrize(
+    'role,shown,url',
+    [
+        # Only the last <...> is the target.
+        (':pep:`a <b> <8>`', 'a <b>', 'https://peps.python.org/pep-0008/'),
+        # An escaped space before the target does not escape the '<'.
+        (':pep:`title\\ <8>`', 'title', 'https://peps.python.org/pep-0008/'),
+        # Rich markup is plain text, and '#' in the title is not an anchor.
+        (':pep:`[bold]#1[/] <8>`', '[bold]#1[/]', 'https://peps.python.org/pep-0008/'),
+        (':pep:`title <abc>`', 'title', 'https://peps.python.org/'),
+        # Not a title and target: no closing bracket, no title, escaped '<'.
+        (':pep:`title <8`', 'PEP title <8', 'https://peps.python.org/'),
+        (':pep:`<8>`', 'PEP <8>', 'https://peps.python.org/'),
+        (':pep:`title \\<8>`', 'PEP title <8>', 'https://peps.python.org/'),
+    ],
+)
+def test_external_link_role_title_edge_cases(make_visitor, role, shown, url):
+    assert _links(make_visitor, f'See {role}.') == [(shown, url)]
+
+
 # ── :menuselection: ───────────────────────────────────────────────────────────
 
 
