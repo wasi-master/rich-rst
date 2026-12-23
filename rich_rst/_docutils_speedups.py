@@ -3,6 +3,7 @@
 They live here rather than in ``_vendor`` so that re-vendoring docutils keeps
 them.
 """
+
 import threading
 from typing import Any, Dict, List, Sequence, Tuple
 
@@ -26,18 +27,27 @@ _transition_specs_lock = threading.Lock()
 _original_make_transitions = statemachine.State.make_transitions
 
 
-def _cached_make_transitions(self: Any, name_list: Sequence[Any]) -> Tuple[List[str], Dict[str, Any]]:
+def _cached_make_transitions(
+    self: Any, name_list: Sequence[Any]
+) -> Tuple[List[str], Dict[str, Any]]:
     key = (type(self), id(name_list))
     spec = _transition_specs.get(key)
-    if spec is not None and spec[0] is name_list and (type(name_list) is tuple or spec[1] == tuple(name_list)):
+    if (
+        spec is not None
+        and spec[0] is name_list
+        and (type(name_list) is tuple or spec[1] == tuple(name_list))
+    ):
         names, items = spec[2], spec[3]
-        return list(names), {name: (pattern, function.__get__(self), next_state) for name, pattern, function, next_state in items}
+        return list(names), {
+            name: (pattern, function.__get__(self), next_state)
+            for name, pattern, function, next_state in items
+        }
 
     names, transitions = _original_make_transitions(self, name_list)
     items = []
     for name, (pattern, method, next_state) in transitions.items():
-        function = getattr(method, "__func__", None)
-        if function is None or getattr(method, "__self__", None) is not self:
+        function = getattr(method, '__func__', None)
+        if function is None or getattr(method, '__self__', None) is not self:
             # Not an ordinary method of this state: build it every time.
             return names, transitions
         items.append((name, pattern, function, next_state))

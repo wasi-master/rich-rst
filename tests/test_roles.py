@@ -27,6 +27,7 @@ from rich.text import Text
 def _eff(text_obj):
     """Effective style of the first character (base style combined with spans)."""
     from rich.console import Console
+
     return text_obj.get_style_at_offset(Console(), 0)
 
 

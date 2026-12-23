@@ -13,6 +13,7 @@ source lines with line numbers and carets under the problem::
     │      │           ^^^^^^^^^^^^^^^^                          │
     ╰────────────────────────────────────────────────────────────╯
 """
+
 from dataclasses import dataclass
 from typing import Any, List, Optional, Sequence, Tuple
 
@@ -23,11 +24,11 @@ from rich.text import Text
 from rich_rst._vendor import docutils
 
 LEVEL_STYLES = {
-    "DEBUG": "bold white",
-    "INFO": "bold cyan",
-    "WARNING": "bold yellow",
-    "ERROR": "bold red",
-    "SEVERE": "bold magenta",
+    'DEBUG': 'bold white',
+    'INFO': 'bold cyan',
+    'WARNING': 'bold yellow',
+    'ERROR': 'bold red',
+    'SEVERE': 'bold magenta',
 }
 
 #: Lines of source shown before the offending line.
@@ -68,10 +69,10 @@ class Diagnostic:
     @property
     def location(self) -> str:
         """``source:line`` (or just the source when the line is unknown)."""
-        return f"{self.source}:{self.line}" if self.line else self.source
+        return f'{self.source}:{self.line}' if self.line else self.source
 
     def __str__(self) -> str:
-        return f"{self.location}: ({self.type}/{self.level}) {self.message}"
+        return f'{self.location}: ({self.type}/{self.level}) {self.message}'
 
     def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         yield render_diagnostic(self)
@@ -83,9 +84,9 @@ def _snippet(diagnostic: Diagnostic, style: str) -> Optional[Text]:
     width = len(str(diagnostic.context[-1][0]))
     snippet = Text()
     for number, line in diagnostic.context:
-        snippet.append(f" {number:>{width}} │ ", style="dim")
+        snippet.append(f' {number:>{width}} │ ', style='dim')
         snippet.append(line.expandtabs(8))
-        snippet.append("\n")
+        snippet.append('\n')
     last = diagnostic.context[-1][1].expandtabs(8)
     start, length = -1, 0
     if diagnostic.highlight:
@@ -96,8 +97,8 @@ def _snippet(diagnostic: Diagnostic, style: str) -> Optional[Text]:
         start = len(last) - len(last.lstrip())
         length = len(last.strip())
     if length:
-        snippet.append(f" {'':>{width}} │ ", style="dim")
-        snippet.append(" " * start + "^" * length, style=style)
+        snippet.append(f' {"":>{width}} │ ', style='dim')
+        snippet.append(' ' * start + '^' * length, style=style)
     else:
         snippet.rstrip()
     return snippet
@@ -109,33 +110,37 @@ def render_diagnostic(diagnostic: Diagnostic, literal: Optional[str] = None) -> 
     ``literal`` is the offending block docutils attached to the message,
     shown when the source lines are not available.
     """
-    style = LEVEL_STYLES.get(diagnostic.type, "bold red")
+    style = LEVEL_STYLES.get(diagnostic.type, 'bold red')
     # The location goes in the body, where a long path wraps instead of
     # being cut off at the panel border.
-    parts: List[Any] = [Text(diagnostic.message), Text(f"--> {diagnostic.location}", style="dim")]
+    parts: List[Any] = [Text(diagnostic.message), Text(f'--> {diagnostic.location}', style='dim')]
     snippet = _snippet(diagnostic, style)
     if snippet is not None:
-        parts += [Text(""), snippet]
+        parts += [Text(''), snippet]
     elif literal:
-        parts += [Text(""), Text(literal, style="dim")]
+        parts += [Text(''), Text(literal, style='dim')]
     return Panel(
         Group(*parts),
-        title=f"System Message: {diagnostic.type}/{diagnostic.level}",
-        title_align="left",
+        title=f'System Message: {diagnostic.type}/{diagnostic.level}',
+        title_align='left',
         border_style=style,
     )
 
 
 def message_text(node: Any) -> str:
     """The message of a ``system_message`` node, without the attached source block."""
-    paragraphs = [child.astext() for child in node.children if not isinstance(child, docutils.nodes.literal_block)]
-    return "\n".join(paragraphs) if paragraphs else node.astext()
+    paragraphs = [
+        child.astext()
+        for child in node.children
+        if not isinstance(child, docutils.nodes.literal_block)
+    ]
+    return '\n'.join(paragraphs) if paragraphs else node.astext()
 
 
 def literal_text(node: Any) -> Optional[str]:
     for child in node.children:
         if isinstance(child, docutils.nodes.literal_block):
-            text = child.astext().strip("\n")
+            text = child.astext().strip('\n')
             return text or None
     return None
 
@@ -152,10 +157,15 @@ def from_node(
     (the document itself, not an included file) and ``source_lines`` is given.
     """
     attributes = node.attributes
-    line = attributes.get("line")
-    source = attributes.get("source") or source_name or "<rst-document>"
+    line = attributes.get('line')
+    source = attributes.get('source') or source_name or '<rst-document>'
     context: Tuple[Tuple[int, str], ...] = ()
-    if source_lines is not None and isinstance(line, int) and source == source_name and 1 <= line <= len(source_lines):
+    if (
+        source_lines is not None
+        and isinstance(line, int)
+        and source == source_name
+        and 1 <= line <= len(source_lines)
+    ):
         first = max(1, line - _CONTEXT_LINES)
         context = tuple((number, source_lines[number - 1]) for number in range(first, line + 1))
         # Drop leading blank context lines.
@@ -163,16 +173,16 @@ def from_node(
             context = context[1:]
     highlight = None
     if document is not None:
-        for refid in attributes.get("backrefs", []):
+        for refid in attributes.get('backrefs', []):
             target = document.ids.get(refid)
             if target is not None:
-                highlight = target.get("rawsource") or target.astext()
+                highlight = target.get('rawsource') or target.astext()
                 if highlight and context and highlight not in context[-1][1]:
                     highlight = target.astext()
                 break
     return Diagnostic(
-        level=int(attributes.get("level", 3)),
-        type=str(attributes.get("type", "ERROR")),
+        level=int(attributes.get('level', 3)),
+        type=str(attributes.get('type', 'ERROR')),
         message=message_text(node),
         source=str(source),
         line=line if isinstance(line, int) else None,

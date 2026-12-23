@@ -826,6 +826,7 @@ def test_no_empty_line_inside_panel_admonition(make_visitor):
     panel = panels[0]
     from rich.console import Group
     from rich.text import Text
+
     assert isinstance(panel.renderable, Group)
     last_renderable = panel.renderable.renderables[-1]
     assert isinstance(last_renderable, Text)
@@ -840,6 +841,7 @@ def test_no_empty_line_inside_version_directive_panel(make_visitor):
     panel = panels[0]
     from rich.console import Group
     from rich.text import Text
+
     assert isinstance(panel.renderable, Group)
     last_renderable = panel.renderable.renderables[-1]
     assert isinstance(last_renderable, Text)
@@ -848,12 +850,15 @@ def test_no_empty_line_inside_version_directive_panel(make_visitor):
 
 def test_strong_in_panel_admonition_does_not_inherit_border_color(make_visitor):
     """Test that strong/bold text in panel admonition doesn't inherit the border color/style."""
-    visitor = make_visitor('.. warning::\n\n   **Never** commit secrets.\n', admonition_style='panel')
+    visitor = make_visitor(
+        '.. warning::\n\n   **Never** commit secrets.\n', admonition_style='panel'
+    )
     panels = [r for r in visitor.renderables if isinstance(r, Panel)]
     assert panels
     panel = panels[0]
     # Check that style=None (or not warning style) on the Panel so text doesn't inherit it.
     assert panel.style is None or str(panel.style) == 'none'
+
 
 def test_no_empty_line_after_list_inside_admonition(make_visitor):
     """Test that lists ending inside an admonition have their trailing NewLine objects stripped."""
@@ -862,6 +867,7 @@ def test_no_empty_line_after_list_inside_admonition(make_visitor):
     assert panels
     panel = panels[0]
     from rich.console import Group, NewLine
+
     assert isinstance(panel.renderable, Group)
     assert not isinstance(panel.renderable.renderables[-1], NewLine)
 
@@ -870,8 +876,8 @@ def test_clean_body_for_panel_empty_text(make_visitor):
     """Test that _clean_body_for_panel strips and pops trailing whitespace-only Text elements."""
     visitor = make_visitor('')
     from rich.text import Text
-    body = [Text("Content"), Text("   \n\n")]
+
+    body = [Text('Content'), Text('   \n\n')]
     cleaned = visitor._clean_body_for_panel(body)
     assert len(cleaned) == 1
-    assert cleaned[0].plain == "Content"
-
+    assert cleaned[0].plain == 'Content'

@@ -1099,6 +1099,7 @@ def test_sidebar_no_trailing_newline_in_panel(make_visitor):
     panel = panels[0]
     from rich.console import Group
     from rich.text import Text
+
     assert isinstance(panel.renderable, Group)
     last_renderable = panel.renderable.renderables[-1]
     assert isinstance(last_renderable, Text)
@@ -1111,6 +1112,7 @@ def test_header_and_footer_preserve_markup(make_visitor):
     from rich.align import Align
     from rich.console import Group
     from rich.text import Text
+
     # Check header
     header_panels = [r for r in visitor.renderables if isinstance(r, Panel) and r.title == 'Header']
     assert header_panels
@@ -1139,5 +1141,3 @@ def test_footer_page_substitution(render_text):
     out = render_text(rst)
     assert 'Page 1' in out
     assert '|page|' not in out
-
-

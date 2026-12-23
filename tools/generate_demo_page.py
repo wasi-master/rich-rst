@@ -1175,7 +1175,7 @@ DEMOS = [
             {
                 'name': 'Inline math: scripts, fractions and symbols',
                 'rst': ':math:`e^{i\\pi} + 1 = 0`, :math:`\\frac{a+1}{b^2}`, '
-                       ':math:`x \\in \\mathbb{R}^n` and :math:`\\lim_{n \\to \\infty} a_n`.',
+                ':math:`x \\in \\mathbb{R}^n` and :math:`\\lim_{n \\to \\infty} a_n`.',
             },
             {
                 'name': 'math directive (display)',

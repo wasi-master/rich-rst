@@ -771,7 +771,9 @@ def test_include_fallback_base_dir(tmp_path, monkeypatch):
     from rich_rst import RestructuredText
 
     console = Console(force_terminal=True, width=120, record=True)
-    console.print(RestructuredText('.. include:: dummy.rst\n', sphinx_compat=True, allow_file_access=True))
+    console.print(
+        RestructuredText('.. include:: dummy.rst\n', sphinx_compat=True, allow_file_access=True)
+    )
     out = console.export_text()
     assert 'content_dummy' in out
 

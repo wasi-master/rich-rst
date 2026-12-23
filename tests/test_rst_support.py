@@ -25,7 +25,9 @@ def _lines(markup, **kwargs):
 
 
 def _styled(markup, width=80, **kwargs):
-    console = Console(width=width, force_terminal=True, color_system='truecolor', record=True, file=io.StringIO())
+    console = Console(
+        width=width, force_terminal=True, color_system='truecolor', record=True, file=io.StringIO()
+    )
     console.print(RestructuredText(markup, **kwargs))
     return console
 
@@ -119,7 +121,8 @@ def test_math_bmatrix_draws_tall_brackets():
 
 def test_math_cases_lines_up_conditions():
     out = _convert_math_to_unicode(
-        r'f(x) = \begin{cases} 0 & \text{if } x < 0 \\ 1 & \text{otherwise} \end{cases}', display=True
+        r'f(x) = \begin{cases} 0 & \text{if } x < 0 \\ 1 & \text{otherwise} \end{cases}',
+        display=True,
     )
     assert out.splitlines() == ['f(x) = ⎧ 0  if x < 0', '       ⎩ 1  otherwise']
 
@@ -246,7 +249,9 @@ def test_show_urls_rejects_unknown_value():
 def test_show_urls_cli(monkeypatch, capsys, tmp_path):
     source = tmp_path / 'links.rst'
     source.write_text(LINKS, encoding='utf-8')
-    monkeypatch.setattr(sys, 'argv', ['rich-rst', str(source), '--show-urls', 'inline', '-w', '100'])
+    monkeypatch.setattr(
+        sys, 'argv', ['rich-rst', str(source), '--show-urls', 'inline', '-w', '100']
+    )
     assert main() == 0
     assert '<https://example.com/docs>' in capsys.readouterr().out
 
@@ -326,8 +331,13 @@ def test_custom_role_combines_class_styles():
 
     rst = '.. role:: custom\n   :class: one two\n\n:custom:`word`\n'
     console = Console(
-        width=40, force_terminal=True, record=True, file=io.StringIO(),
-        theme=Theme({'restructuredtext.inline.one': 'bold', 'restructuredtext.inline.two': 'italic'}),
+        width=40,
+        force_terminal=True,
+        record=True,
+        file=io.StringIO(),
+        theme=Theme(
+            {'restructuredtext.inline.one': 'bold', 'restructuredtext.inline.two': 'italic'}
+        ),
     )
     console.print(RestructuredText(rst))
     styled = console.export_text(styles=True)
@@ -339,13 +349,17 @@ def test_inline_span_keeps_nested_markup(make_visitor):
 
     visitor = make_visitor('placeholder')
     paragraph = docutils.nodes.paragraph()
-    paragraph += docutils.nodes.inline('', '', docutils.nodes.Text('a '), docutils.nodes.strong('', 'bold'), classes=['k'])
+    paragraph += docutils.nodes.inline(
+        '', '', docutils.nodes.Text('a '), docutils.nodes.strong('', 'bold'), classes=['k']
+    )
     visitor.renderables = []
     paragraph.walkabout(visitor)
     text = visitor.renderables[0]
     assert isinstance(text, Text)
     assert text.plain.startswith('a bold')
-    assert any(span.style.bold and text.plain[span.start:span.end] == 'bold' for span in text.spans)
+    assert any(
+        span.style.bold and text.plain[span.start : span.end] == 'bold' for span in text.spans
+    )
 
 
 def test_smart_quotes_off_by_default():

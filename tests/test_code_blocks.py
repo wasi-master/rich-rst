@@ -197,7 +197,8 @@ def test_raw_html_tags_stripped_content_visible(render_text):
 
 def test_raw_html_falls_back_when_tag_stripping_fails(render_text, monkeypatch):
     monkeypatch.setattr(
-        'rich_rst._utils.MLStripper.feed', lambda self, html: (_ for _ in ()).throw(ValueError('boom'))
+        'rich_rst._utils.MLStripper.feed',
+        lambda self, html: (_ for _ in ()).throw(ValueError('boom')),
     )
 
     out = render_text('.. raw:: html\n\n   <b>bold</b>\n')

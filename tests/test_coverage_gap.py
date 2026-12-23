@@ -2051,10 +2051,10 @@ def test_dummy_reporter_methods_coverage():
     visitor = RSTVisitor(docutils.nodes.document(None, None), console=console)
     reporter = visitor.document.reporter
     assert reporter is not None
-    reporter.info("info")
-    reporter.warning("warning")
-    reporter.error("error")
-    reporter.severe("severe")
+    reporter.info('info')
+    reporter.warning('warning')
+    reporter.error('error')
+    reporter.severe('severe')
 
 
 def test_docinfo_non_text_block_element_coverage(render_text):
@@ -2088,19 +2088,20 @@ def test_render_docinfo_value_non_text_inline_part_coverage():
     console = Console(force_terminal=True, width=120)
     visitor = RSTVisitor(docutils.nodes.document(None, None), console=console)
     from unittest.mock import MagicMock
+
     mock_node = MagicMock()
     mock_node.children = [docutils.nodes.emphasis()]
-    visitor._render_child_inline = MagicMock(return_value=["string part"])
+    visitor._render_child_inline = MagicMock(return_value=['string part'])
     val = visitor._render_docinfo_value(mock_node)
-    assert val.plain == "string part"
+    assert val.plain == 'string part'
 
 
 def test_add_to_field_table_string_coverage():
     # covers isinstance(field_value, str) in _add_to_field_table
     from rich.table import Table
+
     console = Console(force_terminal=True, width=120)
     visitor = RSTVisitor(docutils.nodes.document(None, None), console=console)
-    visitor._add_to_field_table("Test Name", "Test Value String")
+    visitor._add_to_field_table('Test Name', 'Test Value String')
     assert len(visitor.renderables) == 1
     assert isinstance(visitor.renderables[0], Table)
-

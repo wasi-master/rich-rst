@@ -106,10 +106,10 @@ def add_vendored_header(content):
 
 _URLLIB_REQUEST_IMPORT_RE = re.compile(r'^from urllib\.request import (\w+)[ \t]*$', re.MULTILINE)
 
-_LAZY_URLLIB_REQUEST_TEMPLATE = '''\
+_LAZY_URLLIB_REQUEST_TEMPLATE = """\
 def {name}(*args, **kwargs):  # rich-rst: load urllib.request on first use
     from urllib.request import {name} as _{name}
-    return _{name}(*args, **kwargs)'''
+    return _{name}(*args, **kwargs)"""
 
 
 def defer_urllib_request(content):

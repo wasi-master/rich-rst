@@ -96,11 +96,19 @@ class _VersionAction(argparse.Action):
     built, and reading package metadata slows every start of the CLI.
     """
 
-    def __init__(self, option_strings: List[str], dest: str = argparse.SUPPRESS, **kwargs: Any) -> None:
+    def __init__(
+        self, option_strings: List[str], dest: str = argparse.SUPPRESS, **kwargs: Any
+    ) -> None:
         kwargs.setdefault('help', "show program's version number and exit")
         super().__init__(option_strings, dest, nargs=0, default=argparse.SUPPRESS, **kwargs)
 
-    def __call__(self, parser: argparse.ArgumentParser, namespace: Any, values: Any, option_string: Any = None) -> None:
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: Any,
+        values: Any,
+        option_string: Any = None,
+    ) -> None:
         import rich_rst
 
         parser._print_message(f'{parser.prog} {rich_rst.__version__}\n', sys.stdout)
@@ -347,7 +355,11 @@ def parse_arguments() -> argparse.Namespace:
 def _error_panel(heading: str, body: str, title: str) -> Panel:
     # Text() does not parse console markup, so style the heading explicitly;
     # the body (paths, names) stays literal text.
-    return Panel(Text.assemble((heading, 'bold red'), '\n\n' + body), title=f'[bold]{title}[/bold]', style='red')
+    return Panel(
+        Text.assemble((heading, 'bold red'), '\n\n' + body),
+        title=f'[bold]{title}[/bold]',
+        style='red',
+    )
 
 
 def _outline_tree(headings: List[Heading], root_label: str) -> Tree:
@@ -499,7 +511,11 @@ pre {{
                 tags=args.tags,
             )
         except Exception as e:
-            console.print(_error_panel('Error building the documentation', f'{type(e).__name__}: {e}', 'Parse Error'))
+            console.print(
+                _error_panel(
+                    'Error building the documentation', f'{type(e).__name__}: {e}', 'Parse Error'
+                )
+            )
             if args.debug:
                 log.exception('Parse error')
             return 1
@@ -514,7 +530,9 @@ pre {{
     return _show(args, document, console, document_console, html_format, name)
 
 
-def _load_file(args: argparse.Namespace, console: Console, background: _Background) -> Optional[RestructuredText]:
+def _load_file(
+    args: argparse.Namespace, console: Console, background: _Background
+) -> Optional[RestructuredText]:
     """Read ``args.path`` and build the document; print an error panel and return None on failure."""
     try:
         if args.path == '-':
@@ -599,8 +617,6 @@ def _load_file(args: argparse.Namespace, console: Console, background: _Backgrou
     return rst
 
 
-
-
 def _file_state(path: str) -> Optional[Tuple[int, int]]:
     try:
         stat = os.stat(path)
@@ -665,7 +681,11 @@ def _show(
         if args.toc or args.section is not None:
             headings = rst.outline()
     except Exception as e:
-        console.print(_error_panel('Error parsing reStructuredText', f'{type(e).__name__}: {e}', 'Parse Error'))
+        console.print(
+            _error_panel(
+                'Error parsing reStructuredText', f'{type(e).__name__}: {e}', 'Parse Error'
+            )
+        )
         if args.debug:
             log.exception('Parse error')
         return 1
@@ -680,9 +700,16 @@ def _show(
     if args.section is not None:
         wanted = ' '.join(args.section.split()).casefold()
         if not any(' '.join(h.title.split()).casefold() == wanted for h in headings):
-            titles = '\n'.join(f'  {"  " * max(h.level - 1, 0)}{h.title}' for h in headings) or '  (none)'
+            titles = (
+                '\n'.join(f'  {"  " * max(h.level - 1, 0)}{h.title}' for h in headings)
+                or '  (none)'
+            )
             console.print(
-                _error_panel(f'No section titled {args.section!r}', f'Sections in {name}:\n{titles}', 'Section Error')
+                _error_panel(
+                    f'No section titled {args.section!r}',
+                    f'Sections in {name}:\n{titles}',
+                    'Section Error',
+                )
             )
             return 1
 
@@ -716,8 +743,7 @@ def _show(
             Panel(
                 Text.assemble(
                     ('Error writing output', 'bold red'),
-                    f'\n\nPath: {args.output or args.html_filename!r}\n'
-                    f'Reason: {e.strerror}',
+                    f'\n\nPath: {args.output or args.html_filename!r}\nReason: {e.strerror}',
                 ),
                 title='[bold]Output Error[/bold]',
                 style='red',

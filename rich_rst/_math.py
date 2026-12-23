@@ -24,6 +24,7 @@ are ignored outside ``\\text``.  ``\\newcommand``, ``\\def`` and
 share a *macros* dictionary.  Anything unknown is kept as written, so unusual
 input degrades to its LaTeX source rather than disappearing.
 """
+
 import re
 import unicodedata
 from typing import Any, Dict, List, Optional, Tuple
@@ -33,208 +34,705 @@ from rich.cells import cell_len
 # ── atom classes ──────────────────────────────────────────────────────────────
 
 ORD, OP, BIN, REL, OPEN, CLOSE, PUNCT, INNER, SPACE = (
-    'ord', 'op', 'bin', 'rel', 'open', 'close', 'punct', 'inner', 'space'
+    'ord',
+    'op',
+    'bin',
+    'rel',
+    'open',
+    'close',
+    'punct',
+    'inner',
+    'space',
 )
 
 # ── symbol tables, by class ───────────────────────────────────────────────────
 
 _ORD_SYMBOLS: Dict[str, str] = {
     # Greek lowercase (TeX's \epsilon and \phi are the lunate/loopless forms)
-    'alpha': 'α', 'beta': 'β', 'gamma': 'γ', 'delta': 'δ', 'epsilon': 'ϵ',
-    'varepsilon': 'ε', 'zeta': 'ζ', 'eta': 'η', 'theta': 'θ', 'vartheta': 'ϑ',
-    'iota': 'ι', 'kappa': 'κ', 'varkappa': 'ϰ', 'lambda': 'λ', 'mu': 'μ', 'nu': 'ν',
-    'xi': 'ξ', 'omicron': 'ο', 'pi': 'π', 'varpi': 'ϖ', 'rho': 'ρ', 'varrho': 'ϱ',
-    'sigma': 'σ', 'varsigma': 'ς', 'tau': 'τ', 'upsilon': 'υ', 'phi': 'ϕ',
-    'varphi': 'φ', 'chi': 'χ', 'psi': 'ψ', 'omega': 'ω', 'digamma': 'ϝ',
+    'alpha': 'α',
+    'beta': 'β',
+    'gamma': 'γ',
+    'delta': 'δ',
+    'epsilon': 'ϵ',
+    'varepsilon': 'ε',
+    'zeta': 'ζ',
+    'eta': 'η',
+    'theta': 'θ',
+    'vartheta': 'ϑ',
+    'iota': 'ι',
+    'kappa': 'κ',
+    'varkappa': 'ϰ',
+    'lambda': 'λ',
+    'mu': 'μ',
+    'nu': 'ν',
+    'xi': 'ξ',
+    'omicron': 'ο',
+    'pi': 'π',
+    'varpi': 'ϖ',
+    'rho': 'ρ',
+    'varrho': 'ϱ',
+    'sigma': 'σ',
+    'varsigma': 'ς',
+    'tau': 'τ',
+    'upsilon': 'υ',
+    'phi': 'ϕ',
+    'varphi': 'φ',
+    'chi': 'χ',
+    'psi': 'ψ',
+    'omega': 'ω',
+    'digamma': 'ϝ',
     # Greek uppercase
-    'Alpha': 'Α', 'Beta': 'Β', 'Gamma': 'Γ', 'Delta': 'Δ', 'Epsilon': 'Ε', 'Zeta': 'Ζ',
-    'Eta': 'Η', 'Theta': 'Θ', 'Iota': 'Ι', 'Kappa': 'Κ', 'Lambda': 'Λ', 'Mu': 'Μ',
-    'Nu': 'Ν', 'Xi': 'Ξ', 'Omicron': 'Ο', 'Pi': 'Π', 'Rho': 'Ρ', 'Sigma': 'Σ',
-    'Tau': 'Τ', 'Upsilon': 'Υ', 'Phi': 'Φ', 'Chi': 'Χ', 'Psi': 'Ψ', 'Omega': 'Ω',
-    'varGamma': 'Γ', 'varDelta': 'Δ', 'varTheta': 'Θ', 'varLambda': 'Λ', 'varXi': 'Ξ',
-    'varPi': 'Π', 'varSigma': 'Σ', 'varUpsilon': 'Υ', 'varPhi': 'Φ', 'varPsi': 'Ψ',
+    'Alpha': 'Α',
+    'Beta': 'Β',
+    'Gamma': 'Γ',
+    'Delta': 'Δ',
+    'Epsilon': 'Ε',
+    'Zeta': 'Ζ',
+    'Eta': 'Η',
+    'Theta': 'Θ',
+    'Iota': 'Ι',
+    'Kappa': 'Κ',
+    'Lambda': 'Λ',
+    'Mu': 'Μ',
+    'Nu': 'Ν',
+    'Xi': 'Ξ',
+    'Omicron': 'Ο',
+    'Pi': 'Π',
+    'Rho': 'Ρ',
+    'Sigma': 'Σ',
+    'Tau': 'Τ',
+    'Upsilon': 'Υ',
+    'Phi': 'Φ',
+    'Chi': 'Χ',
+    'Psi': 'Ψ',
+    'Omega': 'Ω',
+    'varGamma': 'Γ',
+    'varDelta': 'Δ',
+    'varTheta': 'Θ',
+    'varLambda': 'Λ',
+    'varXi': 'Ξ',
+    'varPi': 'Π',
+    'varSigma': 'Σ',
+    'varUpsilon': 'Υ',
+    'varPhi': 'Φ',
+    'varPsi': 'Ψ',
     'varOmega': 'Ω',
     # Hebrew and other letters
-    'aleph': 'ℵ', 'beth': 'ℶ', 'gimel': 'ℷ', 'daleth': 'ℸ',
-    'imath': 'ı', 'jmath': 'ȷ', 'hbar': 'ℏ', 'hslash': 'ℏ', 'ell': 'ℓ',
-    'wp': '℘', 'Re': 'ℜ', 'Im': 'ℑ', 'mho': '℧', 'eth': 'ð', 'Bbbk': '𝕜',
-    'Finv': 'Ⅎ', 'Game': '⅁', 'N': 'ℕ', 'Z': 'ℤ', 'R': 'ℝ', 'Reals': 'ℝ',
-    'reals': 'ℝ', 'Complex': 'ℂ', 'natnums': 'ℕ',
-    'AA': 'Å', 'aa': 'å', 'AE': 'Æ', 'ae': 'æ', 'OE': 'Œ', 'oe': 'œ',
-    'O': 'Ø', 'o': 'ø', 'ss': 'ß', 'i': 'ı', 'j': 'ȷ',
+    'aleph': 'ℵ',
+    'beth': 'ℶ',
+    'gimel': 'ℷ',
+    'daleth': 'ℸ',
+    'imath': 'ı',
+    'jmath': 'ȷ',
+    'hbar': 'ℏ',
+    'hslash': 'ℏ',
+    'ell': 'ℓ',
+    'wp': '℘',
+    'Re': 'ℜ',
+    'Im': 'ℑ',
+    'mho': '℧',
+    'eth': 'ð',
+    'Bbbk': '𝕜',
+    'Finv': 'Ⅎ',
+    'Game': '⅁',
+    'N': 'ℕ',
+    'Z': 'ℤ',
+    'R': 'ℝ',
+    'Reals': 'ℝ',
+    'reals': 'ℝ',
+    'Complex': 'ℂ',
+    'natnums': 'ℕ',
+    'AA': 'Å',
+    'aa': 'å',
+    'AE': 'Æ',
+    'ae': 'æ',
+    'OE': 'Œ',
+    'oe': 'œ',
+    'O': 'Ø',
+    'o': 'ø',
+    'ss': 'ß',
+    'i': 'ı',
+    'j': 'ȷ',
     # Dots
-    'ldots': '…', 'dots': '…', 'dotsc': '…', 'dotso': '…', 'mathellipsis': '…',
-    'cdots': '⋯', 'dotsb': '⋯', 'dotsm': '⋯', 'dotsi': '⋯',
-    'vdots': '⋮', 'ddots': '⋱', 'iddots': '⋰', 'adots': '⋰',
+    'ldots': '…',
+    'dots': '…',
+    'dotsc': '…',
+    'dotso': '…',
+    'mathellipsis': '…',
+    'cdots': '⋯',
+    'dotsb': '⋯',
+    'dotsm': '⋯',
+    'dotsi': '⋯',
+    'vdots': '⋮',
+    'ddots': '⋱',
+    'iddots': '⋰',
+    'adots': '⋰',
     # Logic
-    'neg': '¬', 'lnot': '¬', 'forall': '∀', 'exists': '∃', 'nexists': '∄',
-    'top': '⊤', 'bot': '⊥',
+    'neg': '¬',
+    'lnot': '¬',
+    'forall': '∀',
+    'exists': '∃',
+    'nexists': '∄',
+    'top': '⊤',
+    'bot': '⊥',
     # Miscellaneous
-    'infty': '∞', 'partial': '∂', 'nabla': '∇', 'surd': '√',
-    'angle': '∠', 'measuredangle': '∡', 'sphericalangle': '∢',
-    'prime': '′', 'backprime': '‵', 'degree': '°', 'textdegree': '°',
-    'triangle': '△', 'vartriangle': '△', 'triangledown': '▽',
-    'blacktriangle': '▲', 'blacktriangledown': '▼', 'blacktriangleleft': '◀',
-    'blacktriangleright': '▶', 'square': '□', 'Box': '□', 'blacksquare': '■',
-    'lozenge': '◊', 'blacklozenge': '⧫', 'Diamond': '◇', 'bigstar': '★',
-    'checkmark': '✓', 'maltese': '✠', 'circledS': 'Ⓢ', 'diagup': '╱', 'diagdown': '╲',
-    'flat': '♭', 'sharp': '♯', 'natural': '♮',
-    'clubsuit': '♣', 'diamondsuit': '♢', 'heartsuit': '♡', 'spadesuit': '♠',
-    'S': '§', 'P': '¶', 'copyright': '©', 'pounds': '£', 'euro': '€', 'yen': '¥',
-    'dag': '†', 'ddag': '‡',
-    'emptyset': '∅', 'varnothing': '∅', 'complement': '∁',
-    'vert': '|', 'Vert': '‖', '|': '‖', 'backslash': '\\', 'textbackslash': '\\',
+    'infty': '∞',
+    'partial': '∂',
+    'nabla': '∇',
+    'surd': '√',
+    'angle': '∠',
+    'measuredangle': '∡',
+    'sphericalangle': '∢',
+    'prime': '′',
+    'backprime': '‵',
+    'degree': '°',
+    'textdegree': '°',
+    'triangle': '△',
+    'vartriangle': '△',
+    'triangledown': '▽',
+    'blacktriangle': '▲',
+    'blacktriangledown': '▼',
+    'blacktriangleleft': '◀',
+    'blacktriangleright': '▶',
+    'square': '□',
+    'Box': '□',
+    'blacksquare': '■',
+    'lozenge': '◊',
+    'blacklozenge': '⧫',
+    'Diamond': '◇',
+    'bigstar': '★',
+    'checkmark': '✓',
+    'maltese': '✠',
+    'circledS': 'Ⓢ',
+    'diagup': '╱',
+    'diagdown': '╲',
+    'flat': '♭',
+    'sharp': '♯',
+    'natural': '♮',
+    'clubsuit': '♣',
+    'diamondsuit': '♢',
+    'heartsuit': '♡',
+    'spadesuit': '♠',
+    'S': '§',
+    'P': '¶',
+    'copyright': '©',
+    'pounds': '£',
+    'euro': '€',
+    'yen': '¥',
+    'dag': '†',
+    'ddag': '‡',
+    'emptyset': '∅',
+    'varnothing': '∅',
+    'complement': '∁',
+    'vert': '|',
+    'Vert': '‖',
+    '|': '‖',
+    'backslash': '\\',
+    'textbackslash': '\\',
     # Escaped characters
-    '&': '&', '%': '%', '#': '#', '$': '$', '_': '_',
+    '&': '&',
+    '%': '%',
+    '#': '#',
+    '$': '$',
+    '_': '_',
 }
 
 _BIN_SYMBOLS: Dict[str, str] = {
-    'times': '×', 'div': '÷', 'pm': '±', 'mp': '∓', 'cdot': '·', 'centerdot': '·',
-    'ast': '∗', 'star': '⋆', 'circ': '∘', 'bullet': '∙', 'setminus': '∖',
-    'smallsetminus': '∖', 'wr': '≀', 'oplus': '⊕', 'ominus': '⊖', 'otimes': '⊗',
-    'oslash': '⊘', 'odot': '⊙', 'uplus': '⊎', 'sqcup': '⊔', 'sqcap': '⊓', 'amalg': '⨿',
-    'dagger': '†', 'ddagger': '‡', 'diamond': '⋄', 'triangleleft': '◁',
-    'triangleright': '▷', 'bigtriangleup': '△', 'bigtriangledown': '▽',
-    'wedge': '∧', 'land': '∧', 'vee': '∨', 'lor': '∨', 'cup': '∪', 'cap': '∩',
-    'Cup': '⋓', 'Cap': '⋒', 'boxplus': '⊞', 'boxminus': '⊟', 'boxtimes': '⊠',
-    'boxdot': '⊡', 'ltimes': '⋉', 'rtimes': '⋊', 'leftthreetimes': '⋋',
-    'rightthreetimes': '⋌', 'curlywedge': '⋏', 'curlyvee': '⋎', 'intercal': '⊺',
-    'barwedge': '⊼', 'veebar': '⊻', 'doublebarwedge': '⩞', 'circledast': '⊛',
-    'circledcirc': '⊚', 'circleddash': '⊝', 'dotplus': '∔', 'divideontimes': '⋇',
-    'lhd': '⊲', 'rhd': '⊳', 'unlhd': '⊴', 'unrhd': '⊵', 'bigcirc': '◯',
+    'times': '×',
+    'div': '÷',
+    'pm': '±',
+    'mp': '∓',
+    'cdot': '·',
+    'centerdot': '·',
+    'ast': '∗',
+    'star': '⋆',
+    'circ': '∘',
+    'bullet': '∙',
+    'setminus': '∖',
+    'smallsetminus': '∖',
+    'wr': '≀',
+    'oplus': '⊕',
+    'ominus': '⊖',
+    'otimes': '⊗',
+    'oslash': '⊘',
+    'odot': '⊙',
+    'uplus': '⊎',
+    'sqcup': '⊔',
+    'sqcap': '⊓',
+    'amalg': '⨿',
+    'dagger': '†',
+    'ddagger': '‡',
+    'diamond': '⋄',
+    'triangleleft': '◁',
+    'triangleright': '▷',
+    'bigtriangleup': '△',
+    'bigtriangledown': '▽',
+    'wedge': '∧',
+    'land': '∧',
+    'vee': '∨',
+    'lor': '∨',
+    'cup': '∪',
+    'cap': '∩',
+    'Cup': '⋓',
+    'Cap': '⋒',
+    'boxplus': '⊞',
+    'boxminus': '⊟',
+    'boxtimes': '⊠',
+    'boxdot': '⊡',
+    'ltimes': '⋉',
+    'rtimes': '⋊',
+    'leftthreetimes': '⋋',
+    'rightthreetimes': '⋌',
+    'curlywedge': '⋏',
+    'curlyvee': '⋎',
+    'intercal': '⊺',
+    'barwedge': '⊼',
+    'veebar': '⊻',
+    'doublebarwedge': '⩞',
+    'circledast': '⊛',
+    'circledcirc': '⊚',
+    'circleddash': '⊝',
+    'dotplus': '∔',
+    'divideontimes': '⋇',
+    'lhd': '⊲',
+    'rhd': '⊳',
+    'unlhd': '⊴',
+    'unrhd': '⊵',
+    'bigcirc': '◯',
 }
 
 _REL_SYMBOLS: Dict[str, str] = {
     # Comparison
-    'leq': '≤', 'le': '≤', 'geq': '≥', 'ge': '≥', 'leqslant': '⩽', 'geqslant': '⩾',
-    'leqq': '≦', 'geqq': '≧', 'll': '≪', 'gg': '≫', 'lll': '⋘', 'llless': '⋘',
-    'ggg': '⋙', 'gggtr': '⋙', 'lesssim': '≲', 'gtrsim': '≳', 'lessapprox': '⪅',
-    'gtrapprox': '⪆', 'lessdot': '⋖', 'gtrdot': '⋗', 'lessgtr': '≶', 'gtrless': '≷',
-    'lesseqgtr': '⋚', 'gtreqless': '⋛', 'eqslantless': '⪕', 'eqslantgtr': '⪖',
-    'neq': '≠', 'ne': '≠', 'approx': '≈', 'approxeq': '≊', 'equiv': '≡',
-    'sim': '∼', 'simeq': '≃', 'cong': '≅', 'propto': '∝', 'varpropto': '∝',
-    'asymp': '≍', 'doteq': '≐', 'doteqdot': '≑', 'Doteq': '≑', 'triangleq': '≜',
-    'coloneqq': '≔', 'coloneq': '≔', 'eqqcolon': '≕', 'Coloneqq': '⩴', 'eqsim': '≂',
-    'backsim': '∽', 'backsimeq': '⋍', 'thicksim': '∼', 'thickapprox': '≈',
-    'bumpeq': '≏', 'Bumpeq': '≎', 'circeq': '≗', 'eqcirc': '≖',
-    'risingdotseq': '≓', 'fallingdotseq': '≒', 'between': '≬', 'pitchfork': '⋔',
-    'prec': '≺', 'succ': '≻', 'preceq': '⪯', 'succeq': '⪰', 'precsim': '≾',
-    'succsim': '≿', 'precapprox': '⪷', 'succapprox': '⪸', 'preccurlyeq': '≼',
-    'succcurlyeq': '≽', 'curlyeqprec': '⋞', 'curlyeqsucc': '⋟',
-    'mid': '∣', 'nmid': '∤', 'shortmid': '∣', 'nshortmid': '∤', 'parallel': '∥',
-    'nparallel': '∦', 'shortparallel': '∥', 'nshortparallel': '∦', 'perp': '⊥',
-    'models': '⊨', 'vdash': '⊢', 'dashv': '⊣', 'vDash': '⊨', 'Vdash': '⊩',
-    'Vvdash': '⊪', 'VDash': '⊫', 'nvdash': '⊬', 'nvDash': '⊭', 'nVdash': '⊮',
-    'nVDash': '⊯', 'smile': '⌣', 'frown': '⌢', 'bowtie': '⋈', 'Join': '⨝',
-    'nless': '≮', 'ngtr': '≯', 'nleq': '≰', 'ngeq': '≱', 'nsim': '≁', 'ncong': '≇',
-    'lneq': '⪇', 'gneq': '⪈', 'lneqq': '≨', 'gneqq': '≩', 'lnsim': '⋦', 'gnsim': '⋧',
-    'lnapprox': '⪉', 'gnapprox': '⪊', 'nprec': '⊀', 'nsucc': '⊁', 'npreceq': '⋠',
-    'nsucceq': '⋡', 'precneqq': '⪵', 'succneqq': '⪶', 'therefore': '∴', 'because': '∵',
-    'vartriangleleft': '⊲', 'vartriangleright': '⊳', 'trianglelefteq': '⊴',
-    'trianglerighteq': '⊵', 'ntriangleleft': '⋪', 'ntriangleright': '⋫',
-    'ntrianglelefteq': '⋬', 'ntrianglerighteq': '⋭',
+    'leq': '≤',
+    'le': '≤',
+    'geq': '≥',
+    'ge': '≥',
+    'leqslant': '⩽',
+    'geqslant': '⩾',
+    'leqq': '≦',
+    'geqq': '≧',
+    'll': '≪',
+    'gg': '≫',
+    'lll': '⋘',
+    'llless': '⋘',
+    'ggg': '⋙',
+    'gggtr': '⋙',
+    'lesssim': '≲',
+    'gtrsim': '≳',
+    'lessapprox': '⪅',
+    'gtrapprox': '⪆',
+    'lessdot': '⋖',
+    'gtrdot': '⋗',
+    'lessgtr': '≶',
+    'gtrless': '≷',
+    'lesseqgtr': '⋚',
+    'gtreqless': '⋛',
+    'eqslantless': '⪕',
+    'eqslantgtr': '⪖',
+    'neq': '≠',
+    'ne': '≠',
+    'approx': '≈',
+    'approxeq': '≊',
+    'equiv': '≡',
+    'sim': '∼',
+    'simeq': '≃',
+    'cong': '≅',
+    'propto': '∝',
+    'varpropto': '∝',
+    'asymp': '≍',
+    'doteq': '≐',
+    'doteqdot': '≑',
+    'Doteq': '≑',
+    'triangleq': '≜',
+    'coloneqq': '≔',
+    'coloneq': '≔',
+    'eqqcolon': '≕',
+    'Coloneqq': '⩴',
+    'eqsim': '≂',
+    'backsim': '∽',
+    'backsimeq': '⋍',
+    'thicksim': '∼',
+    'thickapprox': '≈',
+    'bumpeq': '≏',
+    'Bumpeq': '≎',
+    'circeq': '≗',
+    'eqcirc': '≖',
+    'risingdotseq': '≓',
+    'fallingdotseq': '≒',
+    'between': '≬',
+    'pitchfork': '⋔',
+    'prec': '≺',
+    'succ': '≻',
+    'preceq': '⪯',
+    'succeq': '⪰',
+    'precsim': '≾',
+    'succsim': '≿',
+    'precapprox': '⪷',
+    'succapprox': '⪸',
+    'preccurlyeq': '≼',
+    'succcurlyeq': '≽',
+    'curlyeqprec': '⋞',
+    'curlyeqsucc': '⋟',
+    'mid': '∣',
+    'nmid': '∤',
+    'shortmid': '∣',
+    'nshortmid': '∤',
+    'parallel': '∥',
+    'nparallel': '∦',
+    'shortparallel': '∥',
+    'nshortparallel': '∦',
+    'perp': '⊥',
+    'models': '⊨',
+    'vdash': '⊢',
+    'dashv': '⊣',
+    'vDash': '⊨',
+    'Vdash': '⊩',
+    'Vvdash': '⊪',
+    'VDash': '⊫',
+    'nvdash': '⊬',
+    'nvDash': '⊭',
+    'nVdash': '⊮',
+    'nVDash': '⊯',
+    'smile': '⌣',
+    'frown': '⌢',
+    'bowtie': '⋈',
+    'Join': '⨝',
+    'nless': '≮',
+    'ngtr': '≯',
+    'nleq': '≰',
+    'ngeq': '≱',
+    'nsim': '≁',
+    'ncong': '≇',
+    'lneq': '⪇',
+    'gneq': '⪈',
+    'lneqq': '≨',
+    'gneqq': '≩',
+    'lnsim': '⋦',
+    'gnsim': '⋧',
+    'lnapprox': '⪉',
+    'gnapprox': '⪊',
+    'nprec': '⊀',
+    'nsucc': '⊁',
+    'npreceq': '⋠',
+    'nsucceq': '⋡',
+    'precneqq': '⪵',
+    'succneqq': '⪶',
+    'therefore': '∴',
+    'because': '∵',
+    'vartriangleleft': '⊲',
+    'vartriangleright': '⊳',
+    'trianglelefteq': '⊴',
+    'trianglerighteq': '⊵',
+    'ntriangleleft': '⋪',
+    'ntriangleright': '⋫',
+    'ntrianglelefteq': '⋬',
+    'ntrianglerighteq': '⋭',
     # Sets
-    'subset': '⊂', 'supset': '⊃', 'subseteq': '⊆', 'supseteq': '⊇',
-    'subsetneq': '⊊', 'supsetneq': '⊋', 'varsubsetneq': '⊊', 'varsupsetneq': '⊋',
-    'subseteqq': '⫅', 'supseteqq': '⫆', 'subsetneqq': '⫋', 'supsetneqq': '⫌',
-    'nsubseteq': '⊈', 'nsupseteq': '⊉', 'sqsubset': '⊏', 'sqsupset': '⊐',
-    'sqsubseteq': '⊑', 'sqsupseteq': '⊒', 'Subset': '⋐', 'Supset': '⋑',
-    'in': '∈', 'notin': '∉', 'ni': '∋', 'owns': '∋', 'notni': '∌',
+    'subset': '⊂',
+    'supset': '⊃',
+    'subseteq': '⊆',
+    'supseteq': '⊇',
+    'subsetneq': '⊊',
+    'supsetneq': '⊋',
+    'varsubsetneq': '⊊',
+    'varsupsetneq': '⊋',
+    'subseteqq': '⫅',
+    'supseteqq': '⫆',
+    'subsetneqq': '⫋',
+    'supsetneqq': '⫌',
+    'nsubseteq': '⊈',
+    'nsupseteq': '⊉',
+    'sqsubset': '⊏',
+    'sqsupset': '⊐',
+    'sqsubseteq': '⊑',
+    'sqsupseteq': '⊒',
+    'Subset': '⋐',
+    'Supset': '⋑',
+    'in': '∈',
+    'notin': '∉',
+    'ni': '∋',
+    'owns': '∋',
+    'notni': '∌',
     # Arrows
-    'to': '→', 'rightarrow': '→', 'leftarrow': '←', 'gets': '←',
-    'leftrightarrow': '↔', 'Rightarrow': '⇒', 'Leftarrow': '⇐',
-    'Leftrightarrow': '⇔', 'uparrow': '↑', 'downarrow': '↓',
-    'updownarrow': '↕', 'Uparrow': '⇑', 'Downarrow': '⇓', 'Updownarrow': '⇕',
-    'longrightarrow': '⟶', 'longleftarrow': '⟵', 'longleftrightarrow': '⟷',
-    'Longrightarrow': '⟹', 'Longleftarrow': '⟸', 'Longleftrightarrow': '⟺',
-    'implies': '⟹', 'impliedby': '⟸', 'iff': '⟺',
-    'mapsto': '↦', 'longmapsto': '⟼', 'mapsfrom': '↤',
-    'hookrightarrow': '↪', 'hookleftarrow': '↩',
-    'nearrow': '↗', 'searrow': '↘', 'swarrow': '↙', 'nwarrow': '↖',
-    'rightleftharpoons': '⇌', 'leftrightharpoons': '⇋', 'leadsto': '⇝',
-    'rightharpoonup': '⇀', 'rightharpoondown': '⇁', 'leftharpoonup': '↼',
-    'leftharpoondown': '↽', 'upharpoonleft': '↿', 'upharpoonright': '↾',
-    'restriction': '↾', 'downharpoonleft': '⇃', 'downharpoonright': '⇂',
-    'twoheadrightarrow': '↠', 'twoheadleftarrow': '↞', 'rightarrowtail': '↣',
-    'leftarrowtail': '↢', 'circlearrowleft': '↺', 'circlearrowright': '↻',
-    'curvearrowleft': '↶', 'curvearrowright': '↷', 'Lleftarrow': '⇚',
-    'Rrightarrow': '⇛', 'leftleftarrows': '⇇', 'rightrightarrows': '⇉',
-    'upuparrows': '⇈', 'downdownarrows': '⇊', 'leftrightarrows': '⇆',
-    'rightleftarrows': '⇄', 'Lsh': '↰', 'Rsh': '↱', 'looparrowleft': '↫',
-    'looparrowright': '↬', 'leftrightsquigarrow': '↭', 'rightsquigarrow': '⇝',
-    'multimap': '⊸', 'nleftarrow': '↚', 'nrightarrow': '↛', 'nleftrightarrow': '↮',
-    'nLeftarrow': '⇍', 'nRightarrow': '⇏', 'nLeftrightarrow': '⇎',
-    'dashrightarrow': '⇢', 'dashleftarrow': '⇠',
+    'to': '→',
+    'rightarrow': '→',
+    'leftarrow': '←',
+    'gets': '←',
+    'leftrightarrow': '↔',
+    'Rightarrow': '⇒',
+    'Leftarrow': '⇐',
+    'Leftrightarrow': '⇔',
+    'uparrow': '↑',
+    'downarrow': '↓',
+    'updownarrow': '↕',
+    'Uparrow': '⇑',
+    'Downarrow': '⇓',
+    'Updownarrow': '⇕',
+    'longrightarrow': '⟶',
+    'longleftarrow': '⟵',
+    'longleftrightarrow': '⟷',
+    'Longrightarrow': '⟹',
+    'Longleftarrow': '⟸',
+    'Longleftrightarrow': '⟺',
+    'implies': '⟹',
+    'impliedby': '⟸',
+    'iff': '⟺',
+    'mapsto': '↦',
+    'longmapsto': '⟼',
+    'mapsfrom': '↤',
+    'hookrightarrow': '↪',
+    'hookleftarrow': '↩',
+    'nearrow': '↗',
+    'searrow': '↘',
+    'swarrow': '↙',
+    'nwarrow': '↖',
+    'rightleftharpoons': '⇌',
+    'leftrightharpoons': '⇋',
+    'leadsto': '⇝',
+    'rightharpoonup': '⇀',
+    'rightharpoondown': '⇁',
+    'leftharpoonup': '↼',
+    'leftharpoondown': '↽',
+    'upharpoonleft': '↿',
+    'upharpoonright': '↾',
+    'restriction': '↾',
+    'downharpoonleft': '⇃',
+    'downharpoonright': '⇂',
+    'twoheadrightarrow': '↠',
+    'twoheadleftarrow': '↞',
+    'rightarrowtail': '↣',
+    'leftarrowtail': '↢',
+    'circlearrowleft': '↺',
+    'circlearrowright': '↻',
+    'curvearrowleft': '↶',
+    'curvearrowright': '↷',
+    'Lleftarrow': '⇚',
+    'Rrightarrow': '⇛',
+    'leftleftarrows': '⇇',
+    'rightrightarrows': '⇉',
+    'upuparrows': '⇈',
+    'downdownarrows': '⇊',
+    'leftrightarrows': '⇆',
+    'rightleftarrows': '⇄',
+    'Lsh': '↰',
+    'Rsh': '↱',
+    'looparrowleft': '↫',
+    'looparrowright': '↬',
+    'leftrightsquigarrow': '↭',
+    'rightsquigarrow': '⇝',
+    'multimap': '⊸',
+    'nleftarrow': '↚',
+    'nrightarrow': '↛',
+    'nleftrightarrow': '↮',
+    'nLeftarrow': '⇍',
+    'nRightarrow': '⇏',
+    'nLeftrightarrow': '⇎',
+    'dashrightarrow': '⇢',
+    'dashleftarrow': '⇠',
 }
 
 _OPEN_SYMBOLS: Dict[str, str] = {
-    '{': '{', 'lbrace': '{', 'lbrack': '[', 'langle': '⟨', 'lfloor': '⌊', 'lceil': '⌈',
-    'lvert': '|', 'lVert': '‖', 'llbracket': '⟦', 'lgroup': '⟮', 'lmoustache': '⎰',
-    'lAngle': '⟪', 'ulcorner': '⌜', 'llcorner': '⌞',
+    '{': '{',
+    'lbrace': '{',
+    'lbrack': '[',
+    'langle': '⟨',
+    'lfloor': '⌊',
+    'lceil': '⌈',
+    'lvert': '|',
+    'lVert': '‖',
+    'llbracket': '⟦',
+    'lgroup': '⟮',
+    'lmoustache': '⎰',
+    'lAngle': '⟪',
+    'ulcorner': '⌜',
+    'llcorner': '⌞',
 }
 
 _CLOSE_SYMBOLS: Dict[str, str] = {
-    '}': '}', 'rbrace': '}', 'rbrack': ']', 'rangle': '⟩', 'rfloor': '⌋', 'rceil': '⌉',
-    'rvert': '|', 'rVert': '‖', 'rrbracket': '⟧', 'rgroup': '⟯', 'rmoustache': '⎱',
-    'rAngle': '⟫', 'urcorner': '⌝', 'lrcorner': '⌟',
+    '}': '}',
+    'rbrace': '}',
+    'rbrack': ']',
+    'rangle': '⟩',
+    'rfloor': '⌋',
+    'rceil': '⌉',
+    'rvert': '|',
+    'rVert': '‖',
+    'rrbracket': '⟧',
+    'rgroup': '⟯',
+    'rmoustache': '⎱',
+    'rAngle': '⟫',
+    'urcorner': '⌝',
+    'lrcorner': '⌟',
 }
 
 _PUNCT_SYMBOLS: Dict[str, str] = {'colon': ':', 'ldotp': '.', 'cdotp': '·'}
 
 # Big operators: (character, limits above/below in display, integral signs).
 _BIG_OPERATORS: Dict[str, Tuple[str, bool, int]] = {
-    'sum': ('∑', True, 0), 'prod': ('∏', True, 0), 'coprod': ('∐', True, 0),
-    'bigcup': ('⋃', True, 0), 'bigcap': ('⋂', True, 0), 'bigoplus': ('⨁', True, 0),
-    'bigotimes': ('⨂', True, 0), 'bigodot': ('⨀', True, 0), 'bigsqcup': ('⨆', True, 0),
-    'bigvee': ('⋁', True, 0), 'bigwedge': ('⋀', True, 0), 'biguplus': ('⨄', True, 0),
-    'int': ('∫', False, 1), 'intop': ('∫', False, 1), 'iint': ('∬', False, 2),
-    'iiint': ('∭', False, 3), 'iiiint': ('⨌', False, 4), 'idotsint': ('∫⋯∫', False, 0),
-    'smallint': ('∫', False, 0), 'oint': ('∮', False, 0), 'oiint': ('∯', False, 0),
+    'sum': ('∑', True, 0),
+    'prod': ('∏', True, 0),
+    'coprod': ('∐', True, 0),
+    'bigcup': ('⋃', True, 0),
+    'bigcap': ('⋂', True, 0),
+    'bigoplus': ('⨁', True, 0),
+    'bigotimes': ('⨂', True, 0),
+    'bigodot': ('⨀', True, 0),
+    'bigsqcup': ('⨆', True, 0),
+    'bigvee': ('⋁', True, 0),
+    'bigwedge': ('⋀', True, 0),
+    'biguplus': ('⨄', True, 0),
+    'int': ('∫', False, 1),
+    'intop': ('∫', False, 1),
+    'iint': ('∬', False, 2),
+    'iiint': ('∭', False, 3),
+    'iiiint': ('⨌', False, 4),
+    'idotsint': ('∫⋯∫', False, 0),
+    'smallint': ('∫', False, 0),
+    'oint': ('∮', False, 0),
+    'oiint': ('∯', False, 0),
     'oiiint': ('∰', False, 0),
 }
 
 # Function names printed upright; the value is how they print.
-_FUNCTION_NAMES: Dict[str, str] = {name: name for name in (
-    'arccos', 'arcsin', 'arctan', 'arccot', 'arcsec', 'arccsc', 'arg', 'cos', 'cosh',
-    'cot', 'coth', 'csc', 'csch', 'deg', 'det', 'dim', 'exp', 'gcd', 'hom', 'inf', 'ker',
-    'lg', 'lim', 'ln', 'log', 'max', 'min', 'Pr', 'sec', 'sech', 'sin', 'sinh', 'sup',
-    'tan', 'tanh', 'sgn', 'tg', 'ctg', 'cth', 'th', 'sh', 'ch', 'cotg', 'arctg', 'arcctg',
-    'plim',
-)}
-_FUNCTION_NAMES.update({
-    'liminf': 'lim inf', 'limsup': 'lim sup', 'varliminf': 'lim inf',
-    'varlimsup': 'lim sup', 'injlim': 'inj lim', 'projlim': 'proj lim',
-    'varinjlim': 'lim', 'varprojlim': 'lim', 'argmax': 'arg max', 'argmin': 'arg min',
-})
+_FUNCTION_NAMES: Dict[str, str] = {
+    name: name
+    for name in (
+        'arccos',
+        'arcsin',
+        'arctan',
+        'arccot',
+        'arcsec',
+        'arccsc',
+        'arg',
+        'cos',
+        'cosh',
+        'cot',
+        'coth',
+        'csc',
+        'csch',
+        'deg',
+        'det',
+        'dim',
+        'exp',
+        'gcd',
+        'hom',
+        'inf',
+        'ker',
+        'lg',
+        'lim',
+        'ln',
+        'log',
+        'max',
+        'min',
+        'Pr',
+        'sec',
+        'sech',
+        'sin',
+        'sinh',
+        'sup',
+        'tan',
+        'tanh',
+        'sgn',
+        'tg',
+        'ctg',
+        'cth',
+        'th',
+        'sh',
+        'ch',
+        'cotg',
+        'arctg',
+        'arcctg',
+        'plim',
+    )
+}
+_FUNCTION_NAMES.update(
+    {
+        'liminf': 'lim inf',
+        'limsup': 'lim sup',
+        'varliminf': 'lim inf',
+        'varlimsup': 'lim sup',
+        'injlim': 'inj lim',
+        'projlim': 'proj lim',
+        'varinjlim': 'lim',
+        'varprojlim': 'lim',
+        'argmax': 'arg max',
+        'argmin': 'arg min',
+    }
+)
 # Of those, the ones that take limits above/below in display math.
-_LIMIT_FUNCTIONS = frozenset({
-    'lim', 'liminf', 'limsup', 'varliminf', 'varlimsup', 'injlim', 'projlim',
-    'varinjlim', 'varprojlim', 'max', 'min', 'sup', 'inf', 'det', 'gcd', 'Pr',
-    'argmax', 'argmin', 'plim',
-})
+_LIMIT_FUNCTIONS = frozenset(
+    {
+        'lim',
+        'liminf',
+        'limsup',
+        'varliminf',
+        'varlimsup',
+        'injlim',
+        'projlim',
+        'varinjlim',
+        'varprojlim',
+        'max',
+        'min',
+        'sup',
+        'inf',
+        'det',
+        'gcd',
+        'Pr',
+        'argmax',
+        'argmin',
+        'plim',
+    }
+)
 
 # Every named symbol, with its class.
 _SYMBOLS: Dict[str, Tuple[str, str]] = {}
 for _table, _kind in (
-    (_ORD_SYMBOLS, ORD), (_BIN_SYMBOLS, BIN), (_REL_SYMBOLS, REL),
-    (_OPEN_SYMBOLS, OPEN), (_CLOSE_SYMBOLS, CLOSE), (_PUNCT_SYMBOLS, PUNCT),
+    (_ORD_SYMBOLS, ORD),
+    (_BIN_SYMBOLS, BIN),
+    (_REL_SYMBOLS, REL),
+    (_OPEN_SYMBOLS, OPEN),
+    (_CLOSE_SYMBOLS, CLOSE),
+    (_PUNCT_SYMBOLS, PUNCT),
 ):
     for _name, _char in _table.items():
         _SYMBOLS[_name] = (_char, _kind)
 
 # Class of a character typed directly (ASCII or Unicode).
 _CHAR_KIND: Dict[str, str] = {}
-for _table, _kind in ((_BIN_SYMBOLS, BIN), (_REL_SYMBOLS, REL), (_OPEN_SYMBOLS, OPEN),
-                      (_CLOSE_SYMBOLS, CLOSE)):
+for _table, _kind in (
+    (_BIN_SYMBOLS, BIN),
+    (_REL_SYMBOLS, REL),
+    (_OPEN_SYMBOLS, OPEN),
+    (_CLOSE_SYMBOLS, CLOSE),
+):
     for _char in _table.values():
         _CHAR_KIND.setdefault(_char, _kind)
 for _char, _big in _BIG_OPERATORS.items():
     _CHAR_KIND.setdefault(_big[0], OP)
-_CHAR_KIND.update({
-    '+': BIN, '-': BIN, '−': BIN, '*': BIN, '=': REL, '<': REL, '>': REL, ':': REL,
-    ',': PUNCT, ';': PUNCT, '(': OPEN, '[': OPEN, ')': CLOSE, ']': CLOSE,
-    '!': CLOSE, '?': CLOSE, '|': ORD, '‖': ORD, '/': ORD, '.': ORD,
-})
+_CHAR_KIND.update(
+    {
+        '+': BIN,
+        '-': BIN,
+        '−': BIN,
+        '*': BIN,
+        '=': REL,
+        '<': REL,
+        '>': REL,
+        ':': REL,
+        ',': PUNCT,
+        ';': PUNCT,
+        '(': OPEN,
+        '[': OPEN,
+        ')': CLOSE,
+        ']': CLOSE,
+        '!': CLOSE,
+        '?': CLOSE,
+        '|': ORD,
+        '‖': ORD,
+        '/': ORD,
+        '.': ORD,
+    }
+)
 _DELIMITER_CHARS = frozenset('()[]{}⟨⟩⌊⌋⌈⌉⟦⟧⟮⟯⟪⟫|‖⎰⎱')
 
 # Every command that prints a single character (kept for callers that used it).
@@ -243,58 +741,157 @@ _LATEX_TO_UNICODE.update({'\\' + name: big[0] for name, big in _BIG_OPERATORS.it
 
 # Explicit spacing commands, in terminal cells (negative removes space).
 _SPACING: Dict[str, int] = {
-    ',': 1, ':': 1, '>': 1, ';': 1, ' ': 1, '!': -1, 'quad': 2, 'qquad': 4,
-    'enspace': 1, 'enskip': 1, 'thinspace': 1, 'medspace': 1, 'thickspace': 1,
-    'negthinspace': -1, 'negmedspace': -1, 'negthickspace': -1, 'space': 1,
+    ',': 1,
+    ':': 1,
+    '>': 1,
+    ';': 1,
+    ' ': 1,
+    '!': -1,
+    'quad': 2,
+    'qquad': 4,
+    'enspace': 1,
+    'enskip': 1,
+    'thinspace': 1,
+    'medspace': 1,
+    'thickspace': 1,
+    'negthinspace': -1,
+    'negmedspace': -1,
+    'negthickspace': -1,
+    'space': 1,
     'nobreakspace': 1,
 }
 
 # Commands with no visible output of their own.
-_IGNORED = frozenset({
-    'nonumber', 'notag', 'nobreak', 'allowbreak', 'relax', 'centering', 'mathstrut',
-    'strut', 'hline', 'hdashline', 'cr', 'crcr', 'protect', 'displaylimits',
-    'tiny', 'scriptsize', 'footnotesize', 'small', 'normalsize', 'large', 'Large',
-    'LARGE', 'huge', 'Huge', 'scriptstyle', 'scriptscriptstyle', 'newline',
-    'nolinebreak', 'linebreak',
-})
+_IGNORED = frozenset(
+    {
+        'nonumber',
+        'notag',
+        'nobreak',
+        'allowbreak',
+        'relax',
+        'centering',
+        'mathstrut',
+        'strut',
+        'hline',
+        'hdashline',
+        'cr',
+        'crcr',
+        'protect',
+        'displaylimits',
+        'tiny',
+        'scriptsize',
+        'footnotesize',
+        'small',
+        'normalsize',
+        'large',
+        'Large',
+        'LARGE',
+        'huge',
+        'Huge',
+        'scriptstyle',
+        'scriptscriptstyle',
+        'newline',
+        'nolinebreak',
+        'linebreak',
+    }
+)
 
 # Commands whose (one) argument is dropped.
 _DROP_ARGUMENT = frozenset({'label', 'vspace', 'color'})
 
 # Size modifiers that wrap a delimiter, with the class the result has.
 _DELIMITER_SIZES: Dict[str, str] = {
-    'big': ORD, 'Big': ORD, 'bigg': ORD, 'Bigg': ORD,
-    'bigl': OPEN, 'Bigl': OPEN, 'biggl': OPEN, 'Biggl': OPEN,
-    'bigr': CLOSE, 'Bigr': CLOSE, 'biggr': CLOSE, 'Biggr': CLOSE,
-    'bigm': REL, 'Bigm': REL, 'biggm': REL, 'Biggm': REL,
+    'big': ORD,
+    'Big': ORD,
+    'bigg': ORD,
+    'Bigg': ORD,
+    'bigl': OPEN,
+    'Bigl': OPEN,
+    'biggl': OPEN,
+    'Biggl': OPEN,
+    'bigr': CLOSE,
+    'Bigr': CLOSE,
+    'biggr': CLOSE,
+    'Biggr': CLOSE,
+    'bigm': REL,
+    'Bigm': REL,
+    'biggm': REL,
+    'Biggm': REL,
 }
 
 # \mathbin{...} and friends set the class of their argument.
 _CLASS_COMMANDS: Dict[str, str] = {
-    'mathord': ORD, 'mathbin': BIN, 'mathrel': REL, 'mathopen': OPEN,
-    'mathclose': CLOSE, 'mathpunct': PUNCT, 'mathinner': INNER,
+    'mathord': ORD,
+    'mathbin': BIN,
+    'mathrel': REL,
+    'mathopen': OPEN,
+    'mathclose': CLOSE,
+    'mathpunct': PUNCT,
+    'mathinner': INNER,
 }
 
 # Text commands: the argument is prose, spaces and all.
-_TEXT_COMMANDS = frozenset({
-    'text', 'textrm', 'textbf', 'textit', 'textsf', 'texttt', 'textup', 'textnormal',
-    'textmd', 'textsl', 'textsc', 'emph', 'mbox', 'hbox',
-})
+_TEXT_COMMANDS = frozenset(
+    {
+        'text',
+        'textrm',
+        'textbf',
+        'textit',
+        'textsf',
+        'texttt',
+        'textup',
+        'textnormal',
+        'textmd',
+        'textsl',
+        'textsc',
+        'emph',
+        'mbox',
+        'hbox',
+    }
+)
 
 # Commands whose argument is shown unchanged.
-_TRANSPARENT = frozenset({
-    'smash', 'llap', 'rlap', 'clap', 'mathllap', 'mathrlap', 'mathclap', 'ensuremath',
-})
+_TRANSPARENT = frozenset(
+    {
+        'smash',
+        'llap',
+        'rlap',
+        'clap',
+        'mathllap',
+        'mathrlap',
+        'mathclap',
+        'ensuremath',
+    }
+)
 
 # Accents become a combining mark after each character of their argument.
 _ACCENTS: Dict[str, str] = {
-    'hat': '\u0302', 'widehat': '\u0302', 'check': '\u030c', 'widecheck': '\u030c',
-    'tilde': '\u0303', 'widetilde': '\u0303', 'acute': '\u0301', 'grave': '\u0300',
-    'dot': '\u0307', 'ddot': '\u0308', 'dddot': '\u20db', 'ddddot': '\u20dc',
-    'breve': '\u0306', 'bar': '\u0304', 'overline': '\u0305', 'underline': '\u0332',
-    'vec': '\u20d7', 'overrightarrow': '\u20d7', 'overleftarrow': '\u20d6',
-    'overleftrightarrow': '\u20e1', 'mathring': '\u030a', 'cancel': '\u0338',
-    'bcancel': '\u20e5', 'xcancel': '\u0336', 'sout': '\u0336', 'utilde': '\u0330',
+    'hat': '\u0302',
+    'widehat': '\u0302',
+    'check': '\u030c',
+    'widecheck': '\u030c',
+    'tilde': '\u0303',
+    'widetilde': '\u0303',
+    'acute': '\u0301',
+    'grave': '\u0300',
+    'dot': '\u0307',
+    'ddot': '\u0308',
+    'dddot': '\u20db',
+    'ddddot': '\u20dc',
+    'breve': '\u0306',
+    'bar': '\u0304',
+    'overline': '\u0305',
+    'underline': '\u0332',
+    'vec': '\u20d7',
+    'overrightarrow': '\u20d7',
+    'overleftarrow': '\u20d6',
+    'overleftrightarrow': '\u20e1',
+    'mathring': '\u030a',
+    'cancel': '\u0338',
+    'bcancel': '\u20e5',
+    'xcancel': '\u0336',
+    'sout': '\u0336',
+    'utilde': '\u0330',
     'underbar': '\u0332',
 }
 # Accents that, over several characters in display math, become a row of their own.
@@ -323,27 +920,39 @@ _EXTENSIBLE_ARROWS = {
     'xrightleftharpoons': (lambda w: '─' * (w - 1) + '⇌', '⇌'),
 }
 
-_SUPERSCRIPT = dict(zip(
-    '0123456789+-−=()'
-    'abcdefghijklmnoprstuvwxyz'
-    'ABDEGHIJKLMNOPRTUVW'
-    'αβγδεθιφχ′″‴⊤',
-    '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾'
-    'ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ'
-    'ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂ'
-    'ᵅᵝᵞᵟᵋᶿᶥᵠᵡ′″‴ᵀ',
-))
+_SUPERSCRIPT = dict(
+    zip(
+        '0123456789+-−=()abcdefghijklmnoprstuvwxyzABDEGHIJKLMNOPRTUVWαβγδεθιφχ′″‴⊤',
+        '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵅᵝᵞᵟᵋᶿᶥᵠᵡ′″‴ᵀ',
+    )
+)
 
-_SUBSCRIPT = dict(zip(
-    '0123456789+-−=()aehijklmnoprstuvxβγρφχ',
-    '₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᵦᵧᵨᵩᵪ',
-))
+_SUBSCRIPT = dict(
+    zip(
+        '0123456789+-−=()aehijklmnoprstuvxβγρφχ',
+        '₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓᵦᵧᵨᵩᵪ',
+    )
+)
 
 _VULGAR_FRACTIONS = {
-    ('1', '2'): '½', ('1', '3'): '⅓', ('2', '3'): '⅔', ('1', '4'): '¼', ('3', '4'): '¾',
-    ('1', '5'): '⅕', ('2', '5'): '⅖', ('3', '5'): '⅗', ('4', '5'): '⅘', ('1', '6'): '⅙',
-    ('5', '6'): '⅚', ('1', '7'): '⅐', ('1', '8'): '⅛', ('3', '8'): '⅜', ('5', '8'): '⅝',
-    ('7', '8'): '⅞', ('1', '9'): '⅑', ('1', '10'): '⅒',
+    ('1', '2'): '½',
+    ('1', '3'): '⅓',
+    ('2', '3'): '⅔',
+    ('1', '4'): '¼',
+    ('3', '4'): '¾',
+    ('1', '5'): '⅕',
+    ('2', '5'): '⅖',
+    ('3', '5'): '⅗',
+    ('4', '5'): '⅘',
+    ('1', '6'): '⅙',
+    ('5', '6'): '⅚',
+    ('1', '7'): '⅐',
+    ('1', '8'): '⅛',
+    ('3', '8'): '⅜',
+    ('5', '8'): '⅝',
+    ('7', '8'): '⅞',
+    ('1', '9'): '⅑',
+    ('1', '10'): '⅒',
 }
 
 
@@ -373,16 +982,50 @@ def _alphabet(
     return table
 
 
-_DOUBLE_STRUCK = _alphabet(0x1D538, 0x1D552, 0x1D7D8, {
-    'C': 'ℂ', 'H': 'ℍ', 'N': 'ℕ', 'P': 'ℙ', 'Q': 'ℚ', 'R': 'ℝ', 'Z': 'ℤ',
-})
-_SCRIPT = _alphabet(0x1D49C, 0x1D4B6, None, {
-    'B': 'ℬ', 'E': 'ℰ', 'F': 'ℱ', 'H': 'ℋ', 'I': 'ℐ', 'L': 'ℒ', 'M': 'ℳ', 'R': 'ℛ',
-    'e': 'ℯ', 'g': 'ℊ', 'o': 'ℴ',
-})
-_FRAKTUR = _alphabet(0x1D504, 0x1D51E, None, {
-    'C': 'ℭ', 'H': 'ℌ', 'I': 'ℑ', 'R': 'ℜ', 'Z': 'ℨ',
-})
+_DOUBLE_STRUCK = _alphabet(
+    0x1D538,
+    0x1D552,
+    0x1D7D8,
+    {
+        'C': 'ℂ',
+        'H': 'ℍ',
+        'N': 'ℕ',
+        'P': 'ℙ',
+        'Q': 'ℚ',
+        'R': 'ℝ',
+        'Z': 'ℤ',
+    },
+)
+_SCRIPT = _alphabet(
+    0x1D49C,
+    0x1D4B6,
+    None,
+    {
+        'B': 'ℬ',
+        'E': 'ℰ',
+        'F': 'ℱ',
+        'H': 'ℋ',
+        'I': 'ℐ',
+        'L': 'ℒ',
+        'M': 'ℳ',
+        'R': 'ℛ',
+        'e': 'ℯ',
+        'g': 'ℊ',
+        'o': 'ℴ',
+    },
+)
+_FRAKTUR = _alphabet(
+    0x1D504,
+    0x1D51E,
+    None,
+    {
+        'C': 'ℭ',
+        'H': 'ℌ',
+        'I': 'ℑ',
+        'R': 'ℜ',
+        'Z': 'ℨ',
+    },
+)
 _BOLD = _alphabet(0x1D400, 0x1D41A, 0x1D7CE, greek=(0x1D6A8, 0x1D6C2))
 _BOLD_ITALIC = _alphabet(0x1D468, 0x1D482, 0x1D7CE, greek=(0x1D71C, 0x1D736))
 _SANS = _alphabet(0x1D5A0, 0x1D5BA, 0x1D7E2)
@@ -391,39 +1034,80 @@ _MONO = _alphabet(0x1D670, 0x1D68A, 0x1D7F6)
 
 # Font commands with an argument; None means upright/plain (no change).
 _FONTS: Dict[str, Optional[Dict[str, str]]] = {
-    'mathbb': _DOUBLE_STRUCK, 'Bbb': _DOUBLE_STRUCK, 'mathbbm': _DOUBLE_STRUCK,
-    'mathcal': _SCRIPT, 'mathscr': _SCRIPT, 'mathfrak': _FRAKTUR,
-    'mathbf': _BOLD, 'mathbfup': _BOLD, 'mathbfit': _BOLD_ITALIC,
-    'boldsymbol': _BOLD_ITALIC, 'bm': _BOLD_ITALIC, 'pmb': _BOLD_ITALIC,
-    'mathsf': _SANS, 'mathsfup': _SANS, 'mathsfit': _SANS, 'mathbfsf': _SANS_BOLD,
-    'mathsfbf': _SANS_BOLD, 'mathtt': _MONO,
-    'mathrm': None, 'mathit': None, 'mathnormal': None, 'mathup': None,
+    'mathbb': _DOUBLE_STRUCK,
+    'Bbb': _DOUBLE_STRUCK,
+    'mathbbm': _DOUBLE_STRUCK,
+    'mathcal': _SCRIPT,
+    'mathscr': _SCRIPT,
+    'mathfrak': _FRAKTUR,
+    'mathbf': _BOLD,
+    'mathbfup': _BOLD,
+    'mathbfit': _BOLD_ITALIC,
+    'boldsymbol': _BOLD_ITALIC,
+    'bm': _BOLD_ITALIC,
+    'pmb': _BOLD_ITALIC,
+    'mathsf': _SANS,
+    'mathsfup': _SANS,
+    'mathsfit': _SANS,
+    'mathbfsf': _SANS_BOLD,
+    'mathsfbf': _SANS_BOLD,
+    'mathtt': _MONO,
+    'mathrm': None,
+    'mathit': None,
+    'mathnormal': None,
+    'mathup': None,
 }
 # Old-style switches that change the font for the rest of the group.
 _FONT_SWITCHES: Dict[str, Optional[Dict[str, str]]] = {
-    'bf': _BOLD, 'cal': _SCRIPT, 'frak': _FRAKTUR, 'sf': _SANS, 'tt': _MONO,
-    'rm': None, 'it': None, 'mit': None, 'normalfont': None, 'mathbffamily': _BOLD,
+    'bf': _BOLD,
+    'cal': _SCRIPT,
+    'frak': _FRAKTUR,
+    'sf': _SANS,
+    'tt': _MONO,
+    'rm': None,
+    'it': None,
+    'mit': None,
+    'normalfont': None,
+    'mathbffamily': _BOLD,
 }
 
 # Opening/closing delimiters drawn around a multi-row block:
 # (top, extender, middle, bottom).
 _TALL_DELIMITERS = {
-    '(': ('⎛', '⎜', '⎜', '⎝'), ')': ('⎞', '⎟', '⎟', '⎠'),
-    '[': ('⎡', '⎢', '⎢', '⎣'), ']': ('⎤', '⎥', '⎥', '⎦'),
-    '{': ('⎧', '⎪', '⎨', '⎩'), '}': ('⎫', '⎪', '⎬', '⎭'),
-    '⌊': ('⎢', '⎢', '⎢', '⎣'), '⌋': ('⎥', '⎥', '⎥', '⎦'),
-    '⌈': ('⎡', '⎢', '⎢', '⎢'), '⌉': ('⎤', '⎥', '⎥', '⎥'),
-    '|': ('│', '│', '│', '│'), '‖': ('║', '║', '║', '║'),
-    '⟦': ('╓', '║', '║', '╙'), '⟧': ('╖', '║', '║', '╜'),
-    '⎰': ('⎧', '⎪', '⎪', '⎭'), '⎱': ('⎫', '⎪', '⎪', '⎩'),
-    '⟮': ('⎛', '⎜', '⎜', '⎝'), '⟯': ('⎞', '⎟', '⎟', '⎠'),
+    '(': ('⎛', '⎜', '⎜', '⎝'),
+    ')': ('⎞', '⎟', '⎟', '⎠'),
+    '[': ('⎡', '⎢', '⎢', '⎣'),
+    ']': ('⎤', '⎥', '⎥', '⎦'),
+    '{': ('⎧', '⎪', '⎨', '⎩'),
+    '}': ('⎫', '⎪', '⎬', '⎭'),
+    '⌊': ('⎢', '⎢', '⎢', '⎣'),
+    '⌋': ('⎥', '⎥', '⎥', '⎦'),
+    '⌈': ('⎡', '⎢', '⎢', '⎢'),
+    '⌉': ('⎤', '⎥', '⎥', '⎥'),
+    '|': ('│', '│', '│', '│'),
+    '‖': ('║', '║', '║', '║'),
+    '⟦': ('╓', '║', '║', '╙'),
+    '⟧': ('╖', '║', '║', '╜'),
+    '⎰': ('⎧', '⎪', '⎪', '⎭'),
+    '⎱': ('⎫', '⎪', '⎪', '⎩'),
+    '⟮': ('⎛', '⎜', '⎜', '⎝'),
+    '⟯': ('⎞', '⎟', '⎟', '⎠'),
 }
 
 _MATRIX_DELIMITERS = {
-    'matrix': ('', ''), 'smallmatrix': ('', ''), 'array': ('', ''), 'subarray': ('', ''),
-    'darray': ('', ''), 'pmatrix': ('(', ')'), 'bmatrix': ('[', ']'),
-    'Bmatrix': ('{', '}'), 'vmatrix': ('|', '|'), 'Vmatrix': ('‖', '‖'),
-    'cases': ('{', ''), 'dcases': ('{', ''), 'rcases': ('', '}'),
+    'matrix': ('', ''),
+    'smallmatrix': ('', ''),
+    'array': ('', ''),
+    'subarray': ('', ''),
+    'darray': ('', ''),
+    'pmatrix': ('(', ')'),
+    'bmatrix': ('[', ']'),
+    'Bmatrix': ('{', '}'),
+    'vmatrix': ('|', '|'),
+    'Vmatrix': ('‖', '‖'),
+    'cases': ('{', ''),
+    'dcases': ('{', ''),
+    'rcases': ('', '}'),
     'drcases': ('', '}'),
 }
 _CASES = frozenset({'cases', 'dcases', 'rcases', 'drcases'})
@@ -620,8 +1304,16 @@ class _Atom:
         'unary',
     )
 
-    def __init__(self, kind: str, box: _Box, *, limits: bool = False, integral: int = 0,
-                 space: int = 0, delim: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        kind: str,
+        box: _Box,
+        *,
+        limits: bool = False,
+        integral: int = 0,
+        space: int = 0,
+        delim: Optional[str] = None,
+    ) -> None:
         self.kind = kind
         self.box = box
         self.sup: Optional[_Box] = None
@@ -652,7 +1344,9 @@ def _finish_atom(atom: _Atom, mode: str) -> None:
         if atom.paren_base and not _is_atomic(text):
             text = f'({text})'
         atom.box = _text_box(
-            text + _linear_script(sub_text, _SUBSCRIPT, '_') + _linear_script(sup_text, _SUPERSCRIPT, '^')
+            text
+            + _linear_script(sub_text, _SUBSCRIPT, '_')
+            + _linear_script(sup_text, _SUPERSCRIPT, '^')
         )
         return
     if atom.limits:
@@ -743,7 +1437,7 @@ def _layout(atoms: List[_Atom], mode: str) -> _Box:
     if display:
         for index, atom in enumerate(atoms):
             if atom.integral and not atom.done:
-                above, below = _extent(atoms[index + 1:])
+                above, below = _extent(atoms[index + 1 :])
                 if above or below:
                     atom.box = _tall_integral(atom.integral, above, below)
                     atom.limits = True
@@ -756,10 +1450,12 @@ def _layout(atoms: List[_Atom], mode: str) -> _Box:
                 stack.append(index)
             elif atom.kind == CLOSE and stack:
                 start = stack.pop()
-                above, below = _extent(atoms[start + 1:index])
+                above, below = _extent(atoms[start + 1 : index])
                 if above or below:
                     for position in (start, index):
-                        atoms[position].box = _tall_delimiter(atoms[position].delim or '', above, below)
+                        atoms[position].box = _tall_delimiter(
+                            atoms[position].delim or '', above, below
+                        )
                 _finish_atom(atoms[start], mode)
                 _finish_atom(atom, mode)
         for atom in atoms:
@@ -808,8 +1504,19 @@ def _layout(atoms: List[_Atom], mode: str) -> _Box:
 _COMMAND = re.compile(r'\\([A-Za-z]+|.?)', re.DOTALL)
 _ENVIRONMENT_EDGE = re.compile(r'\\(begin|end)\s*\{([^{}]*)\}')
 _DIMENSION = re.compile(r'\s*(-?[\d.]+)\s*(em|ex|mu|pt|px|bp|cm|mm|in|pc|sp)?')
-_UNIT_CELLS = {'em': 1.0, 'ex': 0.5, 'mu': 1 / 18, 'pt': 0.1, 'px': 0.1, 'bp': 0.1,
-               'cm': 2.8, 'mm': 0.28, 'in': 7.0, 'pc': 1.2, 'sp': 0.0}
+_UNIT_CELLS = {
+    'em': 1.0,
+    'ex': 0.5,
+    'mu': 1 / 18,
+    'pt': 0.1,
+    'px': 0.1,
+    'bp': 0.1,
+    'cm': 2.8,
+    'mm': 0.28,
+    'in': 7.0,
+    'pc': 1.2,
+    'sp': 0.0,
+}
 
 
 def _read_group(source: str, pos: int) -> Tuple[Optional[str], int]:
@@ -854,7 +1561,7 @@ def _read_optional(source: str, pos: int) -> Tuple[Optional[str], int]:
         elif ch == '}':
             depth -= 1
         elif ch == ']' and depth == 0:
-            return source[scan + 1:index], index + 1
+            return source[scan + 1 : index], index + 1
         index += 1
     return None, pos
 
@@ -874,14 +1581,24 @@ def _split_top_level(source: str, separator: str) -> List[str]:
                 env_depth += 1 if edge.group(1) == 'begin' else -1
                 index = edge.end()
                 continue
-            if separator == '\\\\' and source.startswith('\\\\', index) and depth == 0 and env_depth == 0:
+            if (
+                separator == '\\\\'
+                and source.startswith('\\\\', index)
+                and depth == 0
+                and env_depth == 0
+            ):
                 parts.append(source[start:index])
                 index += 2
                 _, after = _read_optional(source, index)  # spacing such as ``\\[2pt]``
                 index = start = after
                 continue
-            if separator == '\\\\' and source.startswith('\\cr', index) and depth == 0 and env_depth == 0 \
-                    and not source[index + 3:index + 4].isalpha():
+            if (
+                separator == '\\\\'
+                and source.startswith('\\cr', index)
+                and depth == 0
+                and env_depth == 0
+                and not source[index + 3 : index + 4].isalpha()
+            ):
                 parts.append(source[start:index])
                 index = start = index + 3
                 continue
@@ -907,7 +1624,7 @@ def _strip_comments(source: str) -> str:
     while index < len(source):
         ch = source[index]
         if ch == '\\':
-            out.append(source[index:index + 2])
+            out.append(source[index : index + 2])
             index += 2
             continue
         if ch == '%':
@@ -922,23 +1639,56 @@ def _strip_comments(source: str) -> str:
 def _strip_math_delimiters(source: str) -> str:
     """Remove ``$$…$$``, ``\\[…\\]``, ``\\(…\\)`` or ``$…$`` wrapped around a whole formula."""
     for opening, closing in (('$$', '$$'), ('\\[', '\\]'), ('\\(', '\\)'), ('$', '$')):
-        if len(source) > len(opening) + len(closing) and source.startswith(opening) and source.endswith(closing):
-            return source[len(opening):-len(closing)].strip()
+        if (
+            len(source) > len(opening) + len(closing)
+            and source.startswith(opening)
+            and source.endswith(closing)
+        ):
+            return source[len(opening) : -len(closing)].strip()
     return source
 
 
 # ── text mode ─────────────────────────────────────────────────────────────────
 
 _TEXT_ESCAPES = {
-    '&': '&', '%': '%', '#': '#', '$': '$', '_': '_', '{': '{', '}': '}', ' ': ' ',
-    '\\': ' ', ',': ' ', ';': ' ', ':': ' ', '!': '', '~': '~', '^': '^', '-': '',
-    '/': '', '@': '',
+    '&': '&',
+    '%': '%',
+    '#': '#',
+    '$': '$',
+    '_': '_',
+    '{': '{',
+    '}': '}',
+    ' ': ' ',
+    '\\': ' ',
+    ',': ' ',
+    ';': ' ',
+    ':': ' ',
+    '!': '',
+    '~': '~',
+    '^': '^',
+    '-': '',
+    '/': '',
+    '@': '',
 }
 _TEXT_WORDS = {
-    'LaTeX': 'LaTeX', 'TeX': 'TeX', 'ldots': '…', 'dots': '…', 'textendash': '–',
-    'textemdash': '—', 'textbullet': '•', 'quad': '  ', 'qquad': '    ', 'ss': 'ß',
-    'textasciitilde': '~', 'textunderscore': '_', 'textbar': '|', 'textless': '<',
-    'textgreater': '>', 'slash': '/', 'enspace': ' ', 'thinspace': ' ',
+    'LaTeX': 'LaTeX',
+    'TeX': 'TeX',
+    'ldots': '…',
+    'dots': '…',
+    'textendash': '–',
+    'textemdash': '—',
+    'textbullet': '•',
+    'quad': '  ',
+    'qquad': '    ',
+    'ss': 'ß',
+    'textasciitilde': '~',
+    'textunderscore': '_',
+    'textbar': '|',
+    'textless': '<',
+    'textgreater': '>',
+    'slash': '/',
+    'enspace': ' ',
+    'thinspace': ' ',
 }
 _TEXT_QUOTES = (('---', '—'), ('--', '–'), ('``', '“'), ("''", '”'))
 
@@ -972,7 +1722,11 @@ def _text_mode(raw: str, parser: '_Parser') -> str:
                 if group is None and index < length:
                     group, index = raw[index], index + 1
                 mark = _ACCENTS[name]
-                out.append(''.join(c + mark if not c.isspace() else c for c in _text_mode(group or '', parser)))
+                out.append(
+                    ''.join(
+                        c + mark if not c.isspace() else c for c in _text_mode(group or '', parser)
+                    )
+                )
             elif name in _SYMBOLS:
                 out.append(_SYMBOLS[name][0])
             else:
@@ -1015,8 +1769,15 @@ class _Parser:
     (one line, no spacing around binary operators and relations).
     """
 
-    def __init__(self, source: str, mode: str, macros: Dict[str, Any], budget: List[int],
-                 can_display: bool, font: Optional[Dict[str, str]] = None) -> None:
+    def __init__(
+        self,
+        source: str,
+        mode: str,
+        macros: Dict[str, Any],
+        budget: List[int],
+        can_display: bool,
+        font: Optional[Dict[str, str]] = None,
+    ) -> None:
         self.source = source
         self.pos = 0
         self.mode = mode
@@ -1035,8 +1796,14 @@ class _Parser:
         return self.mode == 'display'
 
     def sub(self, source: str, mode: Optional[str] = None, font: Any = False) -> '_Parser':
-        return _Parser(source, mode or self.mode, self.macros, self.budget, self.can_display,
-                       self.font if font is False else font)
+        return _Parser(
+            source,
+            mode or self.mode,
+            self.macros,
+            self.budget,
+            self.can_display,
+            self.font if font is False else font,
+        )
 
     def box(self, source: str, mode: Optional[str] = None, font: Any = False) -> _Box:
         return self.sub(source, mode, font).run()
@@ -1226,8 +1993,13 @@ class _Parser:
             kind = _DELIMITER_SIZES[name]
             if kind == ORD:
                 kind = _CHAR_KIND.get(delimiter, ORD)
-            self._push(_Atom(kind, _text_box(delimiter),
-                             delim=delimiter if kind in (OPEN, CLOSE) and delimiter else None))
+            self._push(
+                _Atom(
+                    kind,
+                    _text_box(delimiter),
+                    delim=delimiter if kind in (OPEN, CLOSE) and delimiter else None,
+                )
+            )
             return
         if name in _FONTS:
             self._push_box(self.box(self._raw_atom(), font=_FONTS[name]))
@@ -1274,9 +2046,16 @@ class _Parser:
             arguments.append(default if optional is None else optional)
         while len(arguments) < count:
             arguments.append(self._raw_atom())
-        expansion = re.sub(r'#([1-9])', lambda m: '{' + arguments[int(m.group(1)) - 1] + '}'
-                           if int(m.group(1)) <= len(arguments) else '', body)
-        self.source = self.source[:self.pos] + ' ' + expansion + ' ' + self.source[self.pos:]
+        expansion = re.sub(
+            r'#([1-9])',
+            lambda m: (
+                '{' + arguments[int(m.group(1)) - 1] + '}'
+                if int(m.group(1)) <= len(arguments)
+                else ''
+            ),
+            body,
+        )
+        self.source = self.source[: self.pos] + ' ' + expansion + ' ' + self.source[self.pos :]
         return True
 
     def _macro_name(self) -> str:
@@ -1307,7 +2086,7 @@ class _Parser:
         start = self.pos
         while self.pos < len(self.source) and self.source[self.pos] != '{':
             self.pos += 1
-        parameters = self.source[start:self.pos]
+        parameters = self.source[start : self.pos]
         body = self._group() or ''
         if target:
             self.macros[target] = (len(re.findall(r'#[1-9]', parameters)), None, body)
@@ -1317,7 +2096,11 @@ class _Parser:
         target = self._macro_name()
         text = self._group() or ''
         if target:
-            self.macros[target] = (0, None, '\\operatorname' + ('*' if limits else '') + '{' + text + '}')
+            self.macros[target] = (
+                0,
+                None,
+                '\\operatorname' + ('*' if limits else '') + '{' + text + '}',
+            )
 
     # -- constructs ----------------------------------------------------------
 
@@ -1380,8 +2163,11 @@ class _Parser:
         else:
             box = self._fraction_box(top, bottom)
             if opening or closing:
-                box = _surround(box, _SYMBOLS.get(opening, (opening, ORD))[0],
-                                _SYMBOLS.get(closing, (closing, ORD))[0])
+                box = _surround(
+                    box,
+                    _SYMBOLS.get(opening, (opening, ORD))[0],
+                    _SYMBOLS.get(closing, (closing, ORD))[0],
+                )
         self._push_box(box, INNER if box.height > 1 else ORD)
 
     def _infix(self, name: str) -> None:
@@ -1423,12 +2209,18 @@ class _Parser:
 
     def _accent(self, name: str) -> None:
         argument = self._argument()
-        if self.display and name in _WIDE_ACCENT_ROWS and (argument.width > 1 or argument.height > 1):
+        if (
+            self.display
+            and name in _WIDE_ACCENT_ROWS
+            and (argument.width > 1 or argument.height > 1)
+        ):
             row = _WIDE_ACCENT_ROWS[name](argument.width)
             self._push_box(_vstack([_text_box(row), argument], 1, 'l'))
             return
         mark = _ACCENTS[name]
-        lines = [''.join(c + mark if not c.isspace() else c for c in line) for line in argument.lines]
+        lines = [
+            ''.join(c + mark if not c.isspace() else c for c in line) for line in argument.lines
+        ]
         self._push_box(_Box(lines, argument.baseline))
 
     def _not(self, name: str) -> None:
@@ -1479,12 +2271,18 @@ class _Parser:
             row = left + '─' * middle + tip + '─' * (width - 3 - middle) + right
         if width < 2 and name.endswith('bracket'):
             row = '─' * width
-        box = _vstack([_text_box(row), content], 1, 'l') if over else _vstack([content, _text_box(row)], 0, 'l')
+        box = (
+            _vstack([_text_box(row), content], 1, 'l')
+            if over
+            else _vstack([content, _text_box(row)], 0, 'l')
+        )
         atom = self._push_box(box)
         atom.limits = True
 
     def _boxed(self, name: str) -> None:
-        content = _text_box(_text_mode(self._raw_atom(), self)) if name == 'fbox' else self._argument()
+        content = (
+            _text_box(_text_mode(self._raw_atom(), self)) if name == 'fbox' else self._argument()
+        )
         if not self.display:
             self._push_text(f'[{content.flat()}]')
             return
@@ -1564,8 +2362,16 @@ class _Parser:
             self._push_text(', '.join(box.flat() for box in boxes))
 
     def _color(self, name: str) -> None:
-        if name in ('textcolor', 'href', 'class', 'cssId', 'htmlClass', 'htmlId', 'htmlStyle',
-                    'htmlData'):
+        if name in (
+            'textcolor',
+            'href',
+            'class',
+            'cssId',
+            'htmlClass',
+            'htmlId',
+            'htmlStyle',
+            'htmlData',
+        ):
             self._raw_atom()
             self._push_box(self._argument())
         elif name in ('colorbox', 'fcolorbox'):
@@ -1707,40 +2513,86 @@ class _Parser:
         before = self._group() or ''
         after = self._group() or ''
         operator = self._raw_atom()
-        self.source = self.source[:self.pos] + ' {}' + before + ' ' + operator + after + ' ' + self.source[self.pos:]
+        self.source = (
+            self.source[: self.pos]
+            + ' {}'
+            + before
+            + ' '
+            + operator
+            + after
+            + ' '
+            + self.source[self.pos :]
+        )
 
 
 _HANDLERS = {
-    'newcommand': _Parser._define, 'renewcommand': _Parser._define,
-    'providecommand': _Parser._define, 'def': _Parser._def, 'gdef': _Parser._def,
+    'newcommand': _Parser._define,
+    'renewcommand': _Parser._define,
+    'providecommand': _Parser._define,
+    'def': _Parser._def,
+    'gdef': _Parser._def,
     'DeclareMathOperator': _Parser._declare_operator,
-    'frac': _Parser._frac, 'dfrac': _Parser._frac, 'tfrac': _Parser._frac, 'cfrac': _Parser._frac,
-    'binom': _Parser._binom, 'dbinom': _Parser._binom, 'tbinom': _Parser._binom,
+    'frac': _Parser._frac,
+    'dfrac': _Parser._frac,
+    'tfrac': _Parser._frac,
+    'cfrac': _Parser._frac,
+    'binom': _Parser._binom,
+    'dbinom': _Parser._binom,
+    'tbinom': _Parser._binom,
     'genfrac': _Parser._genfrac,
-    'over': _Parser._infix, 'choose': _Parser._infix, 'atop': _Parser._infix,
-    'brack': _Parser._infix, 'brace': _Parser._infix,
+    'over': _Parser._infix,
+    'choose': _Parser._infix,
+    'atop': _Parser._infix,
+    'brack': _Parser._infix,
+    'brace': _Parser._infix,
     'sqrt': _Parser._sqrt,
     'not': _Parser._not,
-    'overset': _Parser._overset, 'stackrel': _Parser._overset, 'underset': _Parser._overset,
-    'overbrace': _Parser._brace, 'underbrace': _Parser._brace,
-    'overbracket': _Parser._brace, 'underbracket': _Parser._brace,
-    'boxed': _Parser._boxed, 'fbox': _Parser._boxed, 'framebox': _Parser._boxed,
-    'phantom': _Parser._phantom, 'hphantom': _Parser._phantom, 'vphantom': _Parser._phantom,
-    'operatorname': _Parser._operatorname, 'mathop': _Parser._operatorname,
-    'limits': _Parser._limits, 'nolimits': _Parser._limits,
-    'displaystyle': _Parser._style, 'textstyle': _Parser._style,
-    'pmod': _Parser._modulo, 'bmod': _Parser._modulo, 'mod': _Parser._modulo, 'pod': _Parser._modulo,
+    'overset': _Parser._overset,
+    'stackrel': _Parser._overset,
+    'underset': _Parser._overset,
+    'overbrace': _Parser._brace,
+    'underbrace': _Parser._brace,
+    'overbracket': _Parser._brace,
+    'underbracket': _Parser._brace,
+    'boxed': _Parser._boxed,
+    'fbox': _Parser._boxed,
+    'framebox': _Parser._boxed,
+    'phantom': _Parser._phantom,
+    'hphantom': _Parser._phantom,
+    'vphantom': _Parser._phantom,
+    'operatorname': _Parser._operatorname,
+    'mathop': _Parser._operatorname,
+    'limits': _Parser._limits,
+    'nolimits': _Parser._limits,
+    'displaystyle': _Parser._style,
+    'textstyle': _Parser._style,
+    'pmod': _Parser._modulo,
+    'bmod': _Parser._modulo,
+    'mod': _Parser._modulo,
+    'pod': _Parser._modulo,
     'tag': _Parser._tag,
     'substack': _Parser._substack,
-    'textcolor': _Parser._color, 'colorbox': _Parser._color, 'fcolorbox': _Parser._color,
-    'href': _Parser._color, 'url': _Parser._color, 'class': _Parser._color,
-    'cssId': _Parser._color, 'htmlClass': _Parser._color, 'htmlId': _Parser._color,
-    'htmlStyle': _Parser._color, 'htmlData': _Parser._color,
-    'hspace': _Parser._dimension_space, 'hskip': _Parser._dimension_space,
-    'kern': _Parser._dimension_space, 'mkern': _Parser._dimension_space,
+    'textcolor': _Parser._color,
+    'colorbox': _Parser._color,
+    'fcolorbox': _Parser._color,
+    'href': _Parser._color,
+    'url': _Parser._color,
+    'class': _Parser._color,
+    'cssId': _Parser._color,
+    'htmlClass': _Parser._color,
+    'htmlId': _Parser._color,
+    'htmlStyle': _Parser._color,
+    'htmlData': _Parser._color,
+    'hspace': _Parser._dimension_space,
+    'hskip': _Parser._dimension_space,
+    'kern': _Parser._dimension_space,
+    'mkern': _Parser._dimension_space,
     'mskip': _Parser._dimension_space,
-    'left': _Parser._left, 'right': _Parser._stray_right, 'middle': _Parser._stray_right,
-    'begin': _Parser._environment, 'end': _Parser._end,
+    'left': _Parser._left,
+    'right': _Parser._stray_right,
+    'middle': _Parser._stray_right,
+    'begin': _Parser._environment,
+    'end': _Parser._end,
     '\\': _Parser._row_break,
     'sideset': _Parser._sideset,
 }
@@ -1756,7 +2608,11 @@ def _column_spec(spec: str) -> Tuple[List[str], List[int]]:
         match = re.search(r'\*\s*\{(\d+)\}\s*\{([^{}]*)\}', expanded)
         if not match:
             break
-        expanded = expanded[:match.start()] + match.group(2) * min(int(match.group(1)), 50) + expanded[match.end():]
+        expanded = (
+            expanded[: match.start()]
+            + match.group(2) * min(int(match.group(1)), 50)
+            + expanded[match.end() :]
+        )
     aligns: List[str] = []
     bars = [0]
     index = 0
@@ -1816,7 +2672,7 @@ def _layout_environment(name: str, body: str, parser: _Parser, row_separator: st
             if not match:
                 break
             count += 1
-            source = source[match.end():]
+            source = source[match.end() :]
         if count:
             rules[len(rows)] = rules.get(len(rows), 0) + count
         if source.strip() or not count:
@@ -1843,20 +2699,28 @@ def _layout_environment(name: str, body: str, parser: _Parser, row_separator: st
             if aligned or eqnarray:
                 rendered.append((' ' if eqnarray else '').join(cells).strip())
             else:
-                rendered.append((' ' if base in _GATHER else ', ').join(cell.strip() for cell in cells))
+                rendered.append(
+                    (' ' if base in _GATHER else ', ').join(cell.strip() for cell in cells)
+                )
         text = row_separator.join(line for line in rendered if line)
         opening, closing = _MATRIX_DELIMITERS.get(base, ('', ''))
-        if base in ('matrix', 'smallmatrix') or (base in _ARRAYS and (len(rows) > 1 or len(rows[0]) > 1)):
+        if base in ('matrix', 'smallmatrix') or (
+            base in _ARRAYS and (len(rows) > 1 or len(rows[0]) > 1)
+        ):
             opening, closing = '[', ']'
         if base in _CASES:
-            return _text_box((opening + ' ' if opening else '') + text + (' ' + closing if closing else ''))
+            return _text_box(
+                (opening + ' ' if opening else '') + text + (' ' + closing if closing else '')
+            )
         if row_separator != '; ':
             return _Box(text.split(row_separator))
         return _text_box(opening + text + closing)
 
     boxes = [[parser.box(cell_source(c, s), 'display') for c, s in enumerate(row)] for row in rows]
     columns = max(len(row) for row in boxes)
-    widths = [max((row[c].width for row in boxes if c < len(row)), default=0) for c in range(columns)]
+    widths = [
+        max((row[c].width for row in boxes if c < len(row)), default=0) for c in range(columns)
+    ]
 
     def column_align(column: int, row_index: int) -> str:
         if aligns is not None:
@@ -1885,7 +2749,9 @@ def _layout_environment(name: str, body: str, parser: _Parser, row_separator: st
         return '  '
 
     outer_left = '│' * bars[0] + ' ' if bars and bars[0] else ''
-    outer_right = ' ' + '│' * bars[columns] if bars and len(bars) > columns and bars[columns] else ''
+    outer_right = (
+        ' ' + '│' * bars[columns] if bars and len(bars) > columns and bars[columns] else ''
+    )
 
     def skeleton() -> str:
         parts = [outer_left]
@@ -1902,7 +2768,13 @@ def _layout_environment(name: str, body: str, parser: _Parser, row_separator: st
         chars = []
         for index, ch in enumerate(template):
             if ch == '│':
-                chars.append(junctions[0] if index == 0 else junctions[2] if index == len(template) - 1 else junctions[1])
+                chars.append(
+                    junctions[0]
+                    if index == 0
+                    else junctions[2]
+                    if index == len(template) - 1
+                    else junctions[1]
+                )
             else:
                 chars.append('─')
         return ''.join(chars)
@@ -1940,7 +2812,9 @@ def _layout_environment(name: str, body: str, parser: _Parser, row_separator: st
 # ── entry points ──────────────────────────────────────────────────────────────
 
 
-def _render(text: str, display: bool, macros: Optional[Dict[str, Any]] = None, rows_on_lines: bool = False) -> str:
+def _render(
+    text: str, display: bool, macros: Optional[Dict[str, Any]] = None, rows_on_lines: bool = False
+) -> str:
     """Convert without the safety net: errors propagate (used by tests)."""
     source = _strip_math_delimiters(_strip_comments(text).strip())
     macros = {} if macros is None else macros
@@ -1994,7 +2868,9 @@ class _DisplayMath:
 
     def __init__(self, source: str, macros: Optional[Dict[str, Any]] = None) -> None:
         self.display = _convert_math_to_unicode(source, display=True, macros=macros)
-        self.linear = _convert_math_to_unicode(source, display=False, macros=macros, rows_on_lines=True)
+        self.linear = _convert_math_to_unicode(
+            source, display=False, macros=macros, rows_on_lines=True
+        )
         self.lines = self.display.split('\n')
         self.width = max((cell_len(line) for line in self.lines), default=0)
 
@@ -2007,7 +2883,9 @@ class _DisplayMath:
         width = options.max_width
         if self.width <= width:
             pad = ' ' * ((width - self.width) // 2)
-            yield Text('\n'.join(pad + line for line in self.lines), no_wrap=True, overflow='ignore')
+            yield Text(
+                '\n'.join(pad + line for line in self.lines), no_wrap=True, overflow='ignore'
+            )
         else:
             yield Text(self.linear)
 

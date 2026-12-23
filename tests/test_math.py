@@ -216,7 +216,9 @@ def test_display_array_with_rules():
 
 
 def test_display_array_with_outer_frame():
-    assert display(r'\begin{array}{|l|r|} \hline a & 1 \\ \hline bb & 22 \\ \hline \end{array}') == [
+    assert display(
+        r'\begin{array}{|l|r|} \hline a & 1 \\ \hline bb & 22 \\ \hline \end{array}'
+    ) == [
         '┌────┬────┐',
         '│ a  │  1 │',
         '├────┼────┤',
@@ -306,12 +308,61 @@ def test_deep_nesting_falls_back_to_the_source():
 @pytest.mark.parametrize('seed', range(3))
 def test_random_input_never_raises(seed):
     pieces = [
-        '{', '}', '^', '_', '&', '\\\\', 'x', '1', '+', '-', '=', '(', ')', '[', ']', '|', ' ',
-        "'", '$', '%', '~', ',', r'\frac', r'\sqrt', r'\left', r'\right', r'\middle', r'\sum',
-        r'\int', r'\lim', r'\text', r'\begin{pmatrix}', r'\end{pmatrix}', r'\begin{array}{c|c}',
-        r'\end{array}', r'\hline', r'\over', r'\choose', r'\not', r'\overbrace', r'\underbrace',
-        r'\newcommand', r'\def', r'\mathbb', r'\operatorname*', r'\xrightarrow', r'\tag', r'\\',
-        r'\substack', r'\sideset', r'\genfrac', r'\boxed', r'\hat', r'\overline', r'\limits',
+        '{',
+        '}',
+        '^',
+        '_',
+        '&',
+        '\\\\',
+        'x',
+        '1',
+        '+',
+        '-',
+        '=',
+        '(',
+        ')',
+        '[',
+        ']',
+        '|',
+        ' ',
+        "'",
+        '$',
+        '%',
+        '~',
+        ',',
+        r'\frac',
+        r'\sqrt',
+        r'\left',
+        r'\right',
+        r'\middle',
+        r'\sum',
+        r'\int',
+        r'\lim',
+        r'\text',
+        r'\begin{pmatrix}',
+        r'\end{pmatrix}',
+        r'\begin{array}{c|c}',
+        r'\end{array}',
+        r'\hline',
+        r'\over',
+        r'\choose',
+        r'\not',
+        r'\overbrace',
+        r'\underbrace',
+        r'\newcommand',
+        r'\def',
+        r'\mathbb',
+        r'\operatorname*',
+        r'\xrightarrow',
+        r'\tag',
+        r'\\',
+        r'\substack',
+        r'\sideset',
+        r'\genfrac',
+        r'\boxed',
+        r'\hat',
+        r'\overline',
+        r'\limits',
     ]
     rng = random.Random(seed)
     for _ in range(2000):
