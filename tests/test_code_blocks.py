@@ -264,6 +264,34 @@ def test_math_unknown_left_right_commands_are_kept(render_text, source):
     assert source in render_text(f':math:`{source}`')
 
 
+@pytest.mark.parametrize(
+    ('source', 'expected'),
+    [
+        (r'\{1, 2\}', '{1, 2}'),
+        (r'\left\{ x \right\}', '{ x }'),
+        (r'\{x^{2}\}', '{x^2}'),
+        (r'\{ \{a\}, \{b\} \}', '{ {a}, {b} }'),
+        (r'\{\alpha\}', '{α}'),
+        (r'\frac{\{a\}}{b}', '({a}/b)'),
+        (r'\sqrt{\{a\}}', '√({a})'),
+        (r'x_{\{i\}}', 'x_{i}'),
+        (r'\text{\{a\}}', '{a}'),
+    ],
+)
+def test_math_escaped_braces_are_printed(render_text, source, expected):
+    assert expected in render_text(f'Math: :math:`{source}`')
+    assert expected in render_text(f'.. math::\n\n   {source}\n')
+
+
+def test_math_control_characters_do_not_become_braces(render_text):
+    assert 'a␁b' in render_text(':math:`a\x01b`')
+
+
+def test_math_row_break_before_group_is_not_an_escaped_brace(render_text):
+    out = render_text('.. math::\n\n   a \\\\{b}\n')
+    assert '{' not in out
+
+
 # ── Regression tests for code-block options ────────────────────────────────
 
 

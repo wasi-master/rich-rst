@@ -157,6 +157,10 @@ def _convert_math_to_unicode(text: str) -> str:
     result = re.sub(r'\s*\\\\\s*', '\n', result).strip()
     result = re.sub(r'(?<!\\)&', '', result)
 
+    # \{ and \} are printed braces, unlike the grouping braces removed below:
+    # hide them behind placeholders so they also survive inside {...} arguments.
+    result = result.replace(r'\{', '\x00(').replace(r'\}', '\x00)')
+
     # Strip \\left / \\right size modifiers (no terminal equivalent), but not
     # commands that only start with them, such as \\rightarrow.
     result = re.sub(r'\\left(?![A-Za-z])\s*', '', result)
@@ -195,6 +199,6 @@ def _convert_math_to_unicode(text: str) -> str:
     # Apply symbol substitutions (longest first to avoid partial replacements)
     result = _LATEX_COMMAND_RE.sub(lambda m: _LATEX_TO_UNICODE[m.group(0)], result)
 
-    return result
+    return result.replace('\x00(', '{').replace('\x00)', '}')
 
 
