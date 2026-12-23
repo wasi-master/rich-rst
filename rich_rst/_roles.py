@@ -227,9 +227,10 @@ def _register_sphinx_roles() -> None:
                     options: Optional[Dict[str, Any]] = None,
                     content: Optional[List[str]] = None
                     ) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
-            cve_id = text.strip().lstrip("CVE-")
+            title, target = _split_title(text)
+            cve_id = target.strip().lstrip("CVE-")
             url = f"https://www.cve.org/CVERecord?id=CVE-{cve_id}"
-            display = f"CVE-{cve_id}"
+            display = title or f"CVE-{cve_id}"
             ref = docutils.nodes.reference(rawtext, display, refuri=url)
             return [ref], []
 
@@ -242,9 +243,10 @@ def _register_sphinx_roles() -> None:
                     options: Optional[Dict[str, Any]] = None,
                     content: Optional[List[str]] = None
                     ) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
-            cwe_num = text.strip()
+            title, target = _split_title(text)
+            cwe_num = target.strip()
             url = f"https://cwe.mitre.org/data/definitions/{cwe_num}.html"
-            display = f"CWE-{cwe_num}"
+            display = title or f"CWE-{cwe_num}"
             ref = docutils.nodes.reference(rawtext, display, refuri=url)
             return [ref], []
 
@@ -257,9 +259,10 @@ def _register_sphinx_roles() -> None:
                     options: Optional[Dict[str, Any]] = None,
                     content: Optional[List[str]] = None
                     ) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
-            project_name = text.strip()
+            title, target = _split_title(text)
+            project_name = target.strip()
             url = f"https://pypi.org/project/{project_name}/"
-            display = project_name
+            display = title or project_name
             ref = docutils.nodes.reference(rawtext, display, refuri=url)
             return [ref], []
 

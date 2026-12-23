@@ -358,6 +358,9 @@ def _links(make_visitor, rst):
             'title',
             'https://datatracker.ietf.org/doc/html/rfc2324#section-1',
         ),
+        (':cve:`title <2020-8492>`', 'title', 'https://www.cve.org/CVERecord?id=CVE-2020-8492'),
+        (':cwe:`title <79>`', 'title', 'https://cwe.mitre.org/data/definitions/79.html'),
+        (':pypi:`title <rich-rst>`', 'title', 'https://pypi.org/project/rich-rst/'),
     ],
 )
 def test_external_link_role_explicit_title(make_visitor, role, shown, url):
