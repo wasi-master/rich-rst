@@ -87,6 +87,7 @@
 - `RSTVisitor` subclasses now see the handlers registered on their parents. Registering on a subclass used to give it an empty registry that hid them, and `Subclass.registered(...)` left that empty registry behind. A subclass's own registration still takes precedence, and unregistering it falls back to the parent's.
 - A numbered toctree no longer numbers an entry `0.1.` when its path parent (`guide/` for `guide/api`) is not listed above it, as in a `:reversed:` toctree; such an entry is a top-level item.
 - Docs: corrected style defaults (`text`, `abbreviation`, `acronym`), removed the unused `py_desc` name, listed the 18 missing `py_desc.*`/`js_desc.*` names and the names built at render time, and fixed several statements about `hlist`, math, `include`, `literalinclude` and the extension API that no longer matched the code. Links to the Rich and Python docs work again (intersphinx was configured but not enabled). The demo page and HTML snapshots are regenerated from the current renderer.
+- `:guilabel:` and `:menuselection:` drop the `&` accelerator marker as Sphinx does (``:guilabel:`&Cancel` `` shows `Cancel`) and show `&&` as `&`. `:guilabel:` also shows its text as written instead of treating `~`, `.`, `!` or `<target>` as cross-reference syntax.
 
 ### [0.1.0]
 

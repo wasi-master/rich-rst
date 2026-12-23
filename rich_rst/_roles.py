@@ -88,7 +88,7 @@ def _register_sphinx_roles() -> None:
             # Misc
             'mailheader', 'mimetype', 'newsgroup', 'makevar', 'regexp',
             # Keyboard/GUI
-            'kbd', 'guilabel',
+            'kbd',
             # Unix man pages
             'manpage',
             # Python domain additional
@@ -153,15 +153,20 @@ def _register_sphinx_roles() -> None:
         if hasattr(docutils.parsers.rst.languages.en, 'roles'):
             docutils.parsers.rst.languages.en.roles['abbr'] = 'abbr'
 
-        # `:menuselection:` → replace `-->` with ` ▶ `
-        def _menuselection_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
-            text = text.replace('-->', '\u25b6')
-            node = docutils.nodes.literal(rawtext, text)
-            return [node], []
+        # `:guilabel:` → the text as written, minus `&` accelerator markers (`&&` is a literal `&`)
+        def _guilabel_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
+            text = re.sub(r'&(\S)', r'\1', docutils.nodes.unescape(text))
+            return [docutils.nodes.literal(rawtext, text)], []
 
-        docutils.parsers.rst.roles.register_canonical_role('menuselection', _menuselection_role)
-        if hasattr(docutils.parsers.rst.languages.en, 'roles'):
-            docutils.parsers.rst.languages.en.roles['menuselection'] = 'menuselection'
+        # `:menuselection:` → the same, with `-->` replaced by `▶`
+        def _menuselection_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
+            text = docutils.nodes.unescape(text).replace('-->', '\u25b6')
+            return _guilabel_role(name, rawtext, text, lineno, inliner)
+
+        for role_name, gui_role in (('guilabel', _guilabel_role), ('menuselection', _menuselection_role)):
+            docutils.parsers.rst.roles.register_canonical_role(role_name, gui_role)
+            if hasattr(docutils.parsers.rst.languages.en, 'roles'):
+                docutils.parsers.rst.languages.en.roles[role_name] = role_name
 
         # `:samp:` and `:file:` → literal with {} stripped
         braces_re = re.compile(r'\{([^}]*)\}')
