@@ -421,6 +421,25 @@ def test_guilabel_keeps_text_as_written(render_text, text):
     assert f'Click {text}.' in out
 
 
+@pytest.mark.parametrize('role', ['guilabel', 'menuselection'])
+@pytest.mark.parametrize(
+    'text, shown',
+    [
+        ('&Cancel', 'Cancel'),
+        ('Save &As', 'Save As'),
+        ('O&&K', 'O&K'),
+        ('&Foo -&&- &Bar', 'Foo -&- Bar'),
+        ('&&&Open', '&Open'),
+        ('Fish & Chips', 'Fish & Chips'),
+        ('R&', 'R&'),
+        (r'\&Cancel', 'Cancel'),
+    ],
+)
+def test_gui_roles_accelerators(render_text, role, text, shown):
+    out = _render(render_text, f'Click :{role}:`{text}`.')
+    assert f'Click {shown}.' in out
+
+
 # ── :term: / :ref: / :doc: / :any: ───────────────────────────────────────────
 
 

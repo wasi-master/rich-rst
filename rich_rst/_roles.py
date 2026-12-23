@@ -153,9 +153,10 @@ def _register_sphinx_roles() -> None:
         if hasattr(docutils.parsers.rst.languages.en, 'roles'):
             docutils.parsers.rst.languages.en.roles['abbr'] = 'abbr'
 
-        # `:guilabel:` → the text as written
+        # `:guilabel:` → the text as written, minus `&` accelerator markers (`&&` is a literal `&`)
         def _guilabel_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
-            return [docutils.nodes.literal(rawtext, docutils.nodes.unescape(text))], []
+            text = re.sub(r'&(\S)', r'\1', docutils.nodes.unescape(text))
+            return [docutils.nodes.literal(rawtext, text)], []
 
         # `:menuselection:` → the same, with `-->` replaced by `▶`
         def _menuselection_role(name: str, rawtext: str, text: str, lineno: int, inliner: Any, options: Optional[Dict[str, Any]] = None, content: Optional[List[str]] = None) -> Tuple[List[docutils.nodes.Node], List[docutils.nodes.system_message]]:
