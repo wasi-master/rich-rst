@@ -352,6 +352,18 @@ def test_menuselection_text_in_output(render_text):
     assert 'Paste' in out
 
 
+@pytest.mark.parametrize(
+    'source',
+    [
+        ':MenuSelection:`File --> Open`',
+        '.. role:: menu(menuselection)\n\n:menu:`File --> Open`',
+        '.. default-role:: menuselection\n\n`File --> Open`',
+    ],
+)
+def test_menuselection_arrow_with_other_role_names(render_text, source):
+    assert 'File ▶ Open' in _render(render_text, source)
+
+
 # ── :samp: / :file: ───────────────────────────────────────────────────────────
 
 
@@ -401,6 +413,12 @@ def test_kbd_renders_as_code(render_text):
 def test_guilabel_renders_as_code(render_text):
     out = _render(render_text, 'Click :guilabel:`OK`.')
     assert 'OK' in out
+
+
+@pytest.mark.parametrize('text', ['.env', '~/Documents', '!important', 'Add <name>'])
+def test_guilabel_keeps_text_as_written(render_text, text):
+    out = _render(render_text, f'Click :guilabel:`{text}`.')
+    assert f'Click {text}.' in out
 
 
 # ── :term: / :ref: / :doc: / :any: ───────────────────────────────────────────
