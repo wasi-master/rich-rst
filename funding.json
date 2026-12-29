@@ -1,0 +1,77 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.1.json",
+  "version": "v1.1.1",
+  "entity": {
+    "type": "individual",
+    "role": "owner",
+    "name": "Wasi Master",
+    "email": "arianmollik323@gmail.com",
+    "phone": "",
+    "description": "I'm a solo open source developer from Bangladesh, and I've been publishing free software on GitHub since 2020. I started rich-rst in February 2022 and still maintain it on my own, with occasional pull requests from users. My other projects include WM Keyboard, an MIT-licensed offline Android keyboard, and fastero, a command-line tool for timing Python code.\n\nI do this work in my spare time. Funding would let me set aside regular hours for rich-rst, which now runs in far more places than I planned for.",
+    "webpageUrl": {
+      "url": "https://github.com/wasi-master"
+    }
+  },
+  "projects": [
+    {
+      "guid": "rich-rst",
+      "name": "rich-rst",
+      "description": "rich-rst is a Python library that displays reStructuredText in the terminal. Python projects write much of their documentation and many of their docstrings in this format, and command-line tools use rich-rst to turn that text into readable help.\n\nMost people who have it installed have never heard of it. Cyclopts, a framework for building command-line programs, requires rich-rst, and FastMCP's server package requires Cyclopts. Through that chain rich-rst was downloaded from PyPI about 140 million times between 1 and 28 December 2026 (pypistats.org, mirrors excluded). Automated builds account for many of those downloads, so this is not a count of users. deps.dev lists 9,864 packages that depend on version 2.2.0, 12 of them directly. Volunteers also package it for Debian, Fedora, Arch, Alpine, openSUSE, Nixpkgs, FreeBSD and conda-forge.\n\nThat position brings work nobody sees. The library parses text it did not write, so a mistake in it can become a security problem for programs further up the chain. Version 2.2.0 turned off file-reading directives by default for this reason. Licence scanners were also flagging Docutils as GPL because of one Emacs file that pip never installs, which caused trouble for companies using FastMCP. I bundled the Docutils modules that rich-rst needs to clear that up, and I now keep that copy current. The test suite has about 1,200 tests and runs on Linux, macOS and Windows for Python 3.9 to 3.14.\n\nThe project has one maintainer.",
+      "webpageUrl": {
+        "url": "https://github.com/wasi-master/rich-rst"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/wasi-master/rich-rst"
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "python",
+        "terminal",
+        "cli",
+        "documentation",
+        "restructuredtext",
+        "developer-tools",
+        "docutils",
+        "library"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank",
+        "type": "bank",
+        "address": "",
+        "description": "Bank transfer to an account in Bangladesh. Please email me for the details."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "maintenance-year",
+        "status": "active",
+        "name": "One year of maintenance and security",
+        "description": "Pays for regular maintenance time over 12 months: answering issues and security reports, testing against new Python and Rich releases, and keeping the bundled Docutils copy current. It also covers two pieces of security work the project does not have yet. The first is fuzz testing of the parser and renderer with malformed input. The second is tightening the release process, including pinning every GitHub Action to an exact commit.",
+        "amount": 10000,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "bank"
+        ]
+      },
+      {
+        "guid": "maintenance-and-conformance",
+        "status": "active",
+        "name": "Maintenance, security and correctness",
+        "description": "Includes everything in the $10,000 plan. The rest pays for running Docutils' own test documents through rich-rst and fixing what renders wrongly, reducing import time and memory use for the command-line tools that load it, and a plain output mode that works well with screen readers. It also pays for documenting the internals so that a second maintainer can take part.",
+        "amount": 25000,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "bank"
+        ]
+      }
+    ]
+  }
+}
