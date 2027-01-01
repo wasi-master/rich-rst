@@ -1,4 +1,4 @@
-# $Id: misc.py 10302 2026-03-27 08:40:56Z milde $
+# $Id: misc.py 10422 2026-12-17 10:15:39Z milde $
 # Authors: David Goodger <goodger@python.org>; Dethe Elza
 # Copyright: This module has been placed in the public domain.
 
@@ -16,7 +16,7 @@ def urlopen(*args, **kwargs):  # rich-rst: load urllib.request on first use
     return _urlopen(*args, **kwargs)
 from urllib.error import URLError
 
-from rich_rst._vendor.docutils import frontend, io, nodes, statemachine, utils
+from rich_rst._vendor.docutils import frontend, io, nodes, parsers, statemachine, utils
 from rich_rst._vendor.docutils.parsers.rst import Directive, convert_directive_function
 from rich_rst._vendor.docutils.parsers.rst import directives, roles, states
 from rich_rst._vendor.docutils.parsers.rst.directives.body import CodeBlock, NumberLines
@@ -61,7 +61,7 @@ class Include(Directive):
     option_spec = {'literal': directives.flag,
                    'code': directives.unchanged,
                    'encoding': directives.encoding,
-                   'parser': directives.parser_name,
+                   'parser': directives.unchanged_required,
                    'tab-width': int,
                    'start-line': int,
                    'end-line': int,
@@ -227,7 +227,16 @@ class Include(Directive):
 
         Provisional.
         """
-        parser = self.options['parser']()
+        parser_name = self.options['parser']
+        try:
+            parser_class = parsers.get_parser_class(parser_name)
+        except ImportError as err:
+            raise self.error(
+                f'Error in "{self.name}" directive:\ninvalid option value: '
+                f'(option: "parser"; value: "{parser_name}")\n'
+                f'{err}.') from err
+        parser = parser_class()
+
         settings = frontend.get_default_settings(parser)
         # update with current document settings
         for k, v in self.settings.__dict__.items():
